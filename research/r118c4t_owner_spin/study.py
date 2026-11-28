@@ -6,7 +6,7 @@ from scipy.linalg import expm_frechet
 from scipy.optimize import linprog
 from scipy.sparse import eye,hstack,csr_matrix
 from numpy.polynomial.legendre import leggauss
-D=Path(__file__).resolve().parent;B=D.parents[1]/'_rustcore';P=D.parent/'r118c4n_rei_stage_owner';V=D.parent/'r118c4s_material_tangent'
+D=Path(__file__).resolve().parent;B=D.parents[1]/'_rustcore';PRIOR=D.parent/'r118c4n_rei_stage_owner';V=D.parent/'r118c4s_material_tangent'
 sys.path.insert(0,str(V))
 from study import cell
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -59,7 +59,7 @@ def main():
  alln=np.concatenate([g[0] for g in grids]+[u[None,:]])
  with tempfile.TemporaryDirectory(prefix='c4t_bass_') as tmp:
   f=Path(tmp)/'directions.csv';np.savetxt(f,alln,delimiter=',',fmt='%.17e');build=sp.run(['cargo','build','--release','--lib','--locked','--offline'],cwd=B,capture_output=True,text=True,timeout=180);(D/'BUILD.log').write_text(build.stdout+build.stderr);build.check_returncode()
-  exe=Path(tmp)/'native';lib=B/'target/release/deps/libbianchi_rustcore.rlib';cmd=['rustc','--edition=2021','-C','opt-level=2','--extern',f'bianchi_rustcore={lib}','-L',f'dependency={lib.parent}',str(D/'native.rs'),'-o',str(exe)];sp.run(cmd,check=True,timeout=120);args=[str(P/(x+'_stage.csv')) for x in ['base','H+0.01','H-0.01']];raw=sp.check_output([str(exe),'basis',str(f)],text=True,timeout=120);hist=sp.check_output([str(exe),*args],text=True,timeout=120);meta=dict(native_sha=sha(D/'native.rs'),binary_sha=sha(exe),owner_sha=sha(B/'src/kinetic/owned_thomson.rs'),matter_sha=sha(B/'src/kinetic/owned_vlasov.rs'),tables={Path(p).name:sha(Path(p)) for p in args})
+  exe=Path(tmp)/'native';lib=B/'target/release/deps/libbianchi_rustcore.rlib';cmd=['rustc','--edition=2021','-C','opt-level=2','--extern',f'bianchi_rustcore={lib}','-L',f'dependency={lib.parent}',str(D/'native.rs'),'-o',str(exe)];sp.run(cmd,check=True,timeout=120);args=[str(PRIOR/(x+'_stage.csv')) for x in ['base','H+0.01','H-0.01']];raw=sp.check_output([str(exe),'basis',str(f)],text=True,timeout=120);hist=sp.check_output([str(exe),*args],text=True,timeout=120);meta=dict(native_sha=sha(D/'native.rs'),binary_sha=sha(exe),owner_sha=sha(B/'src/kinetic/owned_thomson.rs'),matter_sha=sha(B/'src/kinetic/owned_vlasov.rs'),tables={Path(p).name:sha(Path(p)) for p in args})
  G=np.zeros((5,3,25,25),complex);Y=np.zeros((len(alln),3,25),complex);gn=[]
  for l in raw.splitlines():
   z=l.split(',')

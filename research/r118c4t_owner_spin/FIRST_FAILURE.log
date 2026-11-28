@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4t_owner_spin/study.py", line 103, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4t_owner_spin/study.py", line 62, in main
+    exe=Path(tmp)/'native';lib=B/'target/release/deps/libbianchi_rustcore.rlib';cmd=['rustc','--edition=2021','-C','opt-level=2','--extern',f'bianchi_rustcore={lib}','-L',f'dependency={lib.parent}',str(D/'native.rs'),'-o',str(exe)];sp.run(cmd,check=True,timeout=120);args=[str(P/(x+'_stage.csv')) for x in ['base','H+0.01','H-0.01']];raw=sp.check_output([str(exe),'basis',str(f)],text=True,timeout=120);hist=sp.check_output([str(exe),*args],text=True,timeout=120);meta=dict(native_sha=sha(D/'native.rs'),binary_sha=sha(exe),owner_sha=sha(B/'src/kinetic/owned_thomson.rs'),matter_sha=sha(B/'src/kinetic/owned_vlasov.rs'),tables={Path(p).name:sha(Path(p)) for p in args})
+                                                                                                                                                                                                                                                                                     ^
+UnboundLocalError: cannot access local variable 'P' where it is not associated with a value
+study_exit=1
