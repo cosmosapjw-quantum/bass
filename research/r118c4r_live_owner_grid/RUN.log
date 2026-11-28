@@ -1,0 +1,396 @@
+warning: unused variable: `x`
+  --> /home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4r_live_owner_grid/owner.rs:42:55
+   |
+42 | ...e,tag:&str,s:&ThomsonState,x:&X,vals:&[f64],gauss:f64){
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_x`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: value assigned to `sky0` is never read
+  --> /home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4r_live_owner_grid/grid.rs:22:76
+   |
+22 | ...n 0..3{let b=[0.0,0.15,0.4][c];let v=[b,-0.2*b,0.1*b];let mut sky0=HarmonicSky::isotropic(4,8,16,true)?;
+   |                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+27 | ...=0{sky0=HarmonicSky::isotropic(4,8,16,true)?;sky0.absorb_delta(&old,&rays)?;print!("native,{c}");for a in ...
+   |       ---- `sky0` is overwritten here before the previous value is read
+   |
+   = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+{
+  "terminal": [
+    {
+      "case": 0,
+      "eps": 0.01,
+      "step": 4,
+      "blocks": {
+        "logH": {
+          "norm": 0.0,
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "shear": {
+          "norm": 8.56261180963095e-24,
+          "absolute": 5.4929962552349494e-24,
+          "relative": 0.6415094339622641
+        },
+        "coframe": {
+          "norm": 7.826008686434657e-30,
+          "absolute": 6.262323433837314e-30,
+          "relative": 0.8001937749816477
+        },
+        "sky": {
+          "norm": 1.0846130859657103e-13,
+          "absolute": 4.325854123874856e-14,
+          "relative": 0.3988384595252446
+        },
+        "external": {
+          "norm": 0.0,
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "determinant_tangent": 0.0,
+      "constraint_secant": 0.0,
+      "base_constraint": -1.2878587085651816e-14
+    },
+    {
+      "case": 0,
+      "eps": 0.003,
+      "step": 4,
+      "blocks": {
+        "logH": {
+          "norm": 0.0,
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "shear": {
+          "norm": 3.3665603851830225e-23,
+          "absolute": 1.3322472800856452e-23,
+          "relative": 0.39572950657566114
+        },
+        "coframe": {
+          "norm": 2.1031766390153188e-29,
+          "absolute": 5.555231333951751e-30,
+          "relative": 0.26413527189768715
+        },
+        "sky": {
+          "norm": 5.214647742963445e-13,
+          "absolute": 1.8852068069248388e-13,
+          "relative": 0.36152141042867264
+        },
+        "external": {
+          "norm": 0.0,
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "determinant_tangent": 0.0,
+      "constraint_secant": 0.0,
+      "base_constraint": -1.2878587085651816e-14
+    },
+    {
+      "case": 0,
+      "eps": 0.001,
+      "step": 4,
+      "blocks": {
+        "logH": {
+          "norm": 0.0,
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "shear": {
+          "norm": 2.890050123966384e-23,
+          "absolute": 4.141074756859639e-23,
+          "relative": 1.4328729880907098
+        },
+        "coframe": {
+          "norm": 7.06057580266928e-30,
+          "absolute": 1.0335624661325398e-29,
+          "relative": 1.4638501094227998
+        },
+        "sky": {
+          "norm": 1.238665051615197e-12,
+          "absolute": 6.204393499777794e-13,
+          "relative": 0.5008935621205568
+        },
+        "external": {
+          "norm": 0.0,
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "determinant_tangent": 0.0,
+      "constraint_secant": 0.0,
+      "base_constraint": -1.2878587085651816e-14
+    },
+    {
+      "case": 1,
+      "eps": 0.001,
+      "step": 4,
+      "blocks": {
+        "logH": {
+          "norm": 2.4474042792377304e-05,
+          "absolute": 2.220446049250313e-13,
+          "relative": 9.072657378624402e-09
+        },
+        "shear": {
+          "norm": 0.019763570299668905,
+          "absolute": 3.59370795893237e-15,
+          "relative": 1.8183495716826906e-13
+        },
+        "coframe": {
+          "norm": 0.00015905215595589294,
+          "absolute": 4.4754520919530547e-13,
+          "relative": 2.8138267381890447e-09
+        },
+        "sky": {
+          "norm": 0.0007975836394893545,
+          "absolute": 5.324698373497287e-13,
+          "relative": 6.676037608928859e-10
+        },
+        "external": {
+          "norm": 1.0096216763210026,
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "determinant_tangent": -1.1102230246251565e-13,
+      "constraint_secant": -0.0010257689486148358,
+      "base_constraint": -8.051340816273012e-09
+    },
+    {
+      "case": 1,
+      "eps": 0.0003,
+      "step": 4,
+      "blocks": {
+        "logH": {
+          "norm": 2.4474042052228622e-05,
+          "absolute": 0.0,
+          "relative": 0.0
+        },
+        "shear": {
+          "norm": 0.019763570299655895,
+          "absolute": 9.161830494642345e-15,
+          "relative": 4.635716298082974e-13
+        },
+        "coframe": {
+          "norm": 0.0001590521560343795,
+          "absolute": 8.275113884563407e-13,
+          "relative": 5.2027675014821685e-09
+        },
+        "sky": {
+          "norm": 0.0007975836396193494,
+          "absolute": 1.279966224914639e-12,
+          "relative": 1.6048050152150926e-09
+        },
+        "external": {
+          "norm": 1.0096216763210029,
+          "absolute": 2.220446049250313e-16,
+          "relative": 2.19928523854745e-16
+        }
+      },
+      "determinant_tangent": -5.551115123125783e-13,
+      "constraint_secant": -0.0010257689412688602,
+      "base_constraint": -8.051340816273012e-09
+    },
+    {
+      "case": 1,
+      "eps": 0.0001,
+      "step": 4,
+      "blocks": {
+        "logH": {
+          "norm": 2.4474042792377304e-05,
+          "absolute": 4.440892098500626e-12,
+          "relative": 1.8145314757248803e-07
+        },
+        "shear": {
+          "norm": 0.01976357029964722,
+          "absolute": 2.064725220988791e-14,
+          "relative": 1.0447126656187452e-12
+        },
+        "coframe": {
+          "norm": 0.00015905215446408076,
+          "absolute": 1.6653345372823935e-12,
+          "relative": 1.0470367678411304e-08
+        },
+        "sky": {
+          "norm": 0.0007975836371127941,
+          "absolute": 6.177189595133896e-12,
+          "relative": 7.744880044800015e-09
+        },
+        "external": {
+          "norm": 1.0096216763210026,
+          "absolute": 0.0,
+          "relative": 0.0
+        }
+      },
+      "determinant_tangent": -6.106226635438361e-12,
+      "constraint_secant": -0.0010257689481152354,
+      "base_constraint": -8.051340816273012e-09
+    }
+  ],
+  "grid": [
+    {
+      "case": 0,
+      "grid": 0,
+      "rays": 128,
+      "collision_seconds": 5.1637e-05,
+      "projection_seconds": 0.008425511,
+      "energy": 12.566370614359148,
+      "min_intensity": 0.9999999999999986,
+      "min_eigen": 0.49999998946328755,
+      "screen_leak": 1.997645371451378e-16,
+      "relative": 0.6561952601837087,
+      "native_projection_parity": 1.496410387894047e-16
+    },
+    {
+      "case": 0,
+      "grid": 1,
+      "rays": 256,
+      "collision_seconds": 0.000108624,
+      "projection_seconds": 0.016543715,
+      "energy": 12.566370614359176,
+      "min_intensity": 0.9999999999999993,
+      "min_eigen": 0.49999998946328755,
+      "screen_leak": 1.7772239894833365e-16,
+      "relative": 1.0078602273794515,
+      "native_projection_parity": 1.496410387894047e-16
+    },
+    {
+      "case": 0,
+      "grid": 2,
+      "rays": 512,
+      "collision_seconds": 0.000168857,
+      "projection_seconds": 0.031884421,
+      "energy": 12.56637061435919,
+      "min_intensity": 0.9999999999999982,
+      "min_eigen": 0.4999999894632872,
+      "screen_leak": 1.642041997679149e-16,
+      "relative": 0.670937011621436,
+      "native_projection_parity": 1.496410387894047e-16
+    },
+    {
+      "case": 0,
+      "grid": 3,
+      "rays": 1152,
+      "collision_seconds": 0.000423235,
+      "projection_seconds": 0.071044355,
+      "energy": 12.566370614359345,
+      "min_intensity": 0.9999999999999954,
+      "min_eigen": 0.4999999894632863,
+      "screen_leak": 1.7772239894833365e-16,
+      "relative": 0.0,
+      "native_projection_parity": 1.496410387894047e-16
+    },
+    {
+      "case": 1,
+      "grid": 0,
+      "rays": 128,
+      "collision_seconds": 2.0809e-05,
+      "projection_seconds": 0.007791219,
+      "energy": 12.775112643429663,
+      "min_intensity": 0.7520388483946876,
+      "min_eigen": 0.37592315048941555,
+      "screen_leak": 1.5515838457795457e-16,
+      "relative": 1.2775273396136884e-10,
+      "native_projection_parity": 1.29593603603583e-16
+    },
+    {
+      "case": 1,
+      "grid": 1,
+      "rays": 256,
+      "collision_seconds": 3.739e-05,
+      "projection_seconds": 0.016037395,
+      "energy": 12.775112643429665,
+      "min_intensity": 0.749518591797504,
+      "min_eigen": 0.3747219102535581,
+      "screen_leak": 2.0018427173245175e-16,
+      "relative": 8.474012516524601e-11,
+      "native_projection_parity": 1.29593603603583e-16
+    },
+    {
+      "case": 1,
+      "grid": 2,
+      "rays": 512,
+      "collision_seconds": 0.000107622,
+      "projection_seconds": 0.032168805,
+      "energy": 12.77511264342968,
+      "min_intensity": 0.7479197365902781,
+      "min_eigen": 0.37395985082197875,
+      "screen_leak": 2.276126435504334e-16,
+      "relative": 8.139654139810933e-15,
+      "native_projection_parity": 1.29593603603583e-16
+    },
+    {
+      "case": 1,
+      "grid": 3,
+      "rays": 1152,
+      "collision_seconds": 0.000373702,
+      "projection_seconds": 0.071401365,
+      "energy": 12.775112643429681,
+      "min_intensity": 0.748400615645916,
+      "min_eigen": 0.37418905117915274,
+      "screen_leak": 2.4127004076160016e-16,
+      "relative": 0.0,
+      "native_projection_parity": 1.29593603603583e-16
+    },
+    {
+      "case": 2,
+      "grid": 0,
+      "rays": 128,
+      "collision_seconds": 2.121e-05,
+      "projection_seconds": 0.007922556,
+      "energy": 14.39638538775541,
+      "min_intensity": 0.4774978868581285,
+      "min_eigen": 0.23857473181624209,
+      "screen_leak": 2.3055512673781017e-16,
+      "relative": 7.281513474661028e-06,
+      "native_projection_parity": 5.032930542937298e-16
+    },
+    {
+      "case": 2,
+      "grid": 1,
+      "rays": 256,
+      "collision_seconds": 3.741e-05,
+      "projection_seconds": 0.017244832,
+      "energy": 14.39638544598102,
+      "min_intensity": 0.4739589248795546,
+      "min_eigen": 0.23691261143416859,
+      "screen_leak": 3.06884301130794e-16,
+      "relative": 4.835053435459229e-06,
+      "native_projection_parity": 5.032930542937298e-16
+    },
+    {
+      "case": 2,
+      "grid": 2,
+      "rays": 512,
+      "collision_seconds": 7.6154e-05,
+      "projection_seconds": 0.032224931,
+      "energy": 14.396385604850314,
+      "min_intensity": 0.47172127024039,
+      "min_eigen": 0.23586060531787262,
+      "screen_leak": 2.6634079021011873e-16,
+      "relative": 5.03597449037178e-15,
+      "native_projection_parity": 5.032930542937298e-16
+    },
+    {
+      "case": 2,
+      "grid": 3,
+      "rays": 1152,
+      "collision_seconds": 0.000334679,
+      "projection_seconds": 0.076300274,
+      "energy": 14.396385604850304,
+      "min_intensity": 0.47239367219916784,
+      "min_eigen": 0.23617681299725607,
+      "screen_leak": 2.8829961234598663e-16,
+      "relative": 0.0,
+      "native_projection_parity": 5.032930542937298e-16
+    }
+  ]
+}
+study_exit=0
