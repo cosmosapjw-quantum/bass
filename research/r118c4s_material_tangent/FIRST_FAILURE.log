@@ -1,0 +1,19 @@
+warning: unused imports: `C64` and `index`
+ --> /home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4s_material_tangent/native.rs:1:259
+  |
+1 | ...k::advance_mixture,spin_sht::{index,C64}},homogeneous_sky::{field::Har...
+  |                                  ^^^^^ ^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+Traceback (most recent call last):
+  File "/home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4s_material_tangent/study.py", line 87, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4s_material_tangent/study.py", line 61, in main
+    exe=Path(tmp)/'native';lib=B/'target/release/deps/libbianchi_rustcore.rlib';cmd2=['rustc','--edition=2021','-C','opt-level=2','--extern',f'bianchi_rustcore={lib}','-L',f'dependency={lib.parent}',str(D/'native.rs'),'-o',str(exe)];sp.run(cmd2,check=True,timeout=120);args=[str(P/(x+'_stage.csv')) for x in ['base','H+0.01','H-0.01']];raw=sp.check_output([str(exe),*args],text=True,timeout=120);meta=dict(native_sha=sha(D/'native.rs'),source_sha=sha(B/'src/kinetic/owned_thomson.rs'),binary_sha=sha(exe),tables={Path(x).name:sha(Path(x)) for x in args})
+                                                                                                                                                                                                                                                                                       ^
+UnboundLocalError: cannot access local variable 'P' where it is not associated with a value
+study_exit=1

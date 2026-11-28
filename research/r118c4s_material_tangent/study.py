@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np,subprocess as sp,tempfile,json,hashlib,sys
 from scipy.optimize import linprog
 from scipy.linalg import null_space
-D=Path(__file__).resolve().parent;B=D.parents[1]/'_rustcore';P=D.parent/'r118c4n_rei_stage_owner'
+D=Path(__file__).resolve().parent;B=D.parents[1]/'_rustcore';PRIOR=D.parent/'r118c4n_rei_stage_owner'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def rel(a,b):return float(np.linalg.norm(a-b)/max(np.linalg.norm(b),1e-300))
 pair=[(0,0),(1,1),(2,2),(0,1),(0,2),(1,2)];basis=np.zeros((6,3,3))
@@ -58,7 +58,7 @@ def polar(n,w):
 def main():
  with tempfile.TemporaryDirectory(prefix='c4s_bass_') as tmp:
   cmd=['cargo','build','--release','--lib','--locked','--offline'];r=sp.run(cmd,cwd=B,capture_output=True,text=True,timeout=180);(D/'BUILD.log').write_text(r.stdout+r.stderr);r.check_returncode()
-  exe=Path(tmp)/'native';lib=B/'target/release/deps/libbianchi_rustcore.rlib';cmd2=['rustc','--edition=2021','-C','opt-level=2','--extern',f'bianchi_rustcore={lib}','-L',f'dependency={lib.parent}',str(D/'native.rs'),'-o',str(exe)];sp.run(cmd2,check=True,timeout=120);args=[str(P/(x+'_stage.csv')) for x in ['base','H+0.01','H-0.01']];raw=sp.check_output([str(exe),*args],text=True,timeout=120);meta=dict(native_sha=sha(D/'native.rs'),source_sha=sha(B/'src/kinetic/owned_thomson.rs'),binary_sha=sha(exe),tables={Path(x).name:sha(Path(x)) for x in args})
+  exe=Path(tmp)/'native';lib=B/'target/release/deps/libbianchi_rustcore.rlib';cmd2=['rustc','--edition=2021','-C','opt-level=2','--extern',f'bianchi_rustcore={lib}','-L',f'dependency={lib.parent}',str(D/'native.rs'),'-o',str(exe)];sp.run(cmd2,check=True,timeout=120);args=[str(PRIOR/(x+'_stage.csv')) for x in ['base','H+0.01','H-0.01']];raw=sp.check_output([str(exe),*args],text=True,timeout=120);meta=dict(native_sha=sha(D/'native.rs'),source_sha=sha(B/'src/kinetic/owned_thomson.rs'),binary_sha=sha(exe),tables={Path(x).name:sha(Path(x)) for x in args})
  stage={};amp={};geom={};rays={}
  for l in raw.splitlines():
   z=l.split(',');k,j=int(z[1]),int(z[2])

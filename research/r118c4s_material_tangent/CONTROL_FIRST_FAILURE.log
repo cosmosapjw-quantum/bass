@@ -1,0 +1,15 @@
+Error: "P/E must be finite, symmetric, with trace in [0,1]; omega must be nonnegative"
+Traceback (most recent call last):
+  File "/home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4s_material_tangent/control.py", line 32, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4s_material_tangent/control.py", line 12, in main
+    exe=Path(tmp)/'ctrl';lib=B/'target/release/deps/libbianchi_rustcore.rlib';cmd=['rustc','--edition=2021','-C','opt-level=2','--extern',f'bianchi_rustcore={lib}','-L',f'dependency={lib.parent}',str(D/'control.rs'),'-o',str(exe)];sp.run(cmd,check=True,timeout=120);raw=sp.check_output([str(exe),*[str(P/(x+'_stage.csv')) for x in ['base','H+0.01','H-0.01']]],text=True,timeout=120);bs=sha(exe)
+                                                                                                                                                                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/tmp/c4s_control_ofc8a409/ctrl', '/home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4n_rei_stage_owner/base_stage.csv', '/home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4n_rei_stage_owner/H+0.01_stage.csv', '/home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4n_rei_stage_owner/H-0.01_stage.csv']' returned non-zero exit status 1.
+control_exit=1
