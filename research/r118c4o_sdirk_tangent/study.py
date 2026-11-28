@@ -63,7 +63,8 @@ def main():
    step=np.linalg.solve(cov,r);val=logsumexp(zz)-lam@q
    for j in range(30):
     trial=lam-step*2.**(-j)
-    if logsumexp(np.log(w)+n@trial)-trial@q<val:lam=trial;break
+    zt=np.log(w)+n@trial;rt=np.exp(zt-logsumexp(zt))@n-q
+    if logsumexp(zt)-trial@q<val or np.linalg.norm(rt)<np.linalg.norm(r):lam=trial;break
    else:break
   zz=np.log(w)+n@lam;prob=np.exp(zz-logsumexp(zz));err=float(np.linalg.norm(prob@n-q))
   return dict(feasible=True,residual=err,min_intensity=float(np.min(prob/w)),iterations=it+1,lambda_norm=float(np.linalg.norm(lam)),converged=err<1e-10)
