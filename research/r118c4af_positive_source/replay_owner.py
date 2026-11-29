@@ -15,7 +15,7 @@ ns=dict(vars(m0));exec(compile(ss,'affine_capture','exec'),ns);capture=ns['affin
 def main():
  t0=time.monotonic();c=m0.context(128);ref=Y/'physical_updated.npz';z=np.load(ref);he=z['u'];gas=z['y'];N=len(he)-1;fullhe=np.load(R/'r118c4h_goal_adjoint/goal_q3_128_-0.5.npz')['he'];assert np.array_equal(he,fullhe)
  c.v=np.stack([np.interp(fullhe,c.he,c.v[:,j]) for j in range(c.v.shape[1])],axis=1);c.he=fullhe
- phys=Y/'PHYSICAL2.npz';g=np.load(phys);assert np.array_equal(g['u'],he);geo=R/'r118c4z_spectral_split/JOINED.npz';gg=np.load(geo);assert np.array_equal(g['base_h'],gg['base_h'])
+ phys=Y/'PHYSICAL2.npz';g=np.load(phys);assert np.array_equal(g['u'],he);geo=R/'r118c4z_spectral_split/JOINED.npz';gg=np.load(geo);assert np.array_equal(gg['u'],he) and sha(phys)==json.loads((Y/'physical_updated.json').read_text())['physical_sha'];geometry_gap=float(np.max(abs(g['base_h']/gg['base_h']-1)))
  sh=CubicSpline(he,g['base_S'],axis=0);hh=CubicSpline(he,np.log(g['base_h']));c1=copy(c);c1.clock=SimpleNamespace(S=lambda u:-.5*c.clock.S(u) if u<he[0] else sh(u))
  m=m0.Map(c1,1.);G=m0.Graph(c);A=np.zeros((N,c.nr,314,7));gl,gw=leggauss(5);H=lambda u:np.exp(hh(u))*2.1842852410855023e-18
  E=c.tab.energy_eV;owner=np.load(R/'r118c4ab_owner_decomposition/OWNERS.npz');nu=owner['nu'];ids=np.arange(136,144);vi=np.r_[np.arange(40),np.arange(41,81)]
@@ -55,6 +55,6 @@ def main():
   vv=dep+plan;assert np.all(vv+1/np.expm1(zr)>0)
   outer.append([u,face,j,float(w@vv),float(w@dep),float(w@plan),float(np.min(tt)),float(np.max(tt))])
  a=np.array(emit);b=np.array(sink);nt=np.array(net);o=np.array(outer);assert np.isfinite(a).all() and np.all(b>0)
- out=dict(steps=N,root_max=rootmax,matrix_max=matrix,terminal_outgoing_relative=float(terminal),min_positive=float(minpos),limiter_count=len(lim),source_decomp_relative=source_error,source_integral=float(np.diff(he)@nt.sum(1)),line_current_integral=float(np.diff(he)@np.array(line)),exterior_min=float(o[:,3].min()),exterior_max=float(o[:,3].max()),history_sha=sha(ref),geometry_sha=sha(phys),joined_sha=sha(geo),owner_sha=sha(Y/'absolute_updated.py'),seconds=time.monotonic()-t0,scope='prescribed accepted gas replay, exact native virtual atomic departure decomposition, blue-face upstream retarded angular-mean distortion; centre line current retained separately; no autonomous BASS to REC feedback')
+ out=dict(steps=N,root_max=rootmax,matrix_max=matrix,terminal_outgoing_relative=float(terminal),min_positive=float(minpos),limiter_count=len(lim),source_decomp_relative=source_error,source_integral=float(np.diff(he)@nt.sum(1)),line_current_integral=float(np.diff(he)@np.array(line)),exterior_min=float(o[:,3].min()),exterior_max=float(o[:,3].max()),history_sha=sha(ref),geometry_sha=sha(phys),joined_sha=sha(geo),joined_H_relative_gap=geometry_gap,owner_sha=sha(Y/'absolute_updated.py'),seconds=time.monotonic()-t0,scope='prescribed accepted gas replay, exact native virtual atomic departure decomposition, blue-face upstream retarded angular-mean distortion; centre line current retained separately; no autonomous BASS to REC feedback')
  (D/'SOURCE.json').write_text(json.dumps(out,indent=2)+'\n');np.savez_compressed(D/'SOURCE.npz',u=he,gas=gas,nu=nu[ids],emit=a,sink=b,net=nt,proxy_occ=np.array(native_occ),line=np.array(line),outer=o,last=A[-1],limits=np.array(lim));print(out,flush=True)
 if __name__=='__main__':main()
