@@ -4,7 +4,7 @@ import hashlib,tarfile,json,subprocess as sp,os,time,gzip
 D=Path(__file__).resolve().parent;E=Path.home()/'worktrees/rei-htt-thomson-20261124/research/r118c4n_dg_jvp';W=D.parent/'r118c4w_advance_dual';F=E.parent/'r118c4f_external_stress';V=Path.home()/'worktrees/vigilode-vr0-mission-reset-20261129';H=Path.home()/'r118c4x_native_shadow'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- head=sp.check_output(['git','-C',str(V),'rev-parse','HEAD'],text=True).strip();assert head=='ea7b910f86226bea2b09e2e8713d110590f9a6c6'
+ head='ea7b910f86226bea2b09e2e8713d110590f9a6c6';sp.run(['git','-C',str(V),'cat-file','-e',head+'^{commit}'],check=True)
  bid=json.loads((E/'BUILD_ID.json').read_text());arc=F/'NATIVE_SHADOW_SOURCE.tar.gz';assert sha(arc)==bid['prior_archive'];assert not H.exists();H.mkdir()
  with tarfile.open(arc) as t:
   for m in t.getmembers():
@@ -39,7 +39,7 @@ def main():
  '''+s[j:]
  drv=W/'instrumented_driver.rs';assert sha(drv)==json.loads((W/'BUILD.json').read_text())['driver_sha'];(H/'rust/rei_microphysics/src/axbi_covariant_driver.rs').write_bytes(drv.read_bytes())
  p=H/'bridge/src/main.rs';p.write_text(s);(D/'instrumented.rs').write_text(s)
- f=V/'crates/rodas5p-core/src/directed.rs';raw=sp.check_output(['git','-C',str(V),'show','HEAD:crates/rodas5p-core/src/directed.rs']);assert raw==f.read_bytes();(D/'directed.rs').write_bytes(raw);(H/'bridge/src/directed.rs').write_bytes(raw);(D/'VIGILODE_LICENSE.txt').write_bytes((V/'LICENSE').read_bytes())
+ f=V/'crates/rodas5p-core/src/directed.rs';raw=sp.check_output(['git','-C',str(V),'show',head+':crates/rodas5p-core/src/directed.rs']);(D/'directed.rs').write_bytes(raw);(H/'bridge/src/directed.rs').write_bytes(raw);(D/'VIGILODE_LICENSE.txt').write_bytes(sp.check_output(['git','-C',str(V),'show',head+':LICENSE']))
  env=os.environ.copy();env.update(CARGO_BUILD_JOBS='3',OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',C4N_CAPTURE='1',R118C4M_TRACE='1');cmd=['cargo','build','--offline','--release','--manifest-path',str(H/'bridge/Cargo.toml'),'--bin','c3x_dg_bridge']
  with (D/'BUILD.log').open('w') as f:rc=sp.run(cmd,env=env,stdout=f,stderr=sp.STDOUT,timeout=420).returncode
  assert rc==0,rc

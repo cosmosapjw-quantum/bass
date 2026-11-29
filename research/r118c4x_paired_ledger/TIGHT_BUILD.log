@@ -1,0 +1,134 @@
+    Blocking waiting for file lock on package cache
+   Compiling rei_microphysics v0.1.0 (/home/cosmosapjw/r118c4x_native_shadow/rust/rei_microphysics)
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> /home/cosmosapjw/r118c4x_native_shadow/rust/rei_microphysics/src/axbi_covariant_driver.rs:427:18
+    |
+427 |                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
+    |                  ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+427 -                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
+427 +                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
+    |
+
+warning: `rei_microphysics` (lib) generated 1 warning (run `cargo fix --lib -p rei_microphysics` to apply 1 suggestion)
+   Compiling bianchi_rustcore v0.1.0 (/home/cosmosapjw/r118c4x_native_shadow/components/bass_rec/bass/_rustcore)
+   Compiling c3x_dg_bridge v0.1.0 (/home/cosmosapjw/r118c4x_native_shadow/bridge)
+warning: unused variable: `m`
+  --> src/main.rs:18:253
+   |
+18 | ...race identity".into())}let m=[[0.;3];3];let m=std::array::from_fn(|i|...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_m`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `sqrt_up` is never used
+   --> src/directed.rs:159:8
+    |
+159 | pub fn sqrt_up(x: f64) -> CoreResult<f64> {
+    |        ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `sqrt_down` is never used
+   --> src/directed.rs:180:8
+    |
+180 | pub fn sqrt_down(x: f64) -> CoreResult<f64> {
+    |        ^^^^^^^^^
+
+warning: function `sum_up` is never used
+   --> src/directed.rs:201:8
+    |
+201 | pub fn sum_up(values: impl IntoIterator<Item = f64>) -> CoreResult<f64> {
+    |        ^^^^^^
+
+warning: associated items `mag`, `mig`, `as_pair`, and `dot` are never used
+   --> src/directed.rs:241:12
+    |
+212 | impl Interval {
+    | ------------- associated items in this implementation
+...
+241 |     pub fn mag(&self) -> f64 {
+    |            ^^^
+...
+246 |     pub fn mig(&self) -> f64 {
+    |            ^^^
+...
+312 |     pub fn as_pair(self) -> [f64; 2] {
+    |            ^^^^^^^
+...
+316 |     pub fn dot(a: &[Interval], b: &[Interval]) -> CoreResult<Self> {
+    |            ^^^
+
+warning: function `exp_interval` is never used
+   --> src/directed.rs:350:8
+    |
+350 | pub fn exp_interval(x: f64) -> CoreResult<Interval> {
+    |        ^^^^^^^^^^^^
+
+warning: struct `PowerOfTwo` is never constructed
+   --> src/directed.rs:390:12
+    |
+390 | pub struct PowerOfTwo {
+    |            ^^^^^^^^^^
+
+warning: associated items `new` and `inverse` are never used
+   --> src/directed.rs:396:18
+    |
+394 | impl PowerOfTwo {
+    | --------------- associated items in this implementation
+395 |     #[inline]
+396 |     pub const fn new(exponent: i64) -> Self {
+    |                  ^^^
+...
+401 |     pub const fn inverse(self) -> Self {
+    |                  ^^^^^^^
+
+warning: function `scale_pow2_is_exact` is never used
+   --> src/directed.rs:414:8
+    |
+414 | pub fn scale_pow2_is_exact(x: f64, e: i64) -> bool {
+    |        ^^^^^^^^^^^^^^^^^^^
+
+warning: function `scale_pow2_nearest_counted` is never used
+   --> src/directed.rs:451:8
+    |
+451 | pub fn scale_pow2_nearest_counted(x: f64, e: i64) -> (f64, u64) {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `scale_pow2_nearest` is never used
+   --> src/directed.rs:516:8
+    |
+516 | pub fn scale_pow2_nearest(x: f64, e: i64) -> f64 {
+    |        ^^^^^^^^^^^^^^^^^^
+
+warning: function `scale_pow2_up` is never used
+   --> src/directed.rs:525:8
+    |
+525 | pub fn scale_pow2_up(x: f64, e: i64) -> CoreResult<f64> {
+    |        ^^^^^^^^^^^^^
+
+warning: function `scale_pow2_down` is never used
+   --> src/directed.rs:545:8
+    |
+545 | pub fn scale_pow2_down(x: f64, e: i64) -> CoreResult<f64> {
+    |        ^^^^^^^^^^^^^^^
+
+warning: variable `N` should have a snake case name
+  --> src/dg.rs:71:42
+   |
+71 |    let m=(r+l)/2.;let h=(r-l)/2.;let mut N=0.;let mut U=0.;
+   |                                          ^ help: convert the identifier to snake case: `n`
+   |
+   = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: variable `U` should have a snake case name
+  --> src/dg.rs:71:55
+   |
+71 |    let m=(r+l)/2.;let h=(r-l)/2.;let mut N=0.;let mut U=0.;
+   |                                                       ^ help: convert the identifier to snake case (notice the capitalization): `u`
+
+warning: `c3x_dg_bridge` (bin "c3x_dg_bridge") generated 15 warnings (run `cargo fix --bin "c3x_dg_bridge" -p c3x_dg_bridge` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 1m 13s
