@@ -1,0 +1,3 @@
+# R118-C4W proposed continuation
+
+Main: use native accepted-state coordinate probes and balanced last-interval H/thermal secants to build source-owned advance tangent blocks for independent material-state coordinates, and evolve an explicit small ledger residual/work difference rather than recovering tiny density from total energy subtraction. Validate conservation-consistent input perturbations, step-size ladder and source covariance before full coupled feedback claim. Independent: use continuous per-ray PSD cone and multi-beam support to design adaptive angular grid selection based on dual constraints and collision cost on off-grid distributions.
