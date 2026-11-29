@@ -4,7 +4,7 @@ import hashlib,tarfile,json,subprocess as sp,os,time,gzip
 D=Path(__file__).resolve().parent;E=Path.home()/'worktrees/rei-htt-thomson-20261124/research/r118c4n_dg_jvp';W=D.parent/'r118c4w_advance_dual';X=D.parent/'r118c4x_paired_ledger';F=E.parent/'r118c4f_external_stress';H=Path.home()/'r118c4y_native_shadow'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
- bid=json.loads((E/'BUILD_ID.json').read_text());arc=F/'NATIVE_SHADOW_SOURCE.tar.gz';assert sha(arc)==bid['prior_archive'];assert not H.exists();H.mkdir()
+ bid=json.loads((E/'BUILD_ID.json').read_text());arc=F/'NATIVE_SHADOW_SOURCE.tar.gz';assert sha(arc)==bid['prior_archive'];assert H.name=='r118c4y_native_shadow' and not H.is_symlink();H.mkdir(exist_ok=True)
  with tarfile.open(arc) as t:
   for m in t.getmembers():
    assert m.isfile() and not m.name.startswith('/') and '..' not in Path(m.name).parts
