@@ -1,0 +1,87 @@
+{
+  "source": "/home/cosmosapjw/worktrees/bass-r109-native-20261124/research/r118c4ag_nonlocal_closure/evolve_event.py",
+  "source_sha256": "77f05066c70c8ce5d0a2d3e2bcf774c842f49990b6c693fba4fa454b2137e11d",
+  "output_sha256": "87a252c45ca216833122c8182ad1cab2fc7b55c8a01313f19fa240ce043bf65b",
+  "edits": [
+    {
+      "old": "from scipy.linalg import solve,solve_banded",
+      "new": "from scipy.linalg import solve,solve_banded,lu_factor,lu_solve\nimport argparse",
+      "count": 1
+    },
+    {
+      "old": "sp=importlib.util.spec_from_file_location('graph',D.parent/'r118c4ad_moving_clock/evolve.py');old=importlib.util.module_from_spec(sp);sp.loader.exec_module(old)",
+      "new": "G=D.parent/'r118c4ag_nonlocal_closure'",
+      "count": 1
+    },
+    {
+      "old": "def main():",
+      "new": "def main():\n parser=argparse.ArgumentParser();parser.add_argument('--n',type=int,choices=[4,8],required=True);parser.add_argument('--substeps',type=int,choices=[1,2,4],required=True);parser.add_argument('--epsilon',type=float,default=None);parser.add_argument('--out',type=Path,required=True);args=parser.parse_args();args.out.mkdir(parents=True,exist_ok=True)",
+      "count": 1
+    },
+    {
+      "old": "pgraph=np.load(D/'EVENT_GRAPH.npz')",
+      "new": "pgraph=np.load(G/'EVENT_GRAPH.npz')\n if args.epsilon is not None:\n  sparse=np.load(D/'SPARSE.npz');pgraph={tag+'_L':sparse[tag+f'_e{args.epsilon:g}'] for tag in [f\"{v['name']}_{args.n}\" for v in states]}",
+      "count": 1
+    },
+    {
+      "old": "for n in [1,2,4,8]:",
+      "new": "for n in [args.n]:",
+      "count": 1
+    },
+    {
+      "old": "cases=[(2,'responsive'),(1,'responsive')]",
+      "new": "cases=[(args.substeps,'responsive')]",
+      "count": 1
+    },
+    {
+      "old": "   if n==8:cases += [(1,'sourcefree'),(1,'prescribed_net'),(1,'consistent')]\n",
+      "new": "",
+      "count": 1
+    },
+    {
+      "old": "ids=np.unique(np.r_[np.arange(0,len(u),stride),len(u)-1]);clock=u[ids];dy=np.zeros(N);",
+      "new": "clock=np.r_[np.concatenate([np.linspace(aa,bb,stride+1)[:-1] for aa,bb in zip(u[:-1],u[1:])]),u[-1]];owners=np.repeat(np.arange(len(u)-1),stride);ids=np.arange(len(clock));assert np.array_equal(clock[::stride],u);dy=np.zeros(N);",
+      "count": 1
+    },
+    {
+      "old": "for step,(i,jj) in enumerate(zip(ids[:-1],ids[1:])):",
+      "new": "for step,(i,t,t1) in enumerate(zip(owners,clock[:-1],clock[1:])):",
+      "count": 1
+    },
+    {
+      "old": "t,t1=u[i],u[jj];dt=t1-t;mid=(t+t1)/2;C,E,pi,gg,pref,ar,rate,d,phase,bluefac=fields(mid,kind);prev=dy.copy();wt=np.diff(u[i:jj+1])/dt",
+      "new": "jj=i+1;dt=t1-t;mid=(t+t1)/2;C,E,pi,gg,pref,ar,rate,d,phase,bluefac=fields(mid,kind);prev=dy.copy();wt=np.ones(1)",
+      "count": 1
+    },
+    {
+      "old": "M=A.copy();M[ix]=sumrow\n      def lin(b,tot):\n       b=b.copy();b[ix]=tot;return solve(M,b,check_finite=False)",
+      "new": "M=A.copy();M[ix]=sumrow;factor=lu_factor(M,check_finite=False)\n      def lin(b,tot):\n       b=b.copy();b[ix]=tot;return lu_solve(factor,b,check_finite=False)",
+      "count": 1
+    },
+    {
+      "old": "stride=stride,nodes=N",
+      "new": "substeps=stride,epsilon=args.epsilon,nodes=N",
+      "count": 1
+    },
+    {
+      "old": "for kind,a0 in arrays.items():np.savez_compressed(D/f'EVOLUTION_{kind}.npz',**a0)",
+      "new": "for kind,a0 in arrays.items():np.savez_compressed(args.out/'TRAJECTORY.npz',**a0)",
+      "count": 1
+    },
+    {
+      "old": "positive_sha=sha(D/'EVENT_GRAPH.npz')",
+      "new": "positive_sha=sha(G/'EVENT_GRAPH.npz'),compressed_sha=sha(D/'SPARSE.npz') if args.epsilon is not None else None,substeps=args.substeps,epsilon=args.epsilon,adapter_sha=sha(Path(__file__))",
+      "count": 1
+    },
+    {
+      "old": "(D/'EVOLUTION.json').write_text",
+      "new": "(args.out/'RESULT.json').write_text",
+      "count": 1
+    },
+    {
+      "old": "source-owned eventwise positive graph on exact C4AF prescribed source/exterior; compare weak/chain at identical clock; no autonomous gas",
+      "new": "C4AH time subdivision with source/exterior held at original interval values; prescribed gas; optional positive path compression",
+      "count": 1
+    }
+  ]
+}
