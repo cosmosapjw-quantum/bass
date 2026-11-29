@@ -1,0 +1,46 @@
+{
+  "source_sha": "87a252c45ca216833122c8182ad1cab2fc7b55c8a01313f19fa240ce043bf65b",
+  "generated_sha": "7e85a8ed14ad180585a55afcfb5007add429a0680c98471c362c0675e2a86384",
+  "edits": [
+    {
+      "old": "import argparse",
+      "new": "import argparse\nfrom scipy.sparse import csc_matrix\nfrom scipy.sparse.linalg import splu"
+    },
+    {
+      "old": "choices=[4,8]",
+      "new": "choices=[4,8,16]"
+    },
+    {
+      "old": "parser.add_argument('--out',type=Path,required=True);",
+      "new": "parser.add_argument('--out',type=Path,required=True);parser.add_argument('--solver',choices=['dense','sparse'],default='dense');"
+    },
+    {
+      "old": "pgraph=np.load(G/'EVENT_GRAPH.npz')",
+      "new": "pgraph=np.load(D/'REFINED.npz' if args.n==16 else G/'EVENT_GRAPH.npz')\n if args.n==16:zs=[np.load(D/v['name']/'EVENT.npz') for v in states]"
+    },
+    {
+      "old": "sparse=np.load(D/'SPARSE.npz')",
+      "new": "sparse=np.load(Y0/'SPARSE.npz')"
+    },
+    {
+      "old": "G=D.parent/'r118c4ag_nonlocal_closure'",
+      "new": "G=D.parent/'r118c4ag_nonlocal_closure';Y0=D.parent/'r118c4ah_temporal_sparse'"
+    },
+    {
+      "old": "M=A.copy();M[ix]=sumrow;factor=lu_factor(M,check_finite=False)\n      def lin(b,tot):\n       b=b.copy();b[ix]=tot;return lu_solve(factor,b,check_finite=False)",
+      "new": "M=A.copy();M[ix]=sumrow;factor=splu(csc_matrix(M)) if args.solver=='sparse' else lu_factor(M,check_finite=False)\n      def lin(b,tot):\n       b=b.copy();b[ix]=tot;return factor.solve(b) if args.solver=='sparse' else lu_solve(factor,b,check_finite=False)"
+    },
+    {
+      "old": "steps=len(led),status=status,seconds=",
+      "new": "steps=len(led),status=status,solver=args.solver,seconds="
+    },
+    {
+      "old": "sha(D/'SPARSE.npz')",
+      "new": "sha(Y0/'SPARSE.npz')"
+    },
+    {
+      "old": "positive_sha=sha(G/'EVENT_GRAPH.npz')",
+      "new": "positive_sha=sha(D/'REFINED.npz' if args.n==16 else G/'EVENT_GRAPH.npz')"
+    }
+  ]
+}
