@@ -7,7 +7,9 @@ D=Path(__file__).resolve().parent
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def compress(L,x,eps):
  L=np.asarray(L,dtype=float);x=np.asarray(x,dtype=float);N=len(x)
- if N<2 or L.shape!=(N,N) or not np.isfinite(L).all() or not np.isfinite(x).all() or np.any(np.diff(x)<=0) or eps<0:raise ValueError('invalid graph domain')
+ if N<2 or L.shape!=(N,N) or not np.isfinite(L).all() or not np.isfinite(x).all() or np.any(np.diff(x)<=0) or not np.isfinite(eps) or eps<0:raise ValueError('invalid graph domain')
+ if np.min(L.diagonal())<=0:raise ValueError('nonpositive graph degree')
+ if np.max(abs(L.sum(1))/L.diagonal())>1e-12:raise ValueError('graph rows do not annihilate constants')
  scale=float(np.max(L.diagonal()));A=L/scale;c=-A.copy();np.fill_diagonal(c,0)
  if np.min(c)<0 or np.linalg.norm(A-A.T)>1e-12*np.linalg.norm(A):raise ValueError('not symmetric positive-conductance graph')
  nc,labels=connected_components(c>0,directed=False)
