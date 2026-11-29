@@ -1,0 +1,124 @@
+{
+  "cycle": "R118-C4AH",
+  "date_kst": "2026-11-30",
+  "owner": "/root",
+  "selected_stages": [
+    "R1-R10",
+    "C1-C10"
+  ],
+  "global_barrier": "All three R10 completed and pushed before any C1",
+  "native_delegation": [
+    {
+      "task": "/root/bass_c4ah",
+      "scope": "BASS repository"
+    },
+    {
+      "task": "/root/rec_c4ah",
+      "scope": "REC repository"
+    },
+    {
+      "task": "/root/rei_c4ah",
+      "scope": "REI repository"
+    }
+  ],
+  "skill_context": {
+    "physmath": "1.3.0",
+    "packages": [
+      "c43/physmath-research-loop",
+      "c42/research-program",
+      "c42/computation-audit",
+      "c47/dispatching-parallel-agents",
+      "c47/verification-before-completion",
+      "c4/Search",
+      "c5/parallel-web-search"
+    ]
+  },
+  "baselines": {
+    "bass": "013bec6ae8ed94ba4176661ffe514508ab2b5130",
+    "rec": "e56d189d83fd133b31cbe848abdf9d4b0d4ab9a6",
+    "rei": "19a4253a959fe296956a5aaeac25e5fa7a929fb5"
+  },
+  "donors": {
+    "vigilode": {
+      "path": "/home/cosmosapjw/worktrees/vigilode-vr0-mission-reset-20261129",
+      "head": "efcad405a62f8cdd6b4ca8afb84e2f3ea296cf76",
+      "clean": true
+    },
+    "htt_base": {
+      "path": "/home/cosmosapjw/Dropbox/bianchi/htt_base",
+      "head": "2869864dd137ad4df9e7a4c37b0abe41cee5f9d3",
+      "clean": false,
+      "note": "Many preexisting unrelated changes; no donor mutation/cleanup. Import fixed git blobs or exact path hashes."
+    }
+  },
+  "wolfram": {
+    "tool": "mcp__codex_apps__wolfram_wolframlanguageevaluator",
+    "code": "Clear[a,b,c,p,d,u,v]; gap=Factor[c (a+b) (u^2/a+v^2/b)-c (u+v)^2]; vv=p (1-p) d^2; kk=p (1-p) (1-2 p) d^3; score0=FullSimplify[((-p d)^2-vv)/vv^2-(-p d) kk/vv^3,Assumptions->0<p<1&&d>0]; score1=FullSimplify[(((1-p) d)^2-vv)/vv^2-((1-p) d) kk/vv^3,Assumptions->0<p<1&&d>0]; delta=c {{b/a,-(a+b)/a,1},{-(a+b)/a,(a+b)^2/(a b),-(a+b)/b},{1,-(a+b)/b,a/b}}; {gap,FullSimplify[delta.{0,a,a+b}],FullSimplify[delta.{1,1,1}],Factor[Det[delta]],MatrixRank[delta],score0,score1}",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Out[1]= {(c*(b*u - a*v)^2)/(a*b), {0, 0, 0}, {0, 0, 0}, 0, 1, 0, 0}"
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    },
+    "scope": "Exact symbolic three-node path replacement and two-support tilt curvature degeneracy; not proof of numerical implementation."
+  },
+  "sources": [
+    {
+      "url": "https://arxiv.org/abs/0808.4134",
+      "authors": "Daniel A. Spielman; Shang-Hua Teng",
+      "version": "v3 2010-07-20",
+      "tool": "Exa search+fetch",
+      "use": "Spectral quadratic-form definition Eq.1-2. Comparison only: exact prescribed action is an additional requirement."
+    },
+    {
+      "url": "https://arxiv.org/abs/2306.06204",
+      "authors": "Catherine Babecki; Stefan Steinerberger; Rekha R. Thomas",
+      "version": "v1 2023-06-09",
+      "tool": "Exa search+fetch",
+      "use": "Exact low-eigenpair preservation and linear PSD constraints. Equality on a quadratic-form subspace is weaker than preserving eigenpairs. Different from path replacement adding graph links."
+    },
+    {
+      "url": "https://arxiv.org/html/1011.3758v2",
+      "tool": "Parallel search",
+      "use": "HyRec radiative transfer Eq.56 and simultaneous level/radiation/electron coupling. Existing full-text evidence reused by REC. Web parser date is not original paper date."
+    },
+    {
+      "url": "https://arxiv.org/html/1010.3631v2",
+      "tool": "Parallel search",
+      "use": "Chluba/Thomas Appendix B: nonuniform five-point implicit diffusion; no imported blanket positivity theorem."
+    },
+    {
+      "url": "https://people.maths.ox.ac.uk/gilesm/files/aiaaj_03.pdf",
+      "authors": "Michael B. Giles; Mihai C. Duta; Jens-Dominik Muller; Niles A. Pierce",
+      "version": "AIAA Journal 41(2),2003",
+      "tool": "Parallel search",
+      "use": "Discrete adjoint L^T v=g, Lu=f, exact equality v^T f=g^T u. Not a delay-specific cosmological theorem."
+    },
+    {
+      "url": "http://archiv.ub.uni-heidelberg.de/volltextserver/17117",
+      "tool": "Parallel search",
+      "use": "Primary thesis on hybrid delay equations: differentiate/discretize need not commute; fixed discrete transpose requires the actual interpolation map."
+    },
+    {
+      "url": "https://scispace.com/papers/a-second-order-asymptotic-preserving-and-positivity-4ja6h7mopg?utm_source=chatgpt&utm_medium=tool",
+      "authors": "Jingwei Hu; Ruiwen Shu",
+      "version": "2018 preprint",
+      "tool": "SciSpace search",
+      "use": "Background lead only from abstract. AP/positivity exponential RK has assumptions; not adopted as a replacement integrator or provider-derivative proof."
+    }
+  ],
+  "parent_derivations": [
+    {
+      "id": "path-delta",
+      "statement": "For increasing x and positive c_ij, replacing c_ij edge with path conductance c_ij(x_j-x_i)/(x_{k+1}-x_k) preserves Lx, L1 and yields positive semidefinite increment by Cauchy-Schwarz. Trace pseudoinverse spectral budget also requires ker(L) subset ker(Delta); disconnected unsafe paths excluded."
+    },
+    {
+      "id": "tilt-curvature",
+      "statement": "For p_i proportional w_i exp(lambda q_i), fixed nodes/positive w, interior mean mu, V>0 and kappa3=E(q-mu)^3: p_i'=p_i(q_i-mu)/V; p_i''=p_i[((q_i-mu)^2-V)/V^2-(q_i-mu)kappa3/V^3]. Sum p_i''=sum q_i p_i''=0. Two-support case p_i''=0 exactly."
+    }
+  ]
+}
