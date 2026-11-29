@@ -65,7 +65,7 @@ def main():
  for n in [1,2,4,8,16]:
   x0=grid(a['bounds'],n);x=np.unique(np.r_[lo,x0[(x0>=lo)&(x0<=hi)],hi]);f=rho(x);nodal=hat_stock(x,x,f);fine=np.unique(np.r_[x,xs]);ref=oracle(x);exact=hat_stock(x,fine,rho(fine))
   # Refined source reconstruction uses 8 subintervals of each native/spectral union.
-  xx=np.unique(np.r_[fine[:-1,None]+np.diff(fine)[:,None]*np.arange(8)/8,fine[-1]]);y=hat_stock(x,xx,rho(xx))
+  xx=np.unique(np.r_[(fine[:-1,None]+np.diff(fine)[:,None]*np.arange(8)/8).ravel(),fine[-1]]);y=hat_stock(x,xx,rho(xx))
   norm=np.sum(abs(ref));row=dict(n=n,nodes=len(x),coarse_l1=float(np.sum(abs(nodal-ref))/norm),union_l1=float(np.sum(abs(exact-ref))/norm),refined_l1=float(np.sum(abs(y-ref))/norm),number_rel=float(abs(y.sum()-ref.sum())/ref.sum()),centered_moment_gross_rel=float(abs(x@(y-ref))/np.sum(abs(x*ref))))
   assert y.min()>0 and row['refined_l1']<row['coarse_l1'];sr.append(row);arr[f'actual_{n}_x']=x;arr[f'actual_{n}_ref']=ref;arr[f'actual_{n}_hat']=y
  out=dict(rows=rows,native_snapshot=sr,source_binding_sha=sha(Y/'SOURCE_BINDING.json'),owner_sha=sha(R/'OWNERS.npz'),kernel_sha=sha(Z/'native_snapshot/INTEGRATED.npz'),scope='continuous positive piecewise-linear density; exact N/E/E2 transfer for represented source; native log-linear occupation closure; no full moving physical evolution')
