@@ -1,0 +1,8 @@
+{
+  "cycle": "R118-C4AH",
+  "phase": "post-C9 pre-C10",
+  "action": "REC cleanup deferred; zero files deleted",
+  "finding": "CLEANUP_CANDIDATES.json referenced CHECKPOINT_UNIQUE.npz, which exists locally but is absent from pushed C9 22c1f671d2b9d92687ea179abf055deb48da0455. The exact git show precondition stopped before all mutations.",
+  "resolution": "Constructor will rename/push unique coefficient arrays in C10 and update manifest. Root will verify C10 remote and exact array payloads before deletion.",
+  "scientific_outputs": "unchanged"
+}
