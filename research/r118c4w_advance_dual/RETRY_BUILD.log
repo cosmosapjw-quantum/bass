@@ -1,0 +1,39 @@
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> /home/cosmosapjw/r118c4w_native_shadow/rust/rei_microphysics/src/axbi_covariant_driver.rs:427:18
+    |
+427 |                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
+    |                  ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+427 -                 .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
+427 +                 .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
+    |
+
+warning: `rei_microphysics` (lib) generated 1 warning (run `cargo fix --lib -p rei_microphysics` to apply 1 suggestion)
+   Compiling c3x_dg_bridge v0.1.0 (/home/cosmosapjw/r118c4w_native_shadow/bridge)
+warning: unused variable: `m`
+  --> src/main.rs:18:253
+   |
+18 | ...race identity".into())}let m=[[0.;3];3];let m=std::array::from_fn(|i|...
+   |                               ^ help: if this is intentional, prefix it with an underscore: `_m`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable `N` should have a snake case name
+  --> src/dg.rs:71:42
+   |
+71 |    let m=(r+l)/2.;let h=(r-l)/2.;let mut N=0.;let mut U=0.;
+   |                                          ^ help: convert the identifier to snake case: `n`
+   |
+   = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: variable `U` should have a snake case name
+  --> src/dg.rs:71:55
+   |
+71 |    let m=(r+l)/2.;let h=(r-l)/2.;let mut N=0.;let mut U=0.;
+   |                                                       ^ help: convert the identifier to snake case (notice the capitalization): `u`
+
+warning: `c3x_dg_bridge` (bin "c3x_dg_bridge") generated 3 warnings (run `cargo fix --bin "c3x_dg_bridge" -p c3x_dg_bridge` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 4.15s
