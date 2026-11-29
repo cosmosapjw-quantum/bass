@@ -1,0 +1,38 @@
+{
+  "source_sha": "7e85a8ed14ad180585a55afcfb5007add429a0680c98471c362c0675e2a86384",
+  "generated_sha": "3f8a1b3682723ba2d86c501ad10b47faebb0143acd8c317425dec05d714f143e",
+  "edits": [
+    {
+      "old": "choices=['dense','sparse']",
+      "new": "choices=['dense','sparse','rank_one']"
+    },
+    {
+      "old": "pgraph=np.load(D/'REFINED.npz' if args.n==16 else G/'EVENT_GRAPH.npz')\n if args.n==16:zs=[np.load(D/v['name']/'EVENT.npz') for v in states]",
+      "new": "pgraph=np.load(D/'LIFTED.npz');zs=[np.load(D/v['name']/'EVENT.npz') for v in states]"
+    },
+    {
+      "old": "bandpar=0.;status='COMPLETE';min_ref=1e99",
+      "new": "bandpar=0.;status='COMPLETE';min_ref=1e99;den_min=1e99;max_initial_parity=0.;factor_s=0.;solve_s=0."
+    },
+    {
+      "old": "     else:\n      M=A.copy();M[ix]=sumrow;factor=splu(csc_matrix(M)) if args.solver=='sparse' else lu_factor(M,check_finite=False)\n      def lin(b,tot):\n       b=b.copy();b[ix]=tot;return factor.solve(b) if args.solver=='sparse' else lu_solve(factor,b,check_finite=False)\n      dy=lin(rhs,target)",
+      "new": "     else:\n      t_start=time.perf_counter()\n      if args.solver=='rank_one':\n       factor=lu_factor(A,check_finite=False);unit=np.zeros(N);unit[ix]=1.;z=lu_solve(factor,unit,check_finite=False);den=math.fsum(sumrow*z)\n       assert den>0 and np.isfinite(den);den_min=min(den_min,den)\n       def lin(b,tot):\n        y=lu_solve(factor,b,check_finite=False);return y+z*((tot-math.fsum(sumrow*y))/den)\n      else:\n       M=A.copy();M[ix]=sumrow;factor=splu(csc_matrix(M)) if args.solver=='sparse' else lu_factor(M,check_finite=False)\n       def lin(b,tot):\n        b=b.copy();b[ix]=tot;return factor.solve(b) if args.solver=='sparse' else lu_solve(factor,b,check_finite=False)\n      factor_s+=time.perf_counter()-t_start\n      t_start=time.perf_counter();dy=lin(rhs,target);solve_s+=time.perf_counter()-t_start\n      if args.solver=='rank_one' and step in [0,len(ids)//2-1,len(ids)-2]:\n       M=A.copy();M[ix]=sumrow;bb=rhs.copy();bb[ix]=target\n       max_initial_parity=max(max_initial_parity,rel(dy,solve(M,bb,check_finite=False)))"
+    },
+    {
+      "old": "dy+=lin(rr,tot)",
+      "new": "t_start=time.perf_counter();dy+=lin(rr,tot);solve_s+=time.perf_counter()-t_start"
+    },
+    {
+      "old": "banded_dense_max_relative=bandpar,min_scaled_stock",
+      "new": "banded_dense_max_relative=bandpar,rank_den_min=den_min if args.solver==\"rank_one\" else None,rank_initial_parity=max_initial_parity,factor_seconds=factor_s,solve_seconds=solve_s,min_scaled_stock"
+    },
+    {
+      "old": "positive_sha=sha(D/'REFINED.npz' if args.n==16 else G/'EVENT_GRAPH.npz')",
+      "new": "positive_sha=sha(D/'LIFTED.npz')"
+    },
+    {
+      "old": "scope='C4AH time subdivision with source/exterior held at original interval values; prescribed gas; optional positive path compression'",
+      "new": "scope='frequency-only quadrature lift with fixed source/exterior and owner clock; same conservation row solved by dense LU or rank-one correction'"
+    }
+  ]
+}
