@@ -736,6 +736,33 @@ impl InitialSpec {
             cdm_beta = cdm;
             balance_beta = Some(beta.into());
         }
+        // R154 (F0): the absolute tolerance of the constraint loop below cannot see a
+        // violated momentum constraint on an early slice, where |N||Sigma| is 1e-14
+        // or less. When every species is fluxless by symmetry (no velocity, no odd
+        // screen multipole) the momentum is exactly zero (its quadrature value is
+        // roundoff) and an L(Sigma) comparable with |N||Sigma| is rejected. The 1e-2
+        // leaves room for a restart on an evolved shear, whose L(Sigma) is a second
+        // order flux. Roundoff: of a curvature-slaved shear, and of an evolved shear
+        // that vanishes analytically (type V keeps |Sigma| of order 1e-17).
+        // The test only rejects.
+        let odd = |s: &Screen| s.beta != [0.; 3] || s.modes.iter().any(|m| m.0 % 2 == 1);
+        if self.closure != Closure::Shear
+            && !odd(&photon)
+            && !odd(&neutrino)
+            && baryon_beta == [0.; 3]
+            && cdm_beta == [0.; 3]
+        {
+            let structure = n.norm() + 3.0 * a.norm();
+            let l = Vector3::from(codazzi_map(&tensor(&shear), &self.n, &self.a));
+            let roundoff = 1e-13 * structure.powi(3) + 1e-15 * structure;
+            if !(l.norm() <= 1e-2 * structure * shear.norm() + roundoff) {
+                return Err(format!(
+                    "initial data violate the momentum constraint: the species carry no flux but L(Sigma) = {:?} is not small against |N||Sigma| = {:e}; change the shear or use a 'codazzi shear' closure",
+                    <[f64; 3]>::from(l),
+                    structure * shear.norm()
+                ));
+            }
+        }
         let flux_fraction = flux_of(&photon, &neutrino, &baryon_beta, &cdm_beta)?;
         if !(flux_fraction.norm() < 1.0) {
             return Err("initial species carry a superluminal total flux".into());
@@ -1043,6 +1070,63 @@ mod tests {
         let ok = balanced.resolve(&c).unwrap();
         assert!(Vector3::from(ok.report.momentum).norm() < 1e-13);
         assert_eq!(ok.report.codazzi_rank, 0);
+    }
+
+    /// R154 (F0): a shear that violates L(Sigma) = 0 at order one is rejected on a
+    /// slice of any scale, and the regular state of every algebra is accepted there.
+    #[test]
+    fn fluxless_momentum_check_is_relative_to_the_shear_of_the_slice() {
+        let c = composition(&[]);
+        for scale in [1.0, 1e-2, 2e-5, 2e-6] {
+            for (name, n, a) in algebras() {
+                let n = tensor(&(matrix(&n) * scale));
+                let a = a.map(|x| x * scale);
+                let spec = |shear: ShearSpec, closure| InitialSpec {
+                    n,
+                    a,
+                    neutrino_regular: matches!(&shear, ShearSpec::Regular { .. }),
+                    shear,
+                    photon: Screen::default(),
+                    neutrino: Screen::default(),
+                    baryon_beta: [0.; 3],
+                    cdm_beta: [0.; 3],
+                    closure,
+                };
+                for closure in [Closure::Check, Closure::Balance(Carrier::Plasma)] {
+                    let regular = ShearSpec::Regular {
+                        extra: [[0.; 3]; 3],
+                    };
+                    spec(regular, closure)
+                        .resolve(&c)
+                        .unwrap_or_else(|e| panic!("{name} x {scale}: {e}"));
+                }
+                // The roundoff shear of an evolved isotropic slice stays admissible.
+                let e = 2e-17;
+                let noise = [
+                    [e, 0.7 * e, 0.4 * e],
+                    [0.7 * e, -0.3 * e, -0.6 * e],
+                    [0.4 * e, -0.6 * e, -0.7 * e],
+                ];
+                assert!(spec(ShearSpec::Explicit(noise), Closure::Check)
+                    .resolve(&c)
+                    .is_ok());
+                // A generic shear of the size of the regular one.
+                let u = 0.1 * scale * scale;
+                let bad = [
+                    [u, 0.7 * u, 0.4 * u],
+                    [0.7 * u, -0.3 * u, -0.6 * u],
+                    [0.4 * u, -0.6 * u, -0.7 * u],
+                ];
+                let l = Vector3::from(codazzi_map(&bad, &n, &a)).norm();
+                let structure = matrix(&n).norm() + 3.0 * Vector3::from(a).norm();
+                let verdict = spec(ShearSpec::Explicit(bad), Closure::Check).resolve(&c);
+                assert_eq!(
+                    verdict.is_err(),
+                    l > 1e-6 * structure * matrix(&bad).norm(),
+                    "{name} x {scale}: L = {l:e}"
+                );
+            }
+        }
     }
 
     #[test]
