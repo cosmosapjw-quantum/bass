@@ -68,12 +68,14 @@ impl Context<'_> {
         }
         Ok(k)
     }
+    #[allow(clippy::too_many_arguments)]
     fn advance(
         &self,
         left: &RayNode,
         sky: &Field,
         nu: Option<&Field>,
         dust: &Option<Dust>,
+        massive: &[MassiveSpecies],
         end: f64,
         k0: f64,
         k1: f64,
@@ -103,13 +105,14 @@ impl Context<'_> {
             self.scale,
             nm.as_ref().map(|x| (x, self.nu_scale)),
             dust,
+            &massive_moments(massive)?,
             left,
         )?;
         let mut half = advance_mixture_with_options(
             left,
             left,
             dt * 0.5,
-            src.rad + src.nu + src.dust,
+            src.rad + src.nu + src.dust + src.massive,
             src.pressure,
             src.flux,
             self.expansion,
@@ -120,6 +123,7 @@ impl Context<'_> {
             sky,
             nu,
             dust,
+            massive,
             left,
             &half,
             &opacity,
@@ -133,13 +137,14 @@ impl Context<'_> {
             self.scale,
             pn.as_ref().map(|x| (x, self.nu_scale)),
             &pred.dust,
+            &massive_moments(&pred.massive)?,
             &half,
         )?;
         let mut next = advance_mixture_with_options(
             left,
             &half,
             dt,
-            hm.rad + hm.nu + hm.dust,
+            hm.rad + hm.nu + hm.dust + hm.massive,
             hm.pressure,
             hm.flux,
             self.expansion,
@@ -150,6 +155,7 @@ impl Context<'_> {
             sky,
             nu,
             dust,
+            massive,
             left,
             &next,
             &opacity,
@@ -163,9 +169,10 @@ impl Context<'_> {
             self.scale,
             nn.as_ref().map(|x| (x, self.nu_scale)),
             &cell.dust,
+            &massive_moments(&cell.massive)?,
             &next,
         )?;
-        refresh_mixture(&mut next, s.rad + s.nu + s.dust, s.flux)?;
+        refresh_mixture(&mut next, s.rad + s.nu + s.dust + s.massive, s.flux)?;
         next.omega_radiation = s.rad;
         Ok((next, cell))
     }
@@ -243,6 +250,7 @@ impl Context<'_> {
         sky: &Field,
         nu: Option<&Field>,
         dust: &Option<Dust>,
+        massive: &[MassiveSpecies],
         left_y: ThermalState,
         right: ReferenceNode,
         number: usize,
@@ -257,7 +265,7 @@ impl Context<'_> {
             .map_err(|e| format!("stage reference: {e:?}"))?;
         let mut previous: Option<(f64, f64)> = None;
         for i in 1..=24 {
-            let (node, cell) = self.advance(left, sky, nu, dust, right.eta, k0, k)?;
+            let (node, cell) = self.advance(left, sky, nu, dust, massive, right.eta, k0, k)?;
             let (p, gamma, beta_prime, expansion) = self.material_point(&node, &cell, k)?;
             let (state, payload, ci, cr) = solve(&p, &reference)?;
             let rebuilt = self.bare(&node, &cell.dust, state)?;
@@ -314,12 +322,14 @@ impl Context<'_> {
         }
         Err(format!("coupled opacity fixed point did not converge at eta {} stage {number}; refine macro grid",right.eta))
     }
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn advance_macro(
         &self,
         left: &RayNode,
         sky: &Field,
         nu: Option<&Field>,
         dust: &Option<Dust>,
+        massive: &[MassiveSpecies],
         prev: ThermalState,
         end: f64,
     ) -> Result<MacroStep, String> {
@@ -344,7 +354,7 @@ impl Context<'_> {
         };
         let r2 = ReferenceNode { eta: end, ..r2 };
         let fhe = self.reference.f_he();
-        let (middle, first) = self.stage(left, sky, nu, dust, prev, r1, 1, |p, r| {
+        let (middle, first) = self.stage(left, sky, nu, dust, massive, prev, r1, 1, |p, r| {
             let a = sdirk_first(prev, r0.state, r1.state, h, fhe, p, r)
                 .map_err(|e| format!("SDIRK stage1 eta {}: {e:?}", r1.eta))?;
             let (state, iterations, residual) = (a.state(), a.iterations(), a.scaled_residual());
@@ -355,6 +365,7 @@ impl Context<'_> {
             &middle.cell.sky,
             middle.cell.nu.as_ref(),
             &middle.cell.dust,
+            &middle.cell.massive,
             middle.state,
             r2,
             2,

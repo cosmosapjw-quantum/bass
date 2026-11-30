@@ -8,7 +8,9 @@
 //! delegate with `SolveOptions::default()` (rays, no neutrinos) and perform the same
 //! floating-point operations as R112.
 use super::field::{Field, Route};
+use super::initial::{InitialData, Screen};
 use super::ionization::Ionization;
+use super::massive::{MassiveMoments, MassiveOptions, MassiveSpecies};
 use super::material::Material;
 use super::rec_bridge::material_directional_sky;
 use super::replay::StepRecord;
@@ -75,6 +77,37 @@ impl Default for SolveOptions {
             recombination: None,
         }
     }
+}
+
+/// R153 extensions of the general solver (`solve_extended`). The default
+/// reproduces R118 operation for operation.
+#[derive(Clone, Debug, Default)]
+pub struct Extensions {
+    /// Resolved initial data (`initial::InitialSpec::resolve`): Lie data, photon
+    /// and free-streaming temperature screens and the two stream velocities.
+    /// They replace `Settings::{family, shear, dust_beta}` and the `lie` argument.
+    /// The solver measures both constraints on its own discrete species and fails
+    /// closed if the supplied data do not satisfy them.
+    pub initial: Option<InitialData>,
+    /// Collisionless massive species (`massive`), active feedback only. Each
+    /// carries `fraction` of the initial non-dust energy; photons keep
+    /// 1 - neutrino_fraction - sum(fraction).
+    pub massive: Vec<MassiveOptions>,
+}
+
+/// Chemistry closure selected for `solve_extended`.
+#[derive(Clone, Copy)]
+pub enum Chemistry<'a> {
+    /// Prescribed material, or an ionization table with the optional matched
+    /// recombination of `SolveOptions` (`solve_general`).
+    Table(Option<&'a Ionization>),
+    /// `solve_general_species_thermal`.
+    SpeciesThermal(&'a ReferenceHistory),
+    /// `solve_general_species_sdirk` (uniform grid) or `..._on_grid`.
+    SpeciesSdirk {
+        reference: &'a ReferenceHistory,
+        edges: Option<&'a [f64]>,
+    },
 }
 
 /// R113 THEORY D9. The tabulated electron fraction x_ref(eta) (an FLRW HYREC
@@ -168,6 +201,10 @@ pub struct Snapshot {
     pub omega_neutrino: f64,
     /// Matched recombination offset of the electron fraction (0 when off).
     pub delta_xe: f64,
+    /// R153: moments of the massive collisionless species (empty without them)
+    /// and the sum of their Omega.
+    pub massive: Vec<MassiveMoments>,
+    pub omega_massive: f64,
 }
 /// Accepted species/thermal state and energy ledger. Interval-dependent
 /// quantities on the initial row are None, not fabricated derivatives.
@@ -207,6 +244,7 @@ struct CellResult {
     sky: Field,
     nu: Option<Field>,
     dust: Option<Dust>,
+    massive: Vec<MassiveSpecies>,
     depth: f64,
     energy_defect: f64,
     first: Vec<CollisionEvent>,
@@ -384,6 +422,7 @@ fn evolve_cell(
     input: &Field,
     neutrinos: Option<&Field>,
     dust: &Option<Dust>,
+    massive: &[MassiveSpecies],
     l: &RayNode,
     r: &RayNode,
     opacity: &Opacity,
@@ -396,6 +435,7 @@ fn evolve_cell(
         sky: input.clone(),
         nu: neutrinos.cloned(),
         dust: dust.clone(),
+        massive: Vec::new(),
         depth: 0.,
         energy_defect: 0.,
         first: Vec::new(),
@@ -407,6 +447,10 @@ fn evolve_cell(
     if let Some(nu) = result.nu.as_mut() {
         nu.geometric(l, r)?;
     }
+    result.massive = massive
+        .iter()
+        .map(|species| species.advance(l, r))
+        .collect::<Result<_, _>>()?;
     result.dust = move_dust(&result.dust, l, r)?;
     let cells = opacity.cells(mid, r.eta, r, &result.dust)?;
     result.second = collide_segment(&mut result, cells, photon_scale, recoil, scheme)?;
@@ -423,16 +467,72 @@ struct Source {
     rad: f64,
     nu: f64,
     dust: f64,
+    /// Sum over the massive collisionless species (exactly 0 without them).
+    massive: f64,
     flux: [f64; 3],
     pressure: [[f64; 3]; 3],
 }
+
+/// R153: the mixture with collisionless massive species. Kept apart from
+/// `source` so that runs without them perform the R118 floating-point operations.
+fn source_with_massive(
+    rad: &RadiationMoments,
+    photon_scale: f64,
+    neutrinos: Option<(&RadiationMoments, f64)>,
+    dust: &Option<Dust>,
+    massive: &[MassiveMoments],
+    node: &RayNode,
+) -> Result<Source, String> {
+    let photon = rad.energy * photon_scale;
+    let neutrino = neutrinos.map_or(0., |(m, scale)| m.energy * scale);
+    let d = dust.as_ref().map(Dust::moments).transpose()?;
+    let mass = d.as_ref().map_or(0., |x| x.energy);
+    let heavy: f64 = massive.iter().map(|m| m.energy).sum();
+    let h2 = node.hubble_ratio.powi(2);
+    let total = photon + neutrino + mass + heavy;
+    if !total.is_finite() || total <= 0. || !(h2 > 0.) || !(neutrino >= 0.) || !(heavy > 0.) {
+        return Err("invalid active energy".into());
+    }
+    let flux = std::array::from_fn(|i| {
+        (photon * rad.flux[i]
+            + neutrinos.map_or(0., |(m, _)| neutrino * m.flux[i])
+            + d.as_ref().map_or(0., |x| x.flux[i])
+            + massive.iter().map(|m| m.energy * m.flux[i]).sum::<f64>())
+            / total
+    });
+    let pressure = std::array::from_fn(|i| {
+        std::array::from_fn(|j| {
+            (photon * rad.pressure[i][j]
+                + neutrinos.map_or(0., |(m, _)| neutrino * m.pressure[i][j])
+                + d.as_ref().map_or(0., |x| x.pressure[i][j])
+                + massive
+                    .iter()
+                    .map(|m| m.energy * m.pressure[i][j])
+                    .sum::<f64>())
+                / total
+        })
+    });
+    Ok(Source {
+        rad: photon / h2,
+        nu: neutrino / h2,
+        dust: mass / h2,
+        massive: heavy / h2,
+        flux,
+        pressure,
+    })
+}
+
 fn source(
     rad: &RadiationMoments,
     photon_scale: f64,
     neutrinos: Option<(&RadiationMoments, f64)>,
     dust: &Option<Dust>,
+    massive: &[MassiveMoments],
     node: &RayNode,
 ) -> Result<Source, String> {
+    if !massive.is_empty() {
+        return source_with_massive(rad, photon_scale, neutrinos, dust, massive, node);
+    }
     let photon = rad.energy * photon_scale;
     let d = dust.as_ref().map(Dust::moments).transpose()?;
     let mass = d.as_ref().map_or(0., |x| x.energy);
@@ -456,6 +556,7 @@ fn source(
                 rad: photon / h2,
                 nu: 0.,
                 dust: mass / h2,
+                massive: 0.,
                 flux,
                 pressure,
             })
@@ -484,6 +585,7 @@ fn source(
                 rad: photon / h2,
                 nu: neutrino / h2,
                 dust: mass / h2,
+                massive: 0.,
                 flux,
                 pressure,
             })
@@ -497,6 +599,23 @@ fn move_dust(d: &Option<Dust>, a: &RayNode, b: &RayNode) -> Result<Option<Dust>,
 
 fn field_moments(f: &Option<Field>) -> Result<Option<RadiationMoments>, String> {
     f.as_ref().map(Field::moments).transpose()
+}
+
+fn massive_moments(species: &[MassiveSpecies]) -> Result<Vec<MassiveMoments>, String> {
+    species.iter().map(MassiveSpecies::moments).collect()
+}
+
+/// Macro edges of the partitioned SDIRK route: steps+1 increasing e-folds.
+fn check_edges(cfg: &Settings<'_>, edges: &[f64]) -> Result<(), String> {
+    if cfg.steps.checked_add(1) != Some(edges.len())
+        || edges.first() != Some(&0.)
+        || edges.last() != Some(&cfg.duration)
+        || edges.iter().any(|x| !x.is_finite())
+        || edges.windows(2).any(|w| w[1] <= w[0])
+    {
+        return Err("species SDIRK grid must contain steps+1 finite strictly increasing edges from 0 to duration".into());
+    }
+    Ok(())
 }
 
 pub fn solve(cfg: &Settings<'_>, mat: &Material) -> Result<Solution, String> {
@@ -565,7 +684,65 @@ pub fn solve_general(
         None,
         false,
         None,
+        &Extensions::default(),
     )
+}
+
+/// R153: the general solver with resolved initial data and/or massive
+/// collisionless species (`Extensions`), for any chemistry closure. With
+/// `Extensions::default()` each closure is its R118 entry point.
+#[allow(clippy::too_many_arguments)]
+pub fn solve_extended(
+    cfg: &Settings<'_>,
+    mat: &Material,
+    lie: Option<&LieInitial>,
+    chemistry: Chemistry<'_>,
+    expansion: ExpansionEquation,
+    baryon_fraction: f64,
+    opts: &SolveOptions,
+    ext: &Extensions,
+) -> Result<Solution, String> {
+    match chemistry {
+        Chemistry::Table(ionization) => solve_general_inner(
+            cfg,
+            mat,
+            lie,
+            ionization,
+            expansion,
+            baryon_fraction,
+            opts,
+            None,
+            false,
+            None,
+            ext,
+        ),
+        Chemistry::SpeciesThermal(reference) => species_thermal_impl(
+            cfg,
+            mat,
+            lie,
+            expansion,
+            baryon_fraction,
+            opts,
+            reference,
+            ext,
+        ),
+        Chemistry::SpeciesSdirk { reference, edges } => {
+            if let Some(edges) = edges {
+                check_edges(cfg, edges)?;
+            }
+            solve_species_sdirk_impl(
+                cfg,
+                mat,
+                lie,
+                expansion,
+                baryon_fraction,
+                opts,
+                reference,
+                edges,
+                ext,
+            )
+        }
+    }
 }
 
 /// Source-owned species and thermal correction. The generated ionization
@@ -580,6 +757,29 @@ pub fn solve_general_species_thermal(
     baryon_fraction: f64,
     opts: &SolveOptions,
     reference: &ReferenceHistory,
+) -> Result<Solution, String> {
+    species_thermal_impl(
+        cfg,
+        mat,
+        lie,
+        expansion,
+        baryon_fraction,
+        opts,
+        reference,
+        &Extensions::default(),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn species_thermal_impl(
+    cfg: &Settings<'_>,
+    mat: &Material,
+    lie: Option<&LieInitial>,
+    expansion: ExpansionEquation,
+    baryon_fraction: f64,
+    opts: &SolveOptions,
+    reference: &ReferenceHistory,
+    ext: &Extensions,
 ) -> Result<Solution, String> {
     if opts.recombination.is_some()
         || !cfg.recoil
@@ -605,6 +805,7 @@ pub fn solve_general_species_thermal(
         Some(reference),
         false,
         None,
+        ext,
     )
 }
 
@@ -628,6 +829,7 @@ pub fn solve_general_species_sdirk(
         opts,
         reference,
         None,
+        &Extensions::default(),
     )
 }
 
@@ -643,14 +845,7 @@ pub fn solve_general_species_sdirk_on_grid(
     reference: &ReferenceHistory,
     edges: &[f64],
 ) -> Result<Solution, String> {
-    if cfg.steps.checked_add(1) != Some(edges.len())
-        || edges.first() != Some(&0.)
-        || edges.last() != Some(&cfg.duration)
-        || edges.iter().any(|x| !x.is_finite())
-        || edges.windows(2).any(|w| w[1] <= w[0])
-    {
-        return Err("species SDIRK grid must contain steps+1 finite strictly increasing edges from 0 to duration".into());
-    }
+    check_edges(cfg, edges)?;
     solve_species_sdirk_impl(
         cfg,
         mat,
@@ -660,6 +855,7 @@ pub fn solve_general_species_sdirk_on_grid(
         opts,
         reference,
         Some(edges),
+        &Extensions::default(),
     )
 }
 #[allow(clippy::too_many_arguments)]
@@ -672,6 +868,7 @@ fn solve_species_sdirk_impl(
     opts: &SolveOptions,
     reference: &ReferenceHistory,
     edges: Option<&[f64]>,
+    ext: &Extensions,
 ) -> Result<Solution, String> {
     if opts.recombination.is_some()
         || !cfg.recoil
@@ -697,6 +894,7 @@ fn solve_species_sdirk_impl(
         Some(reference),
         true,
         edges,
+        ext,
     )
 }
 
@@ -712,7 +910,35 @@ fn solve_general_inner(
     species_ref: Option<&ReferenceHistory>,
     species_sdirk: bool,
     macro_edges: Option<&[f64]>,
+    ext: &Extensions,
 ) -> Result<Solution, String> {
+    // R153 extensions: resolved initial data replace the legacy initial slice.
+    let f_massive: f64 = ext.massive.iter().map(|m| m.fraction).sum();
+    if !ext.massive.is_empty() {
+        if !cfg.active {
+            return Err("massive collisionless species require active geometry".into());
+        }
+        for m in &ext.massive {
+            m.validate()?;
+        }
+        if !(opts.neutrino_fraction + f_massive < 1.0) {
+            return Err(
+                "neutrino and massive-species fractions must leave a positive photon share".into(),
+            );
+        }
+    }
+    if ext.initial.is_some()
+        && (!cfg.active
+            || lie.is_some()
+            || cfg.shear != 0.
+            || cfg.dust_beta.iter().any(|b| *b != 0.))
+    {
+        return Err("resolved initial data require active geometry and replace the legacy shear, Lie and dust-tilt inputs".into());
+    }
+    let lie = match &ext.initial {
+        Some(data) => Some(&data.lie),
+        None => lie,
+    };
     if !(0.0 < baryon_fraction && baryon_fraction < 1.0)
         || (cfg.dust_fraction == 0. && baryon_fraction != 0.5)
     {
@@ -810,10 +1036,19 @@ fn solve_general_inner(
     let mut node = profile.first().ok_or("empty native geometry")?.clone();
     // Gauss fixes Omega_matter + Omega_Lambda; Lambda carries no flux or stress.
     node.omega_lambda = cfg.omega_lambda;
-    let mut sky = Field::isotropic(&opts.route, cfg.nmu, cfg.nphi, true)?;
+    // A resolved temperature screen (R153) or the unit isotropic sky.
+    let screened = |polarized: bool, screen: Option<&Screen>| -> Result<Field, String> {
+        match screen {
+            Some(s) if !s.is_isotropic() => {
+                Field::with_screen(&opts.route, cfg.nmu, cfg.nphi, polarized, &s.evaluator())
+            }
+            _ => Field::isotropic(&opts.route, cfg.nmu, cfg.nphi, polarized),
+        }
+    };
+    let mut sky = screened(true, ext.initial.as_ref().map(|d| &d.photon))?;
     let initial = sky.moments()?;
     let mut nu = if f_nu > 0. {
-        Some(Field::isotropic(&opts.route, cfg.nmu, cfg.nphi, false)?)
+        Some(screened(false, ext.initial.as_ref().map(|d| &d.neutrino))?)
     } else {
         None
     };
@@ -824,16 +1059,50 @@ fn solve_general_inner(
             "Omega_Lambda leaves no positive matter density on the initial Gauss slice".into(),
         );
     }
-    let (scale, nu_scale) = match &nu_initial {
-        None => (total0 * (1. - cfg.dust_fraction) / initial.energy, 0.),
-        Some(m) => (
+    let (scale, nu_scale) = match (&nu_initial, ext.massive.is_empty()) {
+        (None, true) => (total0 * (1. - cfg.dust_fraction) / initial.energy, 0.),
+        (Some(m), true) => (
             total0 * (1. - cfg.dust_fraction) * (1. - f_nu) / initial.energy,
             total0 * (1. - cfg.dust_fraction) * f_nu / m.energy,
         ),
+        (None, false) => (
+            total0 * (1. - cfg.dust_fraction) * (1. - f_massive) / initial.energy,
+            0.,
+        ),
+        (Some(m), false) => (
+            total0 * (1. - cfg.dust_fraction) * (1. - f_nu - f_massive) / initial.energy,
+            total0 * (1. - cfg.dust_fraction) * f_nu / m.energy,
+        ),
     };
+    // Massive species share the free-streaming screen of the initial data.
+    let mut massive = Vec::with_capacity(ext.massive.len());
+    for options in &ext.massive {
+        let energy = total0 * (1. - cfg.dust_fraction) * options.fraction;
+        massive.push(match &ext.initial {
+            Some(data) => MassiveSpecies::new(options, energy, &data.neutrino.evaluator())?,
+            None => MassiveSpecies::new(options, energy, &|_| 0.)?,
+        });
+    }
+    let massive_initial = massive_moments(&massive)?;
     let required = required_flux(&node);
-    let coflow = lie.is_some() && required.iter().map(|v| v * v).sum::<f64>().sqrt() > 1e-12;
-    let (mut dust, initial_dust_mode) = if coflow {
+    let coflow = ext.initial.is_none()
+        && lie.is_some()
+        && required.iter().map(|v| v * v).sum::<f64>().sqrt() > 1e-12;
+    let (mut dust, initial_dust_mode) = if let Some(data) = &ext.initial {
+        if cfg.dust_fraction == 0. {
+            (None, "none")
+        } else {
+            (
+                Some(Dust::two_species(
+                    total0 * cfg.dust_fraction,
+                    baryon_fraction,
+                    data.baryon_beta,
+                    data.cdm_beta,
+                )?),
+                "initial_data",
+            )
+        }
+    } else if coflow {
         if !cfg.active || cfg.dust_fraction <= 0. {
             return Err("nonzero initial Codazzi flux with isotropic photons requires active massive matter".into());
         }
@@ -894,11 +1163,31 @@ fn solve_general_inner(
         scale,
         nu_initial.as_ref().map(|m| (m, nu_scale)),
         &dust,
+        &massive_initial,
         &node,
     )?;
     if cfg.active {
-        refresh_mixture(&mut node, src.rad + src.nu + src.dust, src.flux)?;
+        refresh_mixture(
+            &mut node,
+            src.rad + src.nu + src.dust + src.massive,
+            src.flux,
+        )?;
         node.omega_radiation = src.rad;
+    }
+    if ext.initial.is_some() {
+        // Both constraints measured with the species the solver actually built.
+        let codazzi = node
+            .codazzi_residual
+            .iter()
+            .map(|x| x * x)
+            .sum::<f64>()
+            .sqrt();
+        if !(codazzi <= 1e-10 && node.gauss_residual.abs() <= 1e-12) {
+            return Err(format!(
+                "resolved initial data violate the constraints on the solver's species: |Codazzi| = {codazzi:e}, Gauss = {:e}; resolve them for this composition and these grids",
+                node.gauss_residual
+            ));
+        }
     }
     let mut history = vec![Snapshot {
         node: node.clone(),
@@ -910,6 +1199,8 @@ fn solve_general_inner(
         neutrino: nu_initial,
         omega_neutrino: src.nu,
         delta_xe: 0.,
+        massive: massive_initial,
+        omega_massive: src.massive,
     }];
     let mut cumulative = 0.;
     let mut collision_defect = 0.;
@@ -930,7 +1221,7 @@ fn solve_general_inner(
                 nu_scale,
                 expansion,
             };
-            let m = ctx.advance_macro(&node, &sky, nu.as_ref(), &dust, prev, end)?;
+            let m = ctx.advance_macro(&node, &sky, nu.as_ref(), &dust, &massive, prev, end)?;
             let a = m.middle;
             let b = m.end;
             cumulative += a.cell.depth + b.cell.depth;
@@ -972,14 +1263,17 @@ fn solve_general_inner(
             sky = b.cell.sky;
             nu = b.cell.nu;
             dust = b.cell.dust;
+            massive = b.cell.massive;
             node = b.node;
             let rad = sky.moments()?;
             let nm = field_moments(&nu)?;
+            let mm = massive_moments(&massive)?;
             src = source(
                 &rad,
                 scale,
                 nm.as_ref().map(|x| (x, nu_scale)),
                 &dust,
+                &mm,
                 &node,
             )?;
             history.push(Snapshot {
@@ -992,6 +1286,8 @@ fn solve_general_inner(
                 neutrino: nm,
                 omega_neutrino: src.nu,
                 delta_xe: opacity.delta_xe,
+                massive: mm,
+                omega_massive: src.massive,
             });
             continue;
         }
@@ -1000,7 +1296,7 @@ fn solve_general_inner(
                 &node,
                 &node,
                 dt * 0.5,
-                src.rad + src.nu + src.dust,
+                src.rad + src.nu + src.dust + src.massive,
                 src.pressure,
                 src.flux,
                 expansion,
@@ -1010,6 +1306,7 @@ fn solve_general_inner(
                 &sky,
                 nu.as_ref(),
                 &dust,
+                &massive,
                 &node,
                 &half,
                 &opacity,
@@ -1018,18 +1315,20 @@ fn solve_general_inner(
                 cfg.collision,
             )?;
             let predictor_nu = field_moments(&predictor.nu)?;
+            let predictor_massive = massive_moments(&predictor.massive)?;
             let hm = source(
                 &predictor.sky.moments()?,
                 scale,
                 predictor_nu.as_ref().map(|m| (m, nu_scale)),
                 &predictor.dust,
+                &predictor_massive,
                 &half,
             )?;
             advance_mixture_with_options(
                 &node,
                 &half,
                 dt,
-                hm.rad + hm.nu + hm.dust,
+                hm.rad + hm.nu + hm.dust + hm.massive,
                 hm.pressure,
                 hm.flux,
                 expansion,
@@ -1045,6 +1344,7 @@ fn solve_general_inner(
             &sky,
             nu.as_ref(),
             &dust,
+            &massive,
             &node,
             &next,
             &opacity,
@@ -1069,15 +1369,22 @@ fn solve_general_inner(
             None
         };
         dust = step.dust;
+        massive = step.massive;
+        let mm = massive_moments(&massive)?;
         src = source(
             &rad,
             scale,
             nu_moments.as_ref().map(|m| (m, nu_scale)),
             &dust,
+            &mm,
             &next,
         )?;
         if cfg.active {
-            refresh_mixture(&mut next, src.rad + src.nu + src.dust, src.flux)?;
+            refresh_mixture(
+                &mut next,
+                src.rad + src.nu + src.dust + src.massive,
+                src.flux,
+            )?;
             next.omega_radiation = src.rad;
         }
         if let (Some(rec), Some((ion, initial_proper))) = (
@@ -1200,6 +1507,8 @@ fn solve_general_inner(
             neutrino: nu_moments,
             omega_neutrino: src.nu,
             delta_xe: opacity.delta_xe,
+            massive: mm,
+            omega_massive: src.massive,
         });
     }
     let neutrinos = nu.as_ref().map(Field::photons).transpose()?;

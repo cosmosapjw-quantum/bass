@@ -184,9 +184,21 @@ impl BianchiGroup {
     }
 
     /// 유형 분류.  Python `bianchi.algebra.classify` 의 포트 (단일 진실원은 Python).
+    ///
+    /// R153: the type is invariant under a common rescale of (N, A), and the
+    /// Hubble-normalized structure constants of an early slice are small
+    /// (1e-5 at z = 1e5 for percent-level curvature today). The absolute
+    /// tolerances are therefore applied to (N, A)/s, s = max(|N|_F, |A|);
+    /// s = 0 is type I. Unit-scale data classify as before.
     pub fn classify(&self) -> Classification {
-        let n = self.n_mat();
-        let a = self.a_vec();
+        let scale = self.n_mat().norm().max(self.a_vec().norm());
+        let unit = if scale > 0.0 && scale.is_finite() {
+            1.0 / scale
+        } else {
+            1.0
+        };
+        let n = self.n_mat() * unit;
+        let a = self.a_vec() * unit;
         let eig = SymmetricEigen::new(n);
         let mut ev: Vec<f64> = eig.eigenvalues.iter().copied().collect();
         ev.sort_by(|x, y| x.partial_cmp(y).unwrap());
@@ -231,7 +243,11 @@ impl BianchiGroup {
         // |고윳값| 최소인 것 (= a 방향의 0) 제거
         sev.sort_by(|x, y| x.abs().partial_cmp(&y.abs()).unwrap());
         let (n2, n3) = (sev[1], sev[2]);
-        let kap = self.kappa();
+        // The invariant ratio keeps the bits of the unscaled data where it was
+        // already defined; below the absolute floor it comes from the scaled data.
+        let kap = self
+            .kappa()
+            .or_else(|| Some(0.5 * (n.trace() * n.trace() - (n * n).trace()) / a.dot(&a)));
         let (s2, s3) = (sgn(n2), sgn(n3));
         let exceptional =
             Self::det_l(n2, n3, a_norm).abs() < 1e-8 * (1.0f64).max(9.0 * a_norm * a_norm);
@@ -327,6 +343,47 @@ mod tests {
         assert!(c.exceptional, "{c:?}");
         assert_eq!(c.name, "VI*_-1/9");
         assert!((c.kappa.unwrap() + 9.0).abs() < 1e-9, "{c:?}");
+    }
+
+    /// R153: the label, the exceptional flag and kappa do not depend on the
+    /// common scale of (N, A) (early Hubble-normalized slices are small).
+    #[test]
+    fn classification_is_invariant_under_a_common_rescale() {
+        let cases: [([f64; 3], f64, &str); 12] = [
+            ([0.0, 0.0, 0.0], 0.0, "I"),
+            ([1.0, 0.0, 0.0], 0.0, "II"),
+            ([0.0, 1.0, -1.0], 0.0, "VI_0"),
+            ([0.0, 1.2, 0.8], 0.0, "VII_0"),
+            ([-1.0, 1.2, 0.8], 0.0, "VIII"),
+            ([1.0, 1.3, 0.7], 0.0, "IX"),
+            ([0.0, 0.0, 0.0], 1.0, "V"),
+            ([0.0, 0.0, 1.0], 1.0, "IV"),
+            ([0.0, 1.0, -1.0], 0.5, "VI_h"),
+            ([0.0, 1.0, -1.0], 1.0, "III"),
+            ([0.0, 1.0, -1.0], 1.0 / 3.0, "VI*_-1/9"),
+            ([0.0, 1.2, 0.8], 0.4898979485566356, "VII_h"),
+        ];
+        for (nd, a1, want) in cases {
+            let unit = BianchiGroup::diag(nd[0], nd[1], nd[2], [a1, 0.0, 0.0]).classify();
+            assert_eq!(unit.name, want);
+            for scale in [1e-12, 2.4e-5, 1e-3, 1.0, 7e5] {
+                let g = BianchiGroup::diag(
+                    scale * nd[0],
+                    scale * nd[1],
+                    scale * nd[2],
+                    [scale * a1, 0.0, 0.0],
+                );
+                let c = g.classify();
+                assert_eq!(c.name, want, "scale {scale}");
+                assert_eq!(c.exceptional, unit.exceptional, "{want} at scale {scale}");
+                assert_eq!(c.signature, unit.signature, "{want} at scale {scale}");
+                match (c.kappa, unit.kappa) {
+                    (Some(x), Some(y)) => assert!((x - y).abs() <= 1e-12 * y.abs().max(1.0)),
+                    (None, None) => {}
+                    other => panic!("{want} at scale {scale}: {other:?}"),
+                }
+            }
+        }
     }
 
     #[test]

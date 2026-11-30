@@ -69,6 +69,20 @@ pub fn arrival(
     observer_beta: [f64; 3],
     outward: [f64; 3],
 ) -> Result<Arrival, String> {
+    arrival_with_screen(records, observer_beta, outward, None)
+}
+
+/// A temperature screen Theta on normal-frame propagation directions of the
+/// first node (R153 initial data): the initial bolometric intensity is exp(4 Theta).
+pub type InitialScreen<'a> = &'a (dyn Fn([f64; 3]) -> f64 + Sync);
+
+/// [`arrival`] for an initial sky exp(4 Theta(e)); `None` is the unit isotropic sky.
+pub fn arrival_with_screen(
+    records: &[StepRecord],
+    observer_beta: [f64; 3],
+    outward: [f64; 3],
+    initial: Option<InitialScreen<'_>>,
+) -> Result<Arrival, String> {
     let n = V::from(outward);
     if !n.norm_squared().is_finite() || (n.norm_squared() - 1.0).abs() > 1e-9 {
         return Err("outward sky direction must be a unit vector".into());
@@ -77,7 +91,15 @@ pub fn arrival(
     let seen_propagation = -n;
     let (normal, _, _) = boost(seen_propagation, -b)?;
     let start = trace_back(records, normal.into())?;
-    let end = replay(records, Photon::isotropic(start, 1.0)?)?;
+    let mut emitted = Photon::isotropic(start, 1.0)?;
+    if let Some(theta) = initial {
+        let factor = (4.0 * theta(start)).exp();
+        if !factor.is_finite() || factor <= 0.0 {
+            return Err("initial temperature screen is not finite".into());
+        }
+        emitted.screen *= factor;
+    }
+    let end = replay(records, emitted)?;
     let seen = transformed(&end, b)?;
     Ok(Arrival {
         outward,
@@ -102,6 +124,17 @@ pub fn los_sky(
     n_theta: usize,
     n_phi: usize,
 ) -> Result<LosSky, String> {
+    los_sky_with_screen(records, observer_beta, n_theta, n_phi, None)
+}
+
+/// [`los_sky`] for an initial sky exp(4 Theta(e)) (R153 resolved initial data).
+pub fn los_sky_with_screen(
+    records: &[StepRecord],
+    observer_beta: [f64; 3],
+    n_theta: usize,
+    n_phi: usize,
+    initial: Option<InitialScreen<'_>>,
+) -> Result<LosSky, String> {
     if n_theta < 2 || n_phi < 3 {
         return Err("line-of-sight grid needs at least 2 rings and 3 azimuths".into());
     }
@@ -109,7 +142,7 @@ pub fn los_sky(
     let arrivals: Vec<Arrival> = grid
         .ehat
         .par_chunks_exact(3)
-        .map(|e| arrival(records, observer_beta, [e[0], e[1], e[2]]))
+        .map(|e| arrival_with_screen(records, observer_beta, [e[0], e[1], e[2]], initial))
         .collect::<Result<_, _>>()?;
     let screens: Vec<M> = arrivals
         .iter()
