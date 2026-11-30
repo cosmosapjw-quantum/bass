@@ -9,13 +9,15 @@ use bianchi_rustcore::homogeneous_sky::{
         dual::{self, DualSky, Redistribution},
         FrequencyGrid, FrequencyMethod, FrequencySky, Line, LineHistory, VelocityNode,
     },
+    initial::{Composition, InitialData, InitialSpec},
     ionization::Ionization,
+    massive::MassiveOptions,
     material::Material,
     observed_sky,
-    replay::los_sky,
+    replay::{los_sky_with_screen, InitialScreen},
     solve::{
-        solve_general, solve_general_species_sdirk, solve_general_species_sdirk_on_grid,
-        solve_general_species_thermal, MatchedRecombination, Settings, Solution, SolveOptions,
+        solve_extended, Chemistry, Extensions, MatchedRecombination, Settings, Solution,
+        SolveOptions,
     },
     spectral::{self, Sample as SpectralSample, SpectralSky},
     CollisionScheme,
@@ -32,7 +34,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const HELP:&str="homogeneous_sky --out NEW_DIRECTORY [--family I|II|III|IV|V|VI0|VIh[:h]|VIstar|VII0|VIIh[:h]|VIII|IX|FLRW] [--shear 0.08 --duration 0.2 --steps 16 --nmu 10 --nphi 24 --lmax 4] [--tau 0.06 --electron-beta 0.1,0,0 | --material TSV] [--observer-beta 0,0,0] [--feedback auto|active|tracer|recoil] [--expansion-equation raychaudhuri|gauss-reduced] [--dust-fraction 0.2 --baryon-fraction 0.157 --dust-beta 0.12,0,0]. Clock eta=ln(a/a_emit). A material TSV has eta rate_per_eta beta_x beta_y beta_z. Dust fractions refer to initial total matter energy. --lie-ic FILE replaces --family/--shear: three whitespace rows shear/n (11 22 33 12 13 23) and a (1 2 3), Hubble normalized. A nonzero Codazzi flux determines the two streams' coflow.  --ionization FILE --n-h-emit-m3 VALUE --h-emit-s VALUE replace --tau/--material/--electron-beta in recoil mode; FILE has eta xe_per_H. --collision backward-euler|sdirk2 selects the Thomson cell integrator. --lie-update additive|congruence selects the active structure-constant step (congruence preserves Jacobi and h exactly). --omega-lambda X sets Lambda/(3H^2) on the initial slice (active feedback). --los-lmax L [--los-ntheta NT --los-nphi NP] replays the recorded solution along backward characteristics on an observer Gauss-Legendre grid (defaults NT=L+1, NP=2L+2) and writes los_modes.tsv/los_cl.tsv to multipole L. R113: --route rays|harmonic|harmonic-continuum selects the photon representation (harmonic = Lie-generated spin-harmonic PSTF hierarchy; --harmonic-lmax L, default 12, --harmonic-ntheta/--harmonic-nphi collision grid, defaults L+3, 2L+6). --route harmonic-continuum uses grid-free cold Thomson with --harmonic-work-lmax W (explicit W >= harmonic-lmax, <=256; angular grid retained only for diagnostics/REC/output). --neutrino-fraction F puts F of the initial radiation energy in collisionless massless neutrinos (active feedback). --observer-frame normal|host|spectator|radiation|radiation-total chooses the observer velocity on the final slice instead of --observer-beta. lie_constants.tsv lists the Y_LM type constants of the photon generator; run.txt reports the radiation energy frames, stream velocities, local boost and global tilt. --recombination matched --t-unit-k T (T_CMB0 (1+z_emit) in K) corrects the --ionization table by the implicit matched hydrogen TLA response of the transported sky (REC matched_history; writes recombination.tsv); --recombination-stop-eta E holds the offset after eta = E (e.g. where an REI bass_ionization table hands over to reionization). R116-B: --recombination species-thermal --species-reference TSV enables source-owned H/He/W matched history, replaces --ionization and its anchors, requires recoil. One helium owner phase only; tracer thermal ledger, lagged opacity. R117: --recombination species-sdirk with --collision sdirk2 uses partitioned stage-consistent bare opacity and two-stage SDIRK chemistry; writes coupled_stages.tsv. Optional --species-step-grid TSV (eta header, steps+1 edges from 0 to duration). R118: --spectral-moments harmonic|rays replays accepted geometry and collision depths/velocities with independent cold spectral carriers; optional --spectral-lmax L --spectral-ntheta N --spectral-nphi N. Writes spectral_history.tsv, spectral_normal.tsv, spectral_observer.tsv and harmonic spectral_modes.tsv. No spectral feedback. R118-B: --frequency-bins N enables moving log-frequency grid cold occupation replay; --frequency-collision union|projected|dual selects union resolvent, projected constant generator, or positive number-energy nodal generator BE/SDIRK; --frequency-redistribution diffusion,theta (dual only, requires frequency-line and velocity; dilute reversible model, not atomic kernel); --frequency-log-min LO --frequency-log-max HI --frequency-nmu N --frequency-nphi N. Optional --frequency-line center,width,strength,source (log h nu/kB T_emit; Gaussian prescribed true absorption/emission), --frequency-line-velocity host|TSV (eta beta_x beta_y beta_z), --frequency-line-substeps N. No new feedback. R118-C2E: --temperature-mixture EVEN_BINS [--temperature-log-extent 2 --temperature-nmu 4 --temperature-nphi 8] evolves a cold Planck temperature measure on accepted records, outputs material-frame temperature_nodes.tsv and independent B3/B4 receipts. Not a resonance collision solver.";
+const HELP:&str="homogeneous_sky --out NEW_DIRECTORY [--family I|II|III|IV|V|VI0|VIh[:h]|VIstar|VII0|VIIh[:h]|VIII|IX|FLRW] [--shear 0.08 --duration 0.2 --steps 16 --nmu 10 --nphi 24 --lmax 4] [--tau 0.06 --electron-beta 0.1,0,0 | --material TSV] [--observer-beta 0,0,0] [--feedback auto|active|tracer|recoil] [--expansion-equation raychaudhuri|gauss-reduced] [--dust-fraction 0.2 --baryon-fraction 0.157 --dust-beta 0.12,0,0]. Clock eta=ln(a/a_emit). A material TSV has eta rate_per_eta beta_x beta_y beta_z. Dust fractions refer to initial total matter energy. --lie-ic FILE replaces --family/--shear: three whitespace rows shear/n (11 22 33 12 13 23) and a (1 2 3), Hubble normalized. A nonzero Codazzi flux determines the two streams' coflow.  --ionization FILE --n-h-emit-m3 VALUE --h-emit-s VALUE replace --tau/--material/--electron-beta in recoil mode; FILE has eta xe_per_H. --collision backward-euler|sdirk2 selects the Thomson cell integrator. --lie-update additive|congruence selects the active structure-constant step (congruence preserves Jacobi and h exactly). --omega-lambda X sets Lambda/(3H^2) on the initial slice (active feedback). --los-lmax L [--los-ntheta NT --los-nphi NP] replays the recorded solution along backward characteristics on an observer Gauss-Legendre grid (defaults NT=L+1, NP=2L+2) and writes los_modes.tsv/los_cl.tsv to multipole L. R113: --route rays|harmonic|harmonic-continuum selects the photon representation (harmonic = Lie-generated spin-harmonic PSTF hierarchy; --harmonic-lmax L, default 12, --harmonic-ntheta/--harmonic-nphi collision grid, defaults L+3, 2L+6). --route harmonic-continuum uses grid-free cold Thomson with --harmonic-work-lmax W (explicit W >= harmonic-lmax, <=256; angular grid retained only for diagnostics/REC/output). --neutrino-fraction F puts F of the initial radiation energy in collisionless massless neutrinos (active feedback). --observer-frame normal|host|spectator|radiation|radiation-total chooses the observer velocity on the final slice instead of --observer-beta. lie_constants.tsv lists the Y_LM type constants of the photon generator; run.txt reports the radiation energy frames, stream velocities, local boost and global tilt. --recombination matched --t-unit-k T (T_CMB0 (1+z_emit) in K) corrects the --ionization table by the implicit matched hydrogen TLA response of the transported sky (REC matched_history; writes recombination.tsv); --recombination-stop-eta E holds the offset after eta = E (e.g. where an REI bass_ionization table hands over to reionization). R116-B: --recombination species-thermal --species-reference TSV enables source-owned H/He/W matched history, replaces --ionization and its anchors, requires recoil. One helium owner phase only; tracer thermal ledger, lagged opacity. R117: --recombination species-sdirk with --collision sdirk2 uses partitioned stage-consistent bare opacity and two-stage SDIRK chemistry; writes coupled_stages.tsv. Optional --species-step-grid TSV (eta header, steps+1 edges from 0 to duration). R118: --spectral-moments harmonic|rays replays accepted geometry and collision depths/velocities with independent cold spectral carriers; optional --spectral-lmax L --spectral-ntheta N --spectral-nphi N. Writes spectral_history.tsv, spectral_normal.tsv, spectral_observer.tsv and harmonic spectral_modes.tsv. No spectral feedback. R118-B: --frequency-bins N enables moving log-frequency grid cold occupation replay; --frequency-collision union|projected|dual selects union resolvent, projected constant generator, or positive number-energy nodal generator BE/SDIRK; --frequency-redistribution diffusion,theta (dual only, requires frequency-line and velocity; dilute reversible model, not atomic kernel); --frequency-log-min LO --frequency-log-max HI --frequency-nmu N --frequency-nphi N. Optional --frequency-line center,width,strength,source (log h nu/kB T_emit; Gaussian prescribed true absorption/emission), --frequency-line-velocity host|TSV (eta beta_x beta_y beta_z), --frequency-line-substeps N. No new feedback. R118-C2E: --temperature-mixture EVEN_BINS [--temperature-log-extent 2 --temperature-nmu 4 --temperature-nphi 8] evolves a cold Planck temperature measure on accepted records, outputs material-frame temperature_nodes.tsv and independent B3/B4 receipts. Not a resonance collision solver. R153: --initial FILE supplies constraint-resolved initial data and replaces --family/--shear/--lie-ic/--dust-beta (active feedback). Contract bass.initial/1, whitespace rows: n (11 22 33 12 13 23), a (1 2 3), shear regular | six numbers, optional shear-extra (six numbers, irregular addition to a regular shear), photon-beta/neutrino-beta/baryon-beta/cdm-beta (three numbers, normal-frame velocities), photon-quadrupole (six numbers; Theta = -Psi:ee), neutrino-quadrupole regular|none|six numbers, photon-mode/neutrino-mode L M re im (real temperature multipoles, M >= 0), codazzi check|shear|balance photon|neutrino|baryon|cdm|plasma. 'shear regular' builds the regular mode Sigma = -c_Sigma S(N,A) with the matching neutrino quadrupole on any algebra; 'codazzi check' (default) rejects data that violate the momentum constraint; 'codazzi shear' adds the minimal-norm shear that carries the species momentum (of order momentum/|N|: large on an early slice); 'codazzi balance X' keeps the shear and solves the velocity of carrier X (plasma = photons and baryons together) so that the net flux is the one the geometry allows, i.e. relative velocities (tilt) without extra shear. --massive-species SHARE:M_OVER_T[:NY[:NMU:NPHI]][,...] adds collisionless massive species, each carrying SHARE of the initial non-dust energy with rest mass M_OVER_T in units of its emission temperature (Fermi-Dirac momentum nodes NY, default 16; directions NMU x NPHI, default 8 x 16); they share the free-streaming screen of --initial. Writes initial_state.txt, final_state.txt (n, a, shear rows reusable in an --initial file) and massive.tsv; the spectral, frequency and temperature replays require an isotropic initial photon sky.";
 type Error = Box<dyn std::error::Error>;
 fn args() -> Result<BTreeMap<String, String>, Error> {
     let mut args = env::args().skip(1);
@@ -97,6 +99,8 @@ fn args() -> Result<BTreeMap<String, String>, Error> {
             "harmonic-nphi",
             "neutrino-fraction",
             "observer-frame",
+            "initial",
+            "massive-species",
         ]
         .contains(&key)
         {
@@ -770,6 +774,219 @@ fn species(dir: &Path, sol: &Solution) -> Result<(), Error> {
     f.flush()?;
     Ok(())
 }
+/// One `--massive-species` entry SHARE:M_OVER_T[:NY[:NMU:NPHI]] (R153).
+fn massive_option(spec: &str) -> Result<MassiveOptions, Error> {
+    let fields: Vec<&str> = spec.split(':').collect();
+    if ![2, 3, 5].contains(&fields.len()) {
+        return Err("--massive-species entries are SHARE:M_OVER_T[:NY[:NMU:NPHI]]".into());
+    }
+    let size = |k: usize, default: usize| -> Result<usize, Error> {
+        Ok(match fields.get(k) {
+            Some(v) => v.parse()?,
+            None => default,
+        })
+    };
+    let options = MassiveOptions {
+        fraction: fields[0].parse()?,
+        mass_over_temperature: fields[1].parse()?,
+        n_momentum: size(2, 16)?,
+        n_mu: size(3, 8)?,
+        n_phi: size(4, 16)?,
+    };
+    options.validate()?;
+    Ok(options)
+}
+/// Density, equation of state w = tr P/(3E), energy flux, number drift and
+/// anisotropic stress pi/E of every massive collisionless species (R153).
+fn massive_history(dir: &Path, sol: &Solution) -> Result<(), Error> {
+    if sol.history[0].massive.is_empty() {
+        return Ok(());
+    }
+    let mut f = writer(&dir.join("massive.tsv"))?;
+    writeln!(
+        f,
+        "eta\tspecies\tomega\tnumber\tenergy\tw\tflux_x\tflux_y\tflux_z\tdrift_x\tdrift_y\tdrift_z\tpi_xx\tpi_yy\tpi_zz\tpi_xy\tpi_xz\tpi_yz"
+    )?;
+    for snap in &sol.history {
+        let h2 = snap.node.hubble_ratio.powi(2);
+        for (k, m) in snap.massive.iter().enumerate() {
+            let p = m.pressure;
+            let w = (p[0][0] + p[1][1] + p[2][2]) / 3.0;
+            write!(f, "{:.16e}\t{k}", snap.node.eta)?;
+            for x in [
+                m.energy / h2,
+                m.number,
+                m.energy,
+                w,
+                m.flux[0],
+                m.flux[1],
+                m.flux[2],
+                m.drift[0],
+                m.drift[1],
+                m.drift[2],
+                p[0][0] - w,
+                p[1][1] - w,
+                p[2][2] - w,
+                p[0][1],
+                p[0][2],
+                p[1][2],
+            ] {
+                write!(f, "\t{x:.16e}")?;
+            }
+            writeln!(f)?;
+        }
+    }
+    f.flush()?;
+    Ok(())
+}
+/// Resolved initial data and the constraints the solver measured on the species
+/// it built from them (R153, schema bass.initial_state/1).
+fn initial_state(dir: &Path, data: &InitialData, sol: &Solution) -> Result<(), Error> {
+    let six = |t: &[[f64; 3]; 3]| {
+        format!(
+            "{:.17e} {:.17e} {:.17e} {:.17e} {:.17e} {:.17e}",
+            t[0][0], t[1][1], t[2][2], t[0][1], t[0][2], t[1][2]
+        )
+    };
+    let three = |v: &[f64; 3]| format!("{:.17e} {:.17e} {:.17e}", v[0], v[1], v[2]);
+    let modes = |list: &[(usize, i64, [f64; 2])]| {
+        if list.is_empty() {
+            "none".to_string()
+        } else {
+            list.iter()
+                .map(|(l, m, c)| format!("{l},{m},{:.17e},{:.17e}", c[0], c[1]))
+                .collect::<Vec<_>>()
+                .join(";")
+        }
+    };
+    let r = &data.report;
+    let node = &sol.history[0].node;
+    let mut f = writer(&dir.join("initial_state.txt"))?;
+    writeln!(
+        f,
+        "schema=bass.initial_state/1\nn={}\na={}\nshear={}",
+        six(&data.lie.n),
+        three(&data.lie.a),
+        six(&data.lie.shear)
+    )?;
+    match r.regular {
+        Some(k) => writeln!(
+            f,
+            "regular_mode=true\nregular_c_sigma={:.17e}\nregular_r_psi={:.17e}",
+            k.c_sigma, k.r_psi
+        )?,
+        None => writeln!(f, "regular_mode=false")?,
+    }
+    writeln!(
+        f,
+        "matter_to_radiation={:.17e}\nfree_streaming_fraction={:.17e}\nomega_matter_total={:.17e}\ncurvature_k={:.17e}\ncurvature_stf_norm={:.17e}\ncodazzi_rank={}\ncodazzi_closure={}\ncodazzi_iterations={}\nshear_correction_norm={:.17e}\nbalance_beta={}\nmomentum_3_omega_f={}\nresolved_codazzi_residual={}",
+        r.matter_to_radiation,
+        r.free_streaming_fraction,
+        r.omega_total,
+        r.curvature,
+        r.curvature_stf_norm,
+        r.codazzi_rank,
+        r.closure.name(),
+        r.iterations,
+        r.shear_correction_norm,
+        r.balance_beta
+            .map_or_else(|| "none".to_string(), |b| three(&b)),
+        three(&r.momentum),
+        three(&r.codazzi_residual)
+    )?;
+    writeln!(
+        f,
+        "photon_quadrupole={}\nphoton_beta={}\nphoton_modes={}\nneutrino_quadrupole={}\nneutrino_beta={}\nneutrino_modes={}\nbaryon_beta={}\ncdm_beta={}",
+        six(&data.photon.quadrupole),
+        three(&data.photon.beta),
+        modes(&data.photon.modes),
+        six(&data.neutrino.quadrupole),
+        three(&data.neutrino.beta),
+        modes(&data.neutrino.modes),
+        three(&data.baryon_beta),
+        three(&data.cdm_beta)
+    )?;
+    writeln!(
+        f,
+        "solver_gauss_residual={:.17e}\nsolver_codazzi_residual={}\nsolver_omega_photon={:.17e}\nsolver_omega_neutrino={:.17e}\nsolver_omega_massive={:.17e}\nsolver_omega_dust={:.17e}",
+        node.gauss_residual,
+        three(&node.codazzi_residual),
+        node.omega_radiation,
+        sol.history[0].omega_neutrino,
+        sol.history[0].omega_massive,
+        sol.history[0].omega_dust
+    )?;
+    f.flush()?;
+    Ok(())
+}
+/// Final geometric state and species densities (R153, schema bass.final_state/1).
+/// The rows n, a and shear use the layout of an `--initial` file, so the evolved
+/// algebra can seed another run.
+fn final_state(dir: &Path, sol: &Solution) -> Result<(), Error> {
+    let six = |t: &[[f64; 3]; 3]| {
+        format!(
+            "{:.17e} {:.17e} {:.17e} {:.17e} {:.17e} {:.17e}",
+            t[0][0], t[1][1], t[2][2], t[0][1], t[0][2], t[1][2]
+        )
+    };
+    let three = |v: &[f64; 3]| format!("{:.17e} {:.17e} {:.17e}", v[0], v[1], v[2]);
+    let last = sol.history.last().ok_or("empty history")?;
+    let node = &last.node;
+    let (curvature, stf) = BianchiGroup::new(
+        [
+            node.n[0][0],
+            node.n[1][1],
+            node.n[2][2],
+            node.n[0][1],
+            node.n[0][2],
+            node.n[1][2],
+        ],
+        node.a,
+    )
+    .curvature();
+    let stf: [[f64; 3]; 3] = std::array::from_fn(|i| std::array::from_fn(|j| stf[(i, j)]));
+    let mut f = writer(&dir.join("final_state.txt"))?;
+    writeln!(
+        f,
+        "schema=bass.final_state/1\neta={:.17e}\nhubble_ratio={:.17e}\nn={}\na={}\nshear={}\nrotation={}\ncurvature_k={:.17e}\ncurvature_stf={}",
+        node.eta,
+        node.hubble_ratio,
+        six(&node.n),
+        three(&node.a),
+        six(&node.shear),
+        three(&node.rotation),
+        curvature,
+        six(&stf)
+    )?;
+    writeln!(
+        f,
+        "omega_photon={:.17e}\nomega_neutrino={:.17e}\nomega_massive={:.17e}\nomega_dust={:.17e}\nomega_lambda={:.17e}\ngauss_residual={:.17e}\ncodazzi_residual={}\nhost_beta={}",
+        node.omega_radiation,
+        last.omega_neutrino,
+        last.omega_massive,
+        last.omega_dust,
+        node.omega_lambda,
+        node.gauss_residual,
+        three(&node.codazzi_residual),
+        three(&last.host_beta)
+    )?;
+    if let Some(nu) = &last.neutrino {
+        let p = nu.pressure;
+        let third = (p[0][0] + p[1][1] + p[2][2]) / 3.0;
+        let pi = std::array::from_fn(|i| {
+            std::array::from_fn(|j| p[i][j] - if i == j { third } else { 0.0 })
+        });
+        writeln!(f, "neutrino_pi_over_e={}", six(&pi))?;
+    }
+    let p = last.radiation.pressure;
+    let third = (p[0][0] + p[1][1] + p[2][2]) / 3.0;
+    let pi = std::array::from_fn(|i| {
+        std::array::from_fn(|j| p[i][j] - if i == j { third } else { 0.0 })
+    });
+    writeln!(f, "photon_pi_over_e={}", six(&pi))?;
+    f.flush()?;
+    Ok(())
+}
 fn run() -> Result<(), Error> {
     let a = args()?;
     let opt = |k: &str, d: &'static str| a.get(k).map(String::as_str).unwrap_or(d);
@@ -975,7 +1192,11 @@ fn run() -> Result<(), Error> {
     }
     let cfg = Settings {
         family: opt("family", "I"),
-        shear: opt("shear", "0.08").parse()?,
+        shear: if a.contains_key("initial") {
+            0.
+        } else {
+            opt("shear", "0.08").parse()?
+        },
         duration: dur,
         steps: opt("steps", "16").parse()?,
         nmu,
@@ -1049,45 +1270,70 @@ fn run() -> Result<(), Error> {
         return Err("--observer-frame replaces --observer-beta".into());
     }
     let baryon_fraction: f64 = opt("baryon-fraction", "0.5").parse()?;
-    let sol = if let Some(reference) = &species_reference {
-        if let Some(edges) = &species_edges {
-            solve_general_species_sdirk_on_grid(
-                &cfg,
-                &material,
-                lie.as_ref(),
-                expansion,
-                baryon_fraction,
-                &options,
-                reference,
-                edges,
-            )?
-        } else {
-            let solver = if species_sdirk {
-                solve_general_species_sdirk
-            } else {
-                solve_general_species_thermal
-            };
-            solver(
-                &cfg,
-                &material,
-                lie.as_ref(),
-                expansion,
-                baryon_fraction,
-                &options,
-                reference,
-            )?
-        }
-    } else {
-        solve_general(
-            &cfg,
-            &material,
-            lie.as_ref(),
-            ionization.as_ref(),
-            expansion,
-            baryon_fraction,
-            &options,
-        )?
+    let massive = match a.get("massive-species") {
+        Some(list) => list
+            .split(',')
+            .map(massive_option)
+            .collect::<Result<Vec<_>, _>>()?,
+        None => Vec::new(),
     };
+    let initial = if let Some(path) = a.get("initial") {
+        if ["family", "shear", "lie-ic", "dust-beta"]
+            .iter()
+            .any(|k| a.contains_key(*k))
+        {
+            return Err("--initial replaces --family, --shear, --lie-ic and --dust-beta".into());
+        }
+        let spec = InitialSpec::parse(&fs::read_to_string(path)?)?;
+        // The grid on which the solver builds the massless species.
+        let (grid_mu, grid_phi) = match &options.route {
+            Route::Rays => (nmu, nphi),
+            Route::Harmonic { n_theta, n_phi, .. }
+            | Route::HarmonicContinuum { n_theta, n_phi, .. } => (*n_theta, *n_phi),
+        };
+        Some(spec.resolve(&Composition {
+            omega_lambda: cfg.omega_lambda,
+            dust_fraction: cfg.dust_fraction,
+            baryon_fraction,
+            neutrino_fraction: options.neutrino_fraction,
+            massive: &massive,
+            nmu: grid_mu,
+            nphi: grid_phi,
+        })?)
+    } else {
+        None
+    };
+    let ext = Extensions { initial, massive };
+    let photon_screen = ext
+        .initial
+        .as_ref()
+        .filter(|data| !data.photon.is_isotropic())
+        .map(|data| data.photon.evaluator());
+    if photon_screen.is_some()
+        && ["spectral-moments", "frequency-bins", "temperature-mixture"]
+            .iter()
+            .any(|k| a.contains_key(*k))
+    {
+        return Err("the spectral, frequency and temperature replays start from an isotropic photon sky; this --initial photon screen is not isotropic".into());
+    }
+    let chemistry = match &species_reference {
+        Some(reference) if species_sdirk => Chemistry::SpeciesSdirk {
+            reference,
+            edges: species_edges.as_deref(),
+        },
+        Some(reference) => Chemistry::SpeciesThermal(reference),
+        None => Chemistry::Table(ionization.as_ref()),
+    };
+    let sol = solve_extended(
+        &cfg,
+        &material,
+        lie.as_ref(),
+        chemistry,
+        expansion,
+        baryon_fraction,
+        &options,
+        &ext,
+    )?;
     let frames = frame_report(&sol)?;
     let observer_frame = a
         .get("observer-frame")
@@ -1111,7 +1357,8 @@ fn run() -> Result<(), Error> {
     let los_result = match los {
         Some((l, nt, np)) => {
             let clock = std::time::Instant::now();
-            let s = los_sky(&sol.records, obs, nt, np)?;
+            let screen = photon_screen.as_ref().map(|f| f as InitialScreen<'_>);
+            let s = los_sky_with_screen(&sol.records, obs, nt, np, screen)?;
             let m = s.modes(l)?;
             Some((l, nt, np, s, m, clock.elapsed().as_secs_f64()))
         }
@@ -1380,6 +1627,13 @@ fn run() -> Result<(), Error> {
     }
     lie_constants(&out, &sol)?;
     species(&out, &sol)?;
+    massive_history(&out, &sol)?;
+    if let Some(data) = &ext.initial {
+        initial_state(&out, data, &sol)?;
+    }
+    if ext.initial.is_some() || !ext.massive.is_empty() {
+        final_state(&out, &sol)?;
+    }
     if options.recombination.is_some() {
         recombination_history(&out, &sol, ionization.as_ref().ok_or("missing ionization")?)?;
     }
@@ -1390,7 +1644,7 @@ fn run() -> Result<(), Error> {
         }
     }
     let mut f = writer(&out.join("run.txt"))?;
-    writeln!(f,"schema=bass.homogeneous_sky.v2\ncodazzi_convention=(D_b sigma^b_a + kappa q_a)/H^2 in the propagation tetrad\nfamily={}\nfeedback={}\nduration={}\nsteps={}\nnmu={}\nnphi={}\nlmax={}\nshear={}\ndust_fraction={}\ndust_beta={:?}\nobserver_beta={:?}",if lie.is_some(){"custom_lie"}else{cfg.family},if cfg.recoil{"active_photons_dust_Thomson_recoil"}else if active{"active_photons_and_optional_dust"}else{"polarized_tracer_on_native_scalar_radiation"},dur,cfg.steps,nmu,nphi,lmax,if lie.is_some(){"custom_tensor".into()}else{cfg.shear.to_string()},cfg.dust_fraction,if sol.initial_dust_mode=="codazzi_coflow"{sol.history[0].host_beta}else{cfg.dust_beta},obs)?;
+    writeln!(f,"schema=bass.homogeneous_sky.v2\ncodazzi_convention=(D_b sigma^b_a + kappa q_a)/H^2 in the propagation tetrad\nfamily={}\nfeedback={}\nduration={}\nsteps={}\nnmu={}\nnphi={}\nlmax={}\nshear={}\ndust_fraction={}\ndust_beta={:?}\nobserver_beta={:?}",if ext.initial.is_some(){"initial_data"}else if lie.is_some(){"custom_lie"}else{cfg.family},if cfg.recoil{"active_photons_dust_Thomson_recoil"}else if active{"active_photons_and_optional_dust"}else{"polarized_tracer_on_native_scalar_radiation"},dur,cfg.steps,nmu,nphi,lmax,if ext.initial.is_some(){"resolved_tensor".into()}else if lie.is_some(){"custom_tensor".into()}else{cfg.shear.to_string()},cfg.dust_fraction,if sol.initial_dust_mode=="codazzi_coflow"||sol.initial_dust_mode=="initial_data"{sol.history[0].host_beta}else{cfg.dust_beta},obs)?;
     writeln!(
         f,
         "initial_dust_mode={}\ninitial_host_beta={:?}\nopacity_source={}",
@@ -1417,6 +1671,36 @@ fn run() -> Result<(), Error> {
             ic.n,
             ic.a,
             required_flux(&sol.history[0].node)
+        )?;
+    }
+    if let Some(data) = &ext.initial {
+        writeln!(
+            f,
+            "initial_data=bass.initial/1\ninitial_regular_mode={}\ninitial_codazzi_closure={}\ninitial_codazzi_rank={}\ninitial_state=initial_state.txt",
+            data.report.regular.is_some(),
+            data.report.closure.name(),
+            data.report.codazzi_rank
+        )?;
+    }
+    if !ext.massive.is_empty() {
+        let last = sol.history.last().ok_or("empty history")?;
+        writeln!(
+            f,
+            "massive_species={}\nmassive_omega_initial={:.17e}\nmassive_omega_final={:.17e}\nmassive_w_final={:?}",
+            ext.massive
+                .iter()
+                .map(|m| format!(
+                    "{}:{}:{}:{}:{}",
+                    m.fraction, m.mass_over_temperature, m.n_momentum, m.n_mu, m.n_phi
+                ))
+                .collect::<Vec<_>>()
+                .join(","),
+            sol.history[0].omega_massive,
+            last.omega_massive,
+            last.massive
+                .iter()
+                .map(|m| (m.pressure[0][0] + m.pressure[1][1] + m.pressure[2][2]) / 3.0)
+                .collect::<Vec<_>>()
         )?;
     }
     writeln!(

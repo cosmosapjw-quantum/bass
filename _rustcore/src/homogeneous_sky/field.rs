@@ -365,6 +365,41 @@ impl Field {
         }
     }
 
+    /// R153: unpolarized sky of bolometric intensity exp(4 Theta(e)) for a
+    /// temperature screen Theta on propagation directions (every momentum along e
+    /// is multiplied by exp(Theta)). Rays carry the screen exactly on their initial
+    /// grid; a harmonic sky is the projection of the grid samples to l <= lmax
+    /// (l = 0, 1 are the same quadrature sums as the ray energy and momentum).
+    pub fn with_screen(
+        route: &Route,
+        nmu: usize,
+        nphi: usize,
+        polarized: bool,
+        theta: &dyn Fn([f64; 3]) -> f64,
+    ) -> Result<Self, String> {
+        let mut field = Self::isotropic(route, nmu, nphi, polarized)?;
+        let apply = |photons: &mut [Photon]| -> Result<(), String> {
+            for p in photons {
+                let factor = (4.0 * theta(p.direction.into())).exp();
+                if !factor.is_finite() || factor <= 0.0 {
+                    return Err("initial temperature screen is not finite".into());
+                }
+                p.screen *= factor;
+            }
+            Ok(())
+        };
+        match &mut field {
+            Field::Rays(rays) => apply(rays)?,
+            Field::Harmonic(h) => {
+                let mut grid = h.photons()?;
+                apply(&mut grid)?;
+                h.absorb(&grid)?;
+            }
+        }
+        field.moments()?;
+        Ok(field)
+    }
+
     pub fn moments(&self) -> Result<RadiationMoments, String> {
         match self {
             Field::Rays(sky) => moments(sky),

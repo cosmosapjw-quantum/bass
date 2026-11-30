@@ -156,6 +156,57 @@ impl Dust {
         Ok(dust)
     }
 
+    /// R153: two species with independent normal-frame velocities (resolved
+    /// initial data). f_b is the stream-zero fraction of the initial
+    /// normal-observer rest-mass density; `initial_energy` is the sum of the two
+    /// normal-frame energies, so the energy flux fraction is
+    /// (f_b g_b beta_b + f_c g_c beta_c)/(f_b g_b + f_c g_c).
+    pub fn two_species(
+        initial_energy: f64,
+        f_b: f64,
+        beta_b: [f64; 3],
+        beta_c: [f64; 3],
+    ) -> Result<Self, String> {
+        if !(0.0 < f_b && f_b < 1.0) {
+            return Err("baryon fraction must lie strictly between zero and one".into());
+        }
+        if !initial_energy.is_finite() || initial_energy < 0. {
+            return Err("dust requires finite nonnegative energy and |beta| < 1".into());
+        }
+        let four_velocity = |beta: [f64; 3]| -> Result<Vec3, String> {
+            let beta = Vec3::from(beta);
+            let speed = beta.norm();
+            if !speed.is_finite() || speed >= 1. {
+                return Err("dust requires finite nonnegative energy and |beta| < 1".into());
+            }
+            Ok(beta / ((1. - speed) * (1. + speed)).sqrt())
+        };
+        let (p_b, p_c) = (four_velocity(beta_b)?, four_velocity(beta_c)?);
+        let gamma = |p: Vec3| 1f64.hypot(p[0]).hypot(p[1]).hypot(p[2]);
+        let denom = f_b * gamma(p_b) + (1.0 - f_b) * gamma(p_c);
+        let mass = initial_energy / denom;
+        let dust = Self {
+            streams: [
+                Stream {
+                    p: p_b.into(),
+                    log_number_ratio: 0.,
+                },
+                Stream {
+                    p: p_c.into(),
+                    log_number_ratio: 0.,
+                },
+            ],
+            mass_number_initial: [f_b * mass, (1.0 - f_b) * mass],
+        };
+        if !denom.is_finite()
+            || (initial_energy > 0. && dust.mass_number_initial.iter().any(|m| *m <= 0.))
+        {
+            return Err("species mass or momentum outside finite representable range".into());
+        }
+        dust.moments()?;
+        Ok(dust)
+    }
+
     /// Common velocity, independently partitioned normal rest-mass density.
     /// Preserves the Codazzi-required total flux E*beta.
     pub fn coflow_species(initial_energy: f64, f_b: f64, beta: [f64; 3]) -> Result<Self, String> {
