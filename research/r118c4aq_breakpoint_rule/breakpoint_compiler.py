@@ -6,7 +6,7 @@ import argparse,pathlib,sys,json,math,hashlib,time,concurrent.futures
 import numpy as np
 from scipy.special import eval_legendre
 P=pathlib.Path
-p=argparse.ArgumentParser();p.add_argument('--rec',type=P,required=True);p.add_argument('--out',type=P,required=True);p.add_argument('--workers',type=int,default=4);p.add_argument('--temperature',type=float,required=True);p.add_argument('--neutral',type=float,required=True);p.add_argument('--native-chart',type=P);p.add_argument('--lane',choices=['breakpoint'],required=True);p.add_argument('--pool',type=P,required=True);p.add_argument('--levels',nargs='+',type=int,default=[1,2,4,8]);args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--rec',type=P,required=True);p.add_argument('--out',type=P,required=True);p.add_argument('--workers',type=int,default=4);p.add_argument('--temperature',type=float,required=True);p.add_argument('--neutral',type=float,required=True);p.add_argument('--native-chart',type=P);p.add_argument('--lane',choices=['breakpoint'],required=True);p.add_argument('--pool',type=P,required=True);p.add_argument('--order',type=int,default=7,choices=[7,15]);p.add_argument('--levels',nargs='+',type=int,default=[1,2,4,8]);args=p.parse_args()
 rec=args.rec.resolve();root=args.out.resolve();root.mkdir(exist_ok=False,parents=True)
 sys.path.insert(0,str(rec/'src'))
 from full_bianchi_hyrec.recoil import pair_cell_conductance as PCC, exterior_interface as EX, same_cell_regular as SC
@@ -77,7 +77,7 @@ from breakpoint_nodes import uv_rule,tensor_rule
 def makeacc(i,j):
  out={'mass':0.,'m2':0.}
  for n,x in grids.items():
-  ind=np.unique(np.r_[np.arange(i*n,(i+1)*n+1),np.arange(j*n,(j+1)*n+1)]);loc=np.full(len(x),-1,int);loc[ind]=np.arange(len(ind));out[n]=[ind,loc,np.zeros((len(ind),len(ind))),np.zeros(len(ind))]
+  ind=np.unique(np.r_[np.flatnonzero((x>=net.state_intervals[i,0])&(x<=net.state_intervals[i,1])),np.flatnonzero((x>=net.state_intervals[j,0])&(x<=net.state_intervals[j,1]))]);loc=np.full(len(x),-1,int);loc[ind]=np.arange(len(ind));out[n]=[ind,loc,np.zeros((len(ind),len(ind))),np.zeros(len(ind))]
  return out
 def add(acc,xt,xs,D):
  dx=xt-xs;acc['mass']+=float(D.sum());acc['m2']+=float(D@(dx*dx))
@@ -103,9 +103,9 @@ def sparse(acc):
 def job(ij):
  i,j=ij;assert i<j;A,B=makeacc(i,j),makeacc(i,j);t0=time.process_time();samples=0;reuse=0;dcpu=0.
  core=j<17;keys=('ob','om','of');par=(PCC.PRODUCTION_LANE|{k:PCC.REFERENCE_LANE[k] for k in keys}) if core else (EX.LANES['production']|{k:EX.LANES['reference'][k] for k in keys})
- mu,w=angular(par);I,J=(i,j) if core else (j,i);a,b=net.state_intervals[I],net.state_intervals[J];x=grids[16];ak=x[16*I:16*(I+1)+1];bk=x[16*J:16*(J+1)+1];use=np.arange(len(mu))<par['ob']
+ mu,w=angular(par);I,J=(i,j) if core else (j,i);a,b=net.state_intervals[I],net.state_intervals[J];x=grids[16];ak=x[(x>=a[0])&(x<=a[1])];bk=x[(x>=b[0])&(x<=b[1])];assert len(ak)==len(bk)==17 and np.array_equal(ak[[0,-1]],a) and np.array_equal(bk[[0,-1]],b);use=np.arange(len(mu))<par['ob']
  if not core:use|=EX._crosses_resonance_mean(tuple(a),tuple(b))|((mu>.995)&EX._touching_intervals(tuple(a),tuple(b)))
- for mask,nodes in [(use,uv_rule(ak,bk,PCC.gamma/PCC.dnu,.05 if core else .08)),(~use,tensor_rule(ak,bk))]:
+ for mask,nodes in [(use,uv_rule(ak,bk,PCC.gamma/PCC.dnu,.05 if core else .08,args.order,2*args.order+1)),(~use,tensor_rule(ak,bk,args.order))]:
   if not np.any(mask):continue
   xt,xs,wh,wl=nodes;area=(a[1]-a[0])*(b[1]-b[0]);assert abs(wh.sum()-area)<1e-8*area and abs(wl.sum()-area)<1e-6*area,(ij,area,wh.sum(),wl.sum())
   nt=PCC.nu_abs+PCC.dnu*xt;ns=PCC.nu_abs+PCC.dnu*xs;mus=mu[mask];ws=w[mask]
@@ -118,7 +118,7 @@ def job(ij):
     add(A,xx,yy,(f*wh[None,sl]).ravel());add(B,xx,yy,(f*wl[None,sl]).ravel())
  return ij,sparse(A),sparse(B),samples,reuse,time.process_time()-t0,dcpu
 jobs=[(i,j) for i in range(17) for j in range(i+1,35) if net.pair_moments[0,i,j]>0]+[(i,i) for i in range(17)]
-ids=json.loads(args.pool.read_text())['indices'];assert len(ids)==len(set(ids))==8
+ids=json.loads(args.pool.read_text())['indices'];assert len(ids)==len(set(ids)) and len(ids)==(8 if args.order==7 else 2)
 chosen=[jobs[i] for i in ids];start=time.monotonic()
 out=dict(indices=np.array(ids),pairs=np.array(chosen),nu0=PCC.nu_abs,dnu=PCC.dnu,z0=z0,temperature=PCC.T,neutral=PCC.nH);rows=[]
 with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as pool:

@@ -13,6 +13,7 @@ def go(s):
  r=run([sys.executable,str(D/'breakpoint_compiler.py'),'--lane','breakpoint','--rec',str(R),'--out',str(p/name),'--workers','3','--temperature',str(z['T']),'--neutral',str(z['nHI']),'--levels','8','16','--pool',str(D/'pools'/f'{name}.json')],p/(name+'.log'),900);r['state']=name;print(r,flush=True);return r
 def main():
  for arg,log in [('test_breakpoints.py','TEST.log'),('assemble.py pool','POOLS.log')]:
+  if arg.endswith(' pool') and (D/'pools').exists():continue
   z=run([sys.executable]+[str(D/arg.split()[0])]+arg.split()[1:],D/log,60);assert z['exit']==0
  states=[json.loads(p.read_text()) for p in sorted((D/'pools').glob('*.json'))]
  with concurrent.futures.ThreadPoolExecutor(4) as ex:rows=list(ex.map(go,states))
