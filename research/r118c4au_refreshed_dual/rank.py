@@ -19,7 +19,7 @@ def main():
  rows=[]
  for p in sorted((AT/'pools').glob('*.json')):
   prev=read(p);st=prev['state'];name=st['name'];path=W0 if name=='state1329' else A
-  aa=np.load(path/'angular'/name/'EVENT.npz');jj=np.load(path/'joint'/name/'EVENT.npz')
+  aa=dict(np.load(path/'angular'/name/'EVENT.npz'));jj=dict(np.load(path/'joint'/name/'EVENT.npz'))
   assert np.array_equal(aa['pairs'],jj['pairs'])
   prior=next(v for v in read(AT/'SELECTION.json') if v['state']['name']==name)
   exc=set(prior['excluded']+prior['indices']);assert len(exc)==8
@@ -29,7 +29,7 @@ def main():
   for i in eligible:
    dd={}
    for fld,folder in [('old',W0),('new',D)]:
-    dd[fld]=[con(parent(jj,n,i),weight(jj,n,name,folder))-con(parent(aa,n,i),weight(aa,n,name,folder)) for n in (8,16)]
+    dd[fld]=[con(parent(jj,n,i),weights[fld,n])-con(parent(aa,n,i),weights[fld,n]) for n in (8,16)]
    rr.append(dict(index=int(i),pair=jj['pairs'][i].tolist(),old=dd['old'],new=dd['new'],score=max(abs(x) for x in dd['new']),old_score=max(abs(x) for x in dd['old'])))
   rr.sort(key=lambda r:(-r['score'],r['index']));old=sorted(rr,key=lambda r:(-r['old_score'],r['index']))
   pick=rr[0];(pooldir/(name+'.json')).write_text(json.dumps(dict(state=st,indices=[pick['index']],excluded=sorted(exc)),indent=2))

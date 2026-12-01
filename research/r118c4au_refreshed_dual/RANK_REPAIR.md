@@ -1,0 +1,1 @@
+First implementation repeatedly loaded compressed edge and weight arrays in inner parent loop. Observed rank process >90s; stopped own task or reached original120s cap. Corrected by eager loading unchanged immutable arrays and caching each source/mesh/dual weight once. Selection arithmetic unchanged; original script/log preserved.
