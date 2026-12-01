@@ -257,3 +257,64 @@ pub fn collision_oracle() -> Result<f64> {
         &y,
     ))
 }
+
+/// Matrix-free frozen-screen exponential action. Positive input checked without
+/// projecting the result. Work counts applications of the discrete generator.
+pub fn scatter_exp(r: &mut [Ray], tau: f64) -> Result<(f64, usize, f64)> {
+    if !tau.is_finite()
+        || tau < 0.
+        || r.is_empty()
+        || r.iter()
+            .any(|x| !x.w.is_finite() || x.w <= 0. || eigmin(x.b) < -1e-13)
+    {
+        return Err("exponential collision domain".into());
+    }
+    let before = brightness(r);
+    let proj = r.iter().fold([[0.; 3]; 3], |a, x| {
+        ma(a, mscale(ma(I, mscale(outer(x.n, x.n), -1.)), x.w))
+    });
+    let l: Vec<_> = r
+        .iter()
+        .map(|x| pull(mscale(proj, 1.5), x.e, x.f))
+        .collect();
+    let n = (6. * sum(r.iter().map(|x| x.w)) * tau).ceil().max(1.) as usize;
+    if n > 100000 {
+        return Err("action substep cap".into());
+    }
+    let h = tau / n as f64;
+    let mut y: Vec<_> = r.iter().map(|x| x.b).collect();
+    let mut p = y.clone();
+    for _ in 0..n {
+        p.copy_from_slice(&y);
+        for j in 1..=16 {
+            let m = r.iter().zip(&p).fold([[0.; 3]; 3], |a, (x, b)| {
+                ma(a, mscale(embed(x.e, x.f, *b), 1.5 * x.w))
+            });
+            for i in 0..r.len() {
+                let x = &r[i];
+                let v = p[i];
+                let l = l[i];
+                let g = pull(m, x.e, x.f);
+                let loss = [
+                    l[0] * v[0] + l[2] * v[2],
+                    l[1] * v[1] + l[2] * v[2],
+                    0.5 * ((l[0] + l[1]) * v[2] + l[2] * (v[0] + v[1])),
+                ];
+                p[i] = std::array::from_fn(|k| h * (g[k] - loss[k]) / j as f64);
+                for k in 0..3 {
+                    y[i][k] += p[i][k];
+                }
+            }
+        }
+    }
+    let er = (sum(r.iter().zip(&y).map(|(x, b)| x.w * (b[0] + b[1]))) - before).abs()
+        / before.abs().max(1e-300);
+    let mn = y.iter().map(|b| eigmin(*b)).fold(f64::INFINITY, f64::min);
+    if er > 1e-10 || mn < -1e-12 || y.iter().flatten().any(|v| !v.is_finite()) {
+        return Err(format!("collision exponential {er:e} {mn:e}"));
+    }
+    for (x, b) in r.iter_mut().zip(y) {
+        x.b = b;
+    }
+    Ok((er, if tau == 0. { 0 } else { 16 * n }, mn))
+}

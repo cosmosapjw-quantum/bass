@@ -9,12 +9,13 @@ fn main() -> Result<()> {
         println!("dense_collision_relative,{:.17e}", collision_oracle()?);
         return Ok(());
     }
-    let y = evolve(
+    let y = evolve_with(
         a[1].parse().unwrap(),
         a[2].parse().unwrap(),
         a[3].parse().unwrap(),
         a[4].parse().unwrap(),
         a[5] == "1",
+        a.get(6).is_some_and(|v| v == "exp"),
         o.lock(),
     )?;
     let m = sky_modes(&y, 8)?;

@@ -127,8 +127,20 @@ pub fn evolve(
     steps: usize,
     depth: f64,
     lrs: bool,
+    out: impl Write,
+) -> Result<State> {
+    evolve_with(nt, np, steps, depth, lrs, false, out)
+}
+pub fn evolve_with(
+    nt: usize,
+    np: usize,
+    steps: usize,
+    depth: f64,
+    lrs: bool,
+    exponential: bool,
     mut out: impl Write,
 ) -> Result<State> {
+    let mut actions = 0usize;
     let mut y = initial(nt, np, lrs);
     let du = 1.3 / steps as f64;
     let mut maxc: f64 = 0.;
@@ -173,13 +185,20 @@ pub fn evolve(
         }
         y = free(&y, du / 2.);
         let tau = depth * (-2. * y.u).exp() * du / y.h;
-        let (er, _, _) = scatter(&mut y.rays, tau)?;
+        let er = if exponential {
+            let (er, k, _) = scatter_exp(&mut y.rays, tau)?;
+            actions += k;
+            er
+        } else {
+            scatter(&mut y.rays, tau)?.0
+        };
         maxcoll = maxcoll.max(er);
         y = free(&y, du / 2.);
         if !y.h.is_finite() || y.h <= 0. {
             return Err("expansion".into());
         }
     }
+    eprintln!("COLLISION exponential={exponential} actions={actions}");
     eprintln!("GEOMETRY nt={nt} np={np} steps={steps} depth={depth} lrs={lrs} gauss={maxc:e} area={maxarea:e} det={maxdet:e} min_screen={minp:e} coll={maxcoll:e}");
     Ok(y)
 }
