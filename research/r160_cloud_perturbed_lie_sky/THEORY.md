@@ -501,3 +501,75 @@ is kept as written.
 | V10 | Start-time and step convergence of anisotropic runs | open (handoff) |
 | V11 | Active rotation of a sheared Bianchi II configuration by one ray-grid pixel: every T, E, B response coefficient rotates by exp(-i m alpha) to 1e-8 | pass |
 | V12 | Boost beta = 1e-3 along z: temperature response minus the first-order aberration operator below 3 % of the first-order shift | pass |
+
+## Phase 8c - Anisotropic demonstrations and erratum E6
+
+Runs (driver `perturbed_sky`, CAMB x_e(z) and T_b, z_ini = 1e5, n_s = 1; tables
+in `RESULTS/runs/`):
+
+- Strong shear, Bianchi I, Sigma_ini = diag(0.6, -0.3, -0.3) (l_out = 6,
+  hemisphere 4 x 16, 60 radial nodes, FLRW control variate, 2421 s). The shear
+  oscillates through the neutrino anisotropic stress (neutrino quadrupole up to
+  0.55, photon quadrupole 7 % today), Sigma^2 today 4.4e-11, mean-sky quadrupole
+  C_2 = 6.1e9 muK^2. The perturbation spectra come out 8-19 times the FLRW
+  values, with off-diagonal couplings of order one.
+- Small shear, Bianchi I, Sigma_ini = diag(2, -1, -1) epsilon with epsilon =
+  1e-3 and 2e-3 (l_out = 4, 240 nodes): the isotropic change of C_l scales as
+  epsilon^2 (1.1e-5 to 4.4e-5 at l = 2), the m-spread and the off-diagonal
+  couplings as epsilon (2.4e-3 to 4.8e-3 of sqrt(C_l C_l')), the mean-sky
+  quadrupole as epsilon^2 (5.2e4 to 2.1e5 muK^2). VII_h (h = 1/4, scale 3e-6,
+  shear diag(0, 1, -1) 1e-3), IX (scale 3e-6) and a boosted Bianchi I observer
+  (beta = 1.23e-3 along z) run end to end; a VII_h shear with a Codazzi flux
+  (4.5e-9) is rejected.
+
+E6 [D, open]. The magnitude of the strong-shear result is not physical. The
+isotropic part of the source was made safe by E3, but L[dLie] J_bg and the
+moving-electron and redistribution terms act on the anisotropic part of the
+background brightness with the synchronous-gauge perturbations Z ~ kappa^2 g,
+dN ~ kappa gamma and w ~ [Sigma, gamma]; these grow with kappa and must cancel
+along the ray as the isotropic metric term does, but they are integrated
+directly. In the small-shear runs the off-diagonal coupling per unit of the
+mean-sky quadrupole (2.4e-3 against Delta T/T ~ 8.5e-5) is about an order of
+magnitude above the O(1) response expected from the integrated shear, which
+points to the same contamination [I]. The anisotropic covariance therefore
+waits for the gauge-safe form of these terms: an integration by parts of
+-4 (J_bg(e) - J0) Z_kk (khat.e)^2 with the direction-dependent J_bg along the
+ray, and a field redefinition that removes the displacement and strain of the
+CDM-comoving frame acting on the background anisotropy (dJ~ = dJ + strain and
+deflection terms of J_bg), followed by a gauge test (V7, separate universe) and
+a comparison with a perturbative-in-Sigma Bianchi I calculation.
+
+E7 [D, guard]. The flat symbol drops the commutator c D (D11). In VII_h and IX
+with |N|/H = 3e-3 today the antisymmetric part of the linear Ricci reaches 3.2
+(Hubble units) at the smallest wavenumber k_min = 1e-5/Mpc (kappa_0 = 0.044) and
+the relative momentum residual 6e-2 (VII_h) and 2e-2 (IX), against 2e-3 for
+Bianchi I. The super-curvature guard of D11 (exclude k below a few |c| H) is not
+yet enforced in the quadrature; the radial grid must start above it.
+
+## Phase 9b - Decision after measurement
+
+- PROMOTE the universal perturbation engine as an FLRW-exact line-of-sight code
+  on exact Bianchi backgrounds: V1-V3, V5, V6, V8, V9, V11 and V12 pass, the
+  family enters only through (N, A) and the same code path runs for I, VII_h and
+  IX with boosts. FLRW C_l^{TT,EE,TE} agree with CAMB to 0.8 %, 0.33 % and 0.09 %
+  of sqrt(TT EE) at l = 2-30.
+- HOLD every quantitative claim about the anisotropic covariance C_{lm,l'm'}
+  (off-diagonal couplings, m dependence, bipolar coefficients) until E6 is
+  resolved and V7 passes. The strong-shear numbers in `RESULTS/runs/bianchi_I`
+  are kept as the failure record of E6, not as a prediction.
+- HOLD curvature families at k near the curvature scale (E7).
+- REJECT the unwindowed integration by parts (the visibility edge is not
+  resolved on the storage grid; kept as erratum E3).
+
+## Phase 10 - Closeout
+
+Delivered: `perturb::{algebra, background, mode, los, covariance}` and the
+`perturbed_sky` driver in BASS; the REC exporter `rec_early_history --columns z`
+for z, x_e, T_b tables. Validation tables are in `RESULTS/` (V8 against CAMB
+2.0.5 with the same ionization history, V9 isotropy through the 3D quadrature,
+demonstrations with their failure record). Open, in order: E6 (gauge-safe
+anisotropic-background sources), V7, the super-curvature guard (E7), an
+exponential (ETD) treatment of the tight-coupling Thomson block in background
+and modes (the Strang split leaves a first-order photon viscosity, V4'), the
+polarized moving-electron term (D5), tilted backgrounds, convergence (V10), and
+production grids for l_out ~ 20 on local hardware.

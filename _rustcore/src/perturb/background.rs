@@ -779,4 +779,21 @@ pub(crate) mod tests {
         let (a, b) = (violation(2), violation(8));
         assert!(a < 3e-3 && (a / b - 4.0).abs() < 0.4, "violation {a:.3e} at 2 substeps, {b:.3e} at 8");
     }
+
+    #[test]
+    #[ignore]
+    fn debug_print_shear_history() {
+        let mut cos = flat_cosmology();
+        cos.z_ini = 1e5;
+        cos.omega_lambda = 0.6861356918615494;
+        let shear = [[0.6, 0.0, 0.0], [0.0, -0.3, 0.0], [0.0, 0.0, -0.3]];
+        let bg = Background::build(BackgroundSettings { cosmology: cos.clone(), lie: InitialLie { shear, n: [[0.0; 3]; 3], a: [0.0; 3] }, lmax: 16, step: 0.005, z_end: -0.02, substeps: 4 }, &toy_ionization()).unwrap();
+        for p in bg.points.iter().step_by(200) {
+            let z = (1.0 + cos.z_ini) * (-p.eta).exp() - 1.0;
+            let j = &p.jg[0];
+            let q2: f64 = (4..9).map(|i| j[i].norm_sqr()).sum::<f64>().sqrt() / j[0].norm();
+            let qn: f64 = (4..9).map(|i| p.jn[i].norm_sqr()).sum::<f64>().sqrt() / p.jn[0].norm();
+            println!("z {z:10.1} Sigma11 {:+.4e} q {:.4} Og {:.3e} On {:.3e} Om {:.3e} photon_quad {:.3e} nu_quad {:.3e} tau' {:.3e}", p.sigma[0][0], p.q, p.omega_gamma, p.omega_nu, p.omega_b + p.omega_c, q2, qn, p.tau_rate);
+        }
+    }
 }
