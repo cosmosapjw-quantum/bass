@@ -21,9 +21,12 @@
 //! (c_Sigma -> 1/(3 + 4 f/5), r_Psi -> 1/2 for y -> 0; 2/5 and 1 for y -> infinity).
 //! Because the frame divergence of S vanishes identically, L(Sigma_regular) = 0:
 //! the regular state carries no momentum on any algebra. The leading-order state
-//! is meant for an early start; irregular admixtures decay as a^(-5/2) relative
-//! to it. Photon polarization and photon multipoles of tight coupling are not
-//! initialized (the solver generates them).
+//! is meant for an early start. The relative radiation-era shear envelope is
+//! a^(-5/2) for f > 5/32; the critical root has a logarithm and smaller f has
+//! a slower branch. Generic matter-era neutrino memory is relatively a^(-2).
+//! See research/r118c4at_wing_budget/THEORY.md for the two-component transfer.
+//! Photon polarization and photon multipoles of tight coupling are not initialized
+//! (the solver generates them).
 //!
 //! Momentum constraint. L(Sigma)_a = 3 Sigma_ab A_b + eps_abc N_bd Sigma_dc must
 //! equal m = 3 Omega F for the total energy flux fraction F. `Closure::Check`
@@ -168,7 +171,8 @@ pub fn regular_coefficients(y: f64, f: f64) -> Result<RegularCoefficients, Strin
         });
     }
     // RK4 in x = ln y from the radiation-era solution at y0 << y. The two
-    // homogeneous solutions decay, so the start error (relative y0) is damped.
+    // homogeneous perturbations decay relative to the curvature-forced solution.
+    // The rate depends on f and on the retained psi memory (C4AT theory).
     let x0 = (1e-9 * y.min(1.0)).ln();
     let steps = 4000;
     let h = (y.ln() - x0) / steps as f64;

@@ -167,13 +167,20 @@ Consequences.
   zero flux for every algebra. No tilt is generated at this order; the neutrino
   flux source 3 A_b pi_ab + eps_abc N_bd pi_dc is proportional to L(Sigma) and
   vanishes as well (D).
-* (D2.4) The homogeneous solutions of (D2.1) decay relative to the regular one:
-  in the radiation era lambda^2 + lambda + (8/5) f_nu = 0, Re lambda = -1/2 (or
-  lambda = -1 for f_nu = 0), against the regular growth exp(2 eta); in the matter
-  era lambda = -3/2 against exp(eta). The relative decay exponent is 5/2 in both
-  eras (3 without neutrinos in the radiation era). A start at z_i therefore
-  carries an irregular admixture into redshift z suppressed by
-  ((1+z)/(1+z_i))^(5/2) times the initial mismatch (D).
+* (D2.4, corrected by R118-C4AT) The homogeneous difference of (D2.1) has
+  radiation roots lambda = (-1 +/- sqrt(1 - 32 f_nu/5))/2. For f_nu > 5/32,
+  shear has an exp(-eta/2) oscillatory envelope, hence a relative exp(-5 eta/2)
+  envelope. At f_nu = 5/32 the repeated root adds an eta factor. For
+  0 < f_nu < 5/32 the generic slow relative exponent is
+  (5 - sqrt(1 - 32 f_nu/5))/2. At f_nu = 0 the constant-Psi mode carries no
+  shear and the nonzero shear exponent is 3 relative to the regular mode.
+  In the matter limit a generic residual Psi_infinity gives
+  delta_sigma = -(16/5) f_nu Psi_infinity/y + O(y^(-3/2)), relatively y^(-2);
+  the special zero-memory shear branch is relatively y^(-5/2). Thus a single
+  5/2 law is not a uniform start-error bound across the transition. Propagate
+  both (delta_Psi, delta_sigma), or distinguish the branches. See
+  ../r118c4at_wing_budget/THEORY.md and its exact hypergeometric transfer/checks.
+  The empirical R153 start-sensitivity results are unchanged.
 * (D2.5) The regular template has no free shear: its data are the type constants
   (N, A) on the initial slice (modulo rotation), the composition and f_nu. Types
   whose S vanishes (I, V, isotropic VII_0, VII_h, IX) have the FLRW solution as
