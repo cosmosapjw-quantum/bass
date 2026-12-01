@@ -146,3 +146,21 @@ These are leading asymptotics of the same scalar source model. They are not
 a uniform high-curvature late-time Bianchi theorem, nor an extrapolation of
 a finite CMB error measurement. Future start-error budgets should propagate
 the two-component transfer matrix or distinguish memory and fast modes.
+
+## Exact full-transition comparison
+
+With lambda satisfying lambda^2+lambda+8f/5=0, the homogeneous equation has
+
+  p_lambda(y)=y^lambda 2F1(lambda,lambda+3/2;2lambda+2;−y).
+
+Substitution reduces the equation to Gauss's hypergeometric equation. The two
+root branches give a fundamental matrix B_f(y) with rows (p,s=y dp/dy), so
+the exact scalar-model transfer is B_f(y) B_f(y0)^−1. At f=5/32 the second
+column is the parameter derivative with respect to lambda at−1/2; because
+f(lambda)=−5(lambda^2+lambda)/8 has zero derivative there, it satisfies the
+same homogeneous equation. At f=0 use p1=1,s1=0 and
+p2=atanh(1/sqrt(1+y))−sqrt(1+y)/y, s2=1/[y sqrt(1+y)].
+Parent independent Wolfram substitution returns zero residual. The companion
+60-digit reference was compared with DOP853 for seven fractions including
+the repeated root; raw source, failure/repair and final result are retained.
+No original CMB measurement is modified by this analytical comparison.

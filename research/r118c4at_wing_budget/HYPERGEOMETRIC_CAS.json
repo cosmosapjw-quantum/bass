@@ -1,0 +1,13 @@
+{
+  "input": "Clear[y,l,f,u]; pp=y^l*u[y]; op=2*y^2*(1+y)*D[pp,{y,2}]+y*(4+5*y)*D[pp,y]+16*f*pp/5; reduced=2*y*(y*(1+y)*u''[y]+(2*l+2+(2*l+5/2)*y)*u'[y]+l*(l+3/2)*u[y]); transformed=FullSimplify[op/y^l-reduced/.f->-5*l*(l+1)/8,Assumptions->y>0]; pzero=ArcTanh[1/Sqrt[1+y]]-Sqrt[1+y]/y; <|\"GaussReductionResidual\"->transformed,\"ZeroFractionShearResidual\"->FullSimplify[y*D[pzero,y]-1/(y*Sqrt[1+y]),Assumptions->y>0],\"CriticalParameterDerivative\"->(D[-5*l*(l+1)/8,l]/.l->-1/2)|>",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Out[1]= <|\"GaussReductionResidual\" -> 0, \"ZeroFractionShearResidual\" -> 0, \"CriticalParameterDerivative\" -> 0|>"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  }
+}
