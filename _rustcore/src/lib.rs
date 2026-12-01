@@ -4,6 +4,7 @@ pub mod geom;
 pub mod kinetic;
 pub mod microphysics;
 pub mod ode;
+pub mod perturb;
 #[cfg(feature = "python-binding")]
 mod python;
 pub mod rays;

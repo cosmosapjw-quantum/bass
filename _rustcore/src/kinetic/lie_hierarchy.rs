@@ -120,11 +120,18 @@ impl LieHierarchy {
                 std::array::from_fn(|k| pot.r[k] * self.carrier + i * h * pot.omega[k]);
             let cgrad: [C64; POTENTIAL_MODES] = std::array::from_fn(|k| -pot.u[k]);
             let cj: [C64; POTENTIAL_MODES] = std::array::from_fn(|k| i * pot.z[k]);
+            // Potential modes that vanish contribute nothing (skipping them leaves the
+            // summation order of the others unchanged).
+            let zero = C64::new(0.0, 0.0);
+            let live: [bool; POTENTIAL_MODES] = std::array::from_fn(|k| cg[k] != zero || cgrad[k] != zero || cj[k] != zero);
             let src = &state[slot];
             let dst = &mut out[slot];
-            dst.iter_mut().for_each(|v| *v = C64::new(0.0, 0.0));
+            dst.iter_mut().for_each(|v| *v = zero);
             for e in list {
                 let lm = e.lm as usize;
+                if !live[lm] {
+                    continue;
+                }
                 let coef = cg[lm] * e.g + cgrad[lm] * e.kgrad + cj[lm] * e.kj;
                 dst[e.target as usize] += coef * src[e.source as usize];
             }
