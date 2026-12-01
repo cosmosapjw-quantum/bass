@@ -1,0 +1,82 @@
+{
+  "main_inputs": [
+    "pools/*.json",
+    "C4AM and C4AO EVENT.npz actual source states",
+    "C4AS rebase/*/EVENT.npz and LIFTED.npz",
+    "C4AO WEIGHT_8.npz and WEIGHT_16.npz",
+    "REC current source full_bianchi_hyrec/recoil"
+  ],
+  "main_outputs": [
+    "positive parent high/low graphs",
+    "direct signed parent goal",
+    "same-rule equivalence against legacy compiler on one actual parent",
+    "cumulative8-parent rebase and actual n8/n16 nonlinear histories",
+    "per-parent estimated quadrature and goal/operator diagnostics"
+  ],
+  "source_states": [
+    0,
+    886,
+    1773,
+    1329
+  ],
+  "calibration_states": [
+    0,
+    886,
+    1773
+  ],
+  "conditional_holdout": 1329,
+  "frequency_levels": [
+    8,
+    16
+  ],
+  "base_quadrature": {
+    "order": 7,
+    "angular_mul": 1
+  },
+  "holdout_refinements": {
+    "parent": 434,
+    "order15_angle1": true,
+    "order15_angle2": true
+  },
+  "resource": {
+    "threads_per_worker": 1,
+    "max_simultaneous_workers": 2,
+    "cpu_seconds_per_experiment_ceiling": 900,
+    "avoid_central_recompute": true
+  },
+  "admission": {
+    "identical_rule_relative_operator": 5e-13,
+    "number_and_energy_row_relative": 2e-09,
+    "original_scientific_acceptance": "unchanged",
+    "differences_are_estimates_not_bounds": true
+  },
+  "independent": {
+    "equation": "p_prime=s; s_prime=(q0-2)s-(8/5)f p/(1+y)",
+    "y_range": [
+      1e-06,
+      10000000.0
+    ],
+    "f_values": [
+      0.0,
+      0.01,
+      0.1,
+      0.15625,
+      0.2,
+      0.4089135831658588,
+      1.0
+    ],
+    "validation": [
+      "radiation analytic expm",
+      "independent DOP853 vs RK4 convergence",
+      "matter Frobenius coefficient and fast branch",
+      "native regular_coefficients table comparison if accessible"
+    ],
+    "edits": "Correct only overbroad asymptotic prose/comments after measured validation; preserve native dynamics and empirical R153 results."
+  },
+  "reproduction_entrypoints_planned": [
+    "python3 run.py",
+    "python3 regular_memory.py",
+    "python3 audit.py"
+  ],
+  "expected_next": "C1 baseline, C2 mapping, C3 stability, C4 resource DAG, C5 implementation, C6 execution, C7 physical checks, C8 convergence, parent C9 review, C10 handoff"
+}
