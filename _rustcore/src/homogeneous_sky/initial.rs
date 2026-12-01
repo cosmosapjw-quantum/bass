@@ -22,8 +22,9 @@
 //! Because the frame divergence of S vanishes identically, L(Sigma_regular) = 0:
 //! the regular state carries no momentum on any algebra. The leading-order state
 //! is meant for an early start. The relative radiation-era shear envelope is
-//! a^(-5/2) for f > 5/32; the critical root has a logarithm and smaller f has
-//! a slower branch. Generic matter-era neutrino memory is relatively a^(-2).
+//! a^(-5/2) for f > 5/32; the critical root has a logarithm. For 0 < f < 5/32
+//! a slower branch exists; at f = 0 the nonzero shear is relatively a^(-3).
+//! Generic matter-era neutrino memory is relatively a^(-2).
 //! See research/r118c4at_wing_budget/THEORY.md for the two-component transfer.
 //! Photon polarization and photon multipoles of tight coupling are not initialized
 //! (the solver generates them).
