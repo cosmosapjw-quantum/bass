@@ -1,0 +1,28 @@
+   Compiling bass_integrated v0.1.0 (/home/cosmosapjw/worktrees/bass-rust-integrated-20261202/rust/bass_integrated)
+warning: value assigned to `parity` is never read
+  --> src/resonance.rs:60:39
+   |
+60 | ...mut parity=0.;
+   |               ^^ this value is reassigned later and never used
+61 | ...ced solve is used as independent linear comparator.
+62 | ...),n)?;let refy=d.solve(&b);parity=relative(&y,&refy);
+   |                               ------------------------- `parity` is overwritten here before the previous value is read
+   |
+   = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `normalized_wigner_d_table` is never used
+   --> src/sky.rs:396:15
+    |
+396 | pub(crate) fn normalized_wigner_d_table(z: f64, n: i32, lmax: usize) ->...
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `sumrow` is never read
+  --> src/resonance.rs:42:107
+   |
+42 | ...ct Schur{lu:Lu,small:Lu,u:Vec<Vec<f64>>,v:Vec<Vec<f64>>,z:Vec<Vec<f64>>,zt:Vec<Vec<f64>>,mat:Vec<f64>,sumrow:Ve...
+   |       ----- field in this struct                                                                         ^^^^^^
+
+warning: `bass_integrated` (lib) generated 3 warnings
+    Finished `release` profile [optimized] target(s) in 2.63s
