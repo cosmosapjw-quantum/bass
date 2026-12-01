@@ -14,7 +14,7 @@ def main():
   assert all(np.array_equal(z[k],old[k]) and np.array_equal(z[k],joint[k]) for k in ['nu0','dnu','z0','temperature','neutral'])
   out={k:old[k].copy() for k in old.files}
   for n in [8,16]:
-   x=old[f'x{n}'];C=-np.triu(old[f'S{n}'],1);flat=C.ravel();En=old[f'E{n}'].copy();w=weight(joint,n,name,AU/'final_dual');w0=weight(joint,n,name,AU);local=[];rankrow=next(z for z in read(D/'RANKING.json') if z['state']['name']==name);byid={z['index']:z for z in rankrow['selected']}
+   x=old[f'x{n}'];C=-np.triu(old[f'S{n}'],1);flat=C.ravel();En=old[f'E{n}'].copy();w=weight(joint,n,name,AU/'final_dual');w0=weight(joint,n,name,D.parent/'r118c4av_parent_budget'/'final_dual');local=[];rankrow=next(z for z in read(D/'RANKING.json') if z['state']['name']==name);byid={z['index']:z for z in rankrow['selected']}
    for k,i in enumerate(ids):
     a,b,E=parent(joint,n,i);hi=(z[f'hi_{k}_{n}_edges'],z[f'hi_{k}_{n}_values'],z[f'hi_{k}_{n}_E']);lo=(z[f'lo_{k}_{n}_edges'],z[f'lo_{k}_{n}_values'],z[f'lo_{k}_{n}_E'])
     flat[a]-=b;flat[hi[0]]+=hi[1];En+=hi[2]-E

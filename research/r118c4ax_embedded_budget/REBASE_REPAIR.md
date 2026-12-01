@@ -1,0 +1,1 @@
+First rebase failed before replacing any block: the earlier comparison weight path used the C4AW root, but its initial tangent was C4AV final_dual. Correct old_prediction path to exact C4AV final_dual. Actual C4AW current weights remain unchanged. Empty task-owned output removed; first code and log retained. No acceptance change.
