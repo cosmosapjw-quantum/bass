@@ -25,7 +25,7 @@ The n16 coarse-dual prediction differs from its measured increment by44.56% of t
 
 For the R153 leading-curvature massless-neutrino scalar equation, radiation roots are(-1±sqrt(1−32f/5))/2. The familiar5/2 relative shear envelope applies above f=5/32; the critical root has a logarithm, and0<f<5/32 has a slower branch. At f=0 constant neutrino memory carries no shear. Generic matter-era memory gives delta_sigma≈−(16/5)f Psi_infinity/y, hence a relative y^-2 tail; only the zero-memory branch retains y^-5/2.
 
-The exact scalar transfer is built from y^lambda2F1(lambda,lambda+3/2;2lambda+2;−y), its parameter derivative at the critical root, and an analytic f=0 basis. A parent-independent60-digit reference and DOP853 agree within5.011e-12 over7 fractions/29samples. Five new generic matter cases from y100 through1e7 agree within2.528e-14; the last-decade relative exponents1.996996–1.997059 approach2. RK4 refinement gives orders4.084,4.044,4.023. These are statements about the prescribed scalar model. R153 D2.4 and native comments were corrected; all non-comment native source lines and all prior empirical CMB results are preserved.
+The exact scalar transfer is built from y^lambda2F1(lambda,lambda+3/2;2lambda+2;−y), its parameter derivative at the critical root, and an analytic f=0 basis. A60-digit analytic reference constructed independently of the ODE integrator and DOP853 agree within5.011e-12 over7 fractions/29samples. Five new generic matter cases from y100 through1e7 agree within2.528e-14; the last-decade relative exponents1.996996–1.997059 approach2. RK4 refinement gives orders4.084,4.044,4.023. These are statements about the prescribed scalar model. R153 D2.4 and native comments were corrected; all non-comment native source lines and all prior empirical CMB results are preserved.
 
 ## Reproduction and provenance
 
@@ -40,4 +40,4 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 run.py regular
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 audit.py science
 ```
 
-Theory is in THEORY.md, actual assertions in SCIENCE_AUDIT.json and RESULTS.json, original/independent DAG deltas in their JSON files. Parent C9 review and cycle closeout follow.
+Theory is in THEORY.md, actual assertions in SCIENCE_AUDIT.json and RESULTS.json, original/independent DAG deltas in their JSON files. Parent C9 completed with scoped acceptance and the original scientific node open. R1–R10 and C1–C10 close this bounded cycle; no next cycle is started. Parent handles the verified backup and cleanup separately.
