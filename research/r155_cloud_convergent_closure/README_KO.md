@@ -1,7 +1,9 @@
 # R155-CLOUD: 정칙 모드의 leading-order 환원, 전달 계수, twist 사다리, R154 감사 항목
 
 기준 커밋: BASS `4f429764` (R154 F0-1), REC `bd301edd`, REI `38fa3f39`, htt_base
-`3a21b92c` (R154). 이론 루프는 `THEORY.md` (Phase 1-10), 수치는 `RESULTS/*.json`이다.
+`3a21b92c` (R154). REC와 REI binary는 R153-CLOUD head (`b4e5017f`, `bf254cea`)에서
+빌드했고, 두 저장소의 `rust/`는 local merge 커밋과 차이가 없다 (`git diff` 빈 출력).
+이론 루프는 `THEORY.md` (Phase 1-10), 수치는 `RESULTS/*.json`이다.
 이 문서의 수치는 모두 그 파일과 테스트 출력에서 옮겼다. 관측 자료를 쓰는 추정과
 한계는 htt_base `R155_CLOUD_CONVERGENT_CLOSURE_20261201/`에 있다.
 
