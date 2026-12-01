@@ -419,7 +419,16 @@ impl InitialSpec {
         let mut photon_quadrupole = None;
         let mut closure = None;
         for (i, line) in text.lines().enumerate() {
-            let mut fields = line.split('#').next().unwrap_or("").split_whitespace();
+            let content = line.split('#').next().unwrap_or("");
+            // final_state.txt writes its geometry rows as `n=...`, `a=...`, `shear=...`;
+            // accept that spelling so the rows can be copied into an initial file.
+            let content = match content.split_once('=') {
+                Some((key, value)) if matches!(key.trim(), "n" | "a" | "shear") => {
+                    format!("{} {}", key.trim(), value)
+                }
+                _ => content.to_string(),
+            };
+            let mut fields = content.split_whitespace();
             let Some(label) = fields.next() else { continue };
             let rest: Vec<&str> = fields.collect();
             let at = |what: &str| format!("initial data line {}: {what}", i + 1);
@@ -1303,6 +1312,18 @@ mod tests {
         }
         let explicit = InitialSpec::parse("n 0 0 0 0 0 0\na 0 0 0\nshear 0 0 0 0 0 0\n").unwrap();
         assert!(!explicit.neutrino_regular && explicit.closure == Closure::Check);
+        // The geometry rows of final_state.txt (`key=values`) parse to the same data;
+        // its other keys are still rejected.
+        let pasted = InitialSpec::parse(
+            "n=0e0 1.2e-2 8e-3 0 0 0\na=0 0 0\nshear=1e-9 -1e-9 0 0 0 0\n",
+        )
+        .unwrap();
+        let spaced =
+            InitialSpec::parse("n 0 0.012 0.008 0 0 0\na 0 0 0\nshear 1e-9 -1e-9 0 0 0 0\n")
+                .unwrap();
+        assert_eq!(pasted.n, spaced.n);
+        assert_eq!(pasted.shear, spaced.shear);
+        assert!(InitialSpec::parse("n=0 0 0 0 0 0\na=0 0 0\nshear=regular\neta=1.0\n").is_err());
         let none = InitialSpec::parse(
             "n 0 0.1 0.2 0 0 0\na 0 0 0\nshear regular\nneutrino-quadrupole none\n",
         )

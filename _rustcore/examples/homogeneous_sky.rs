@@ -1702,6 +1702,11 @@ fn run() -> Result<(), Error> {
                 .map(|m| (m.pressure[0][0] + m.pressure[1][1] + m.pressure[2][2]) / 3.0)
                 .collect::<Vec<_>>()
         )?;
+        // R154 F0-4: say where the massive species do not enter.
+        writeln!(
+            f,
+            "massive_scope=in_einstein_source_and_constraints;not_in_radiation_total_frame;not_in_matched_recombination_reference"
+        )?;
     }
     writeln!(
         f,
