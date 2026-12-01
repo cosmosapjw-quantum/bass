@@ -1,0 +1,1 @@
+The first generated rank.py used a compound for statement after a semicolon. Parser refused before reading any data or selecting parents. Replace with separate line; retain first script, logs and command receipt. No physical or numerical criterion changed.

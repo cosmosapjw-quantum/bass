@@ -33,7 +33,8 @@ def main():
     per[str(n)]=dict(signed=v,edge_abs=g)
    rr.append(dict(index=int(i),pair=[int(a),int(b)],family=family,mesh=per,score=max(abs(v['signed']) for v in per.values())))
   assert len(rr)==445
-  elig=sorted([x for x in rr if x['family']=='wing'],key=lambda r:(-r['score'],r['index']));for v in rr:v['calibrated_score']=priority([q['signed'] for q in v['mesh'].values()],ratios[v['family']])
+  elig=sorted([x for x in rr if x['family']=='wing'],key=lambda r:(-r['score'],r['index']))
+  for v in rr:v['calibrated_score']=priority([q['signed'] for q in v['mesh'].values()],ratios[v['family']])
   # Exclude same-cell order15 expense only at state0 if necessary; here choose among all families.
   pick=[min(rr,key=lambda r:(-r['calibrated_score'],r['index']))];sel=[v['index'] for v in pick]
   (pooldir/(name+'.json')).write_text(json.dumps(dict(state=st,indices=sel,excluded=sorted(exc)),indent=2))
