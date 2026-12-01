@@ -1,0 +1,2105 @@
+[
+  {
+    "name": "CAMB",
+    "repo": "https://github.com/cmbant/CAMB",
+    "commit": "3d524fece061bd88e3b2786312bfe99391826fc6",
+    "status": "SOURCE_READ",
+    "files": [
+      {
+        "path": "fortran/equations.f90",
+        "sha": "faaf4e3884c42847493e67dbe53eb881e910af338397c6e16e4b119abe2b70f1",
+        "bytes": 134438,
+        "line_count": 3311,
+        "algorithm_excerpts": [
+          {
+            "line": 48,
+            "text": "integer, parameter :: ixt_H = 1, ixt_shear = 2 ! tensor indices"
+          },
+          {
+            "line": 115,
+            "text": "logical TightCoupling, TensTightCoupling"
+          },
+          {
+            "line": 354,
+            "text": "! Set up variables with their tight coupling values"
+          },
+          {
+            "line": 623,
+            "text": "! Polarization multipoles"
+          },
+          {
+            "line": 1000,
+            "text": "! Resolve the massless-neutrino hierarchy smoothly across transfer scales:"
+          },
+          {
+            "line": 1168,
+            "text": "call Nu_Integrate_L012(EV, y, a, nu_i, clxnu, qnu, dpnu, pinu)"
+          },
+          {
+            "line": 1401,
+            "text": "! Integrate over q"
+          },
+          {
+            "line": 1636,
+            "text": "(-4.d0*visibility*sigma - 2.d0*visibility*vb + &"
+          },
+          {
+            "line": 1671,
+            "text": "+ 2.d0*etak*adotoa*w%winV(j))/EV%Kf(1))*exptau - visibility*w%dwinV(j)*vb + &"
+          },
+          {
+            "line": 1697,
+            "text": "sources(2) = visibility*polter_line*(15._dl/2._dl)/(f_K(State%tau0 - tau)*k)**2"
+          },
+          {
+            "line": 1712,
+            "text": "(visibility*adotoa*sigma/5.d0 + (36.d0*visibility*opacity - 80.d0*dvisibility)*sigma/400.d0 + &"
+          },
+          {
+            "line": 1736,
+            "text": "- 15.d0/8.d0*w%ddwing2(j)*pig)*exptau - 15.d0/4.d0*visibility*w%dwing2(j)*pig + (- &"
+          },
+          {
+            "line": 1804,
+            "text": "if (.not. EV%TensTightCoupling) then"
+          },
+          {
+            "line": 1849,
+            "text": "*(visibility*(2._dl*cothxor*polter + polterdot) + dvisibility*polter)"
+          },
+          {
+            "line": 2173,
+            "text": "! finished_tightcoupling = ((k/opacity > ep) .or. (1._dl/(opacity*tau) > ep))"
+          },
+          {
+            "line": 2505,
+            "text": "if (EV%TightCoupling) then"
+          },
+          {
+            "line": 2815,
+            "text": "if (second_order_tightcoupling) then"
+          },
+          {
+            "line": 2944,
+            "text": "opacity, dopacity, ddopacity, visibility, dvisibility, ddvisibility, exptau)"
+          },
+          {
+            "line": 3091,
+            "text": "! Tight coupling expansion results"
+          },
+          {
+            "line": 3183,
+            "text": "! Photon anisotropic stress"
+          },
+          {
+            "line": 3249,
+            "text": "pirdt = -EV%denlkt(2, 2)*neut(3) + 8._dl/15._dl*k*shear"
+          },
+          {
+            "line": 3307,
+            "text": "aytprime(ixt_H) = -k*shear"
+          }
+        ]
+      },
+      {
+        "path": "fortran/results.f90",
+        "sha": "d08ecae877413d1fc9683b864d6b6029b753e7d79fb8a58b4867d37535cff86b",
+        "bytes": 183238,
+        "line_count": 4610,
+        "algorithm_excerpts": [
+          {
+            "line": 3,
+            "text": "!     Code for Anisotropies in the Microwave Background"
+          },
+          {
+            "line": 68,
+            "text": "logical, parameter :: dowinlens = .false. ! not used, test getting CMB lensing using visibility"
+          },
+          {
+            "line": 89,
+            "text": "! Times when 1/(opacity*tau) = 0.01, for use switching tight coupling approximation"
+          },
+          {
+            "line": 126,
+            "text": "! values of q for integration over q to get C_ls"
+          },
+          {
+            "line": 760,
+            "text": "CAMBdata_DeltaPhysicalTimeGyr = Integrate_Romberg(this, dtda, a1, a2, atol)*Mpc/c/Gyr"
+          },
+          {
+            "line": 921,
+            "text": "CAMBdata_sound_horizon = Integrate_Romberg(this, dsound_da_exact, 1d-9, 1/(z + 1), 1e-6_dl)"
+          },
+          {
+            "line": 1008,
+            "text": "rs = Integrate_Romberg(this, dsound_da_approx, 1d-8, astar, atol)"
+          },
+          {
+            "line": 1291,
+            "text": "! obj_function wrapper for passing dtauda to Integrate_Romberg"
+          },
+          {
+            "line": 1388,
+            "text": "noreion_optdepth = Integrate_Romberg(this, noreion_doptdepth_dz, 0.d0, z, 1d-5, 20, 100)"
+          },
+          {
+            "line": 1414,
+            "text": "dragoptdepth = Integrate_Romberg(this, ddragoptdepth_dz, 0.d0, z, 1d-5, 20, 100)"
+          },
+          {
+            "line": 1458,
+            "text": "GetReionizationOptDepth = Integrate_Romberg(this, reion_doptdepth_dz, 0.d0, zstart, &"
+          },
+          {
+            "line": 2338,
+            "text": "! Calculation of the visibility function"
+          },
+          {
+            "line": 2342,
+            "text": "! Tight coupling switch time when k/opacity is smaller than 1/(tau*opacity)"
+          },
+          {
+            "line": 2351,
+            "text": "! Integrate for optical depth"
+          },
+          {
+            "line": 2400,
+            "text": "! Getting the starting and finishing times for decoupling and time of maximum visibility"
+          },
+          {
+            "line": 2570,
+            "text": "sqrt(1.d0/(Integrate_Romberg(State, ddamping_da, 1d-8, 1/(this%z_star + 1), 1d-6)/6))"
+          },
+          {
+            "line": 2740,
+            "text": "! Have to be careful to integrate dwinV as the window tails off"
+          },
+          {
+            "line": 2906,
+            "text": "! Want to integrate this..."
+          },
+          {
+            "line": 4563,
+            "text": "! Integrate bessels properly"
+          },
+          {
+            "line": 4564,
+            "text": "Cl = Integrate_Romberg(vars, Get21cmCl_l, k_min, k_max, atol, 25)"
+          },
+          {
+            "line": 4588,
+            "text": "Cl = Cl + Integrate_Romberg(vars, Get21cmCl_l_avg, k_min, k_max, atol, 25)"
+          },
+          {
+            "line": 4591,
+            "text": "Cl = Integrate_Romberg(vars, Get21cmCl_l, k_min, k_max, atol, 25)"
+          }
+        ]
+      },
+      {
+        "path": "fortran/cmbmain.f90",
+        "sha": "debb1378236c44db8b8b226a2ab6f0b1b0eae36c38445eab3c94de6b813e83fc",
+        "bytes": 140675,
+        "line_count": 3587,
+        "algorithm_excerpts": [
+          {
+            "line": 3,
+            "text": "!     Code for Anisotropies in the Microwave Background"
+          },
+          {
+            "line": 76,
+            "text": "! Variables for integrating the sources with the bessel functions for each wavenumber"
+          },
+          {
+            "line": 267,
+            "text": "max_bessels_etak = maximum_qeta"
+          },
+          {
+            "line": 443,
+            "text": "max_bessels_l_index = ThisCT%ls%nl"
+          },
+          {
+            "line": 552,
+            "text": "call IntegrationVars_Init(IV)"
+          },
+          {
+            "line": 1297,
+            "text": "! Accurate-reionization polarization needs denser CMB integration sampling at low q (reionization bump"
+          },
+          {
+            "line": 1535,
+            "text": "if (enable_olver_source_integration .and. CP%WantScalars .and. ThisSources%SourceNum <= 3) then"
+          },
+          {
+            "line": 1574,
+            "text": "end subroutine DoSourceIntegration"
+          },
+          {
+            "line": 1685,
+            "text": "associate(BesselPoints => BessRanges%points, TimePoints => State%TimeSteps%points)"
+          },
+          {
+            "line": 1733,
+            "text": "coeff1 = bessel_horner(2, bes_ix, j)"
+          },
+          {
+            "line": 1775,
+            "text": "! Full Bessel integration"
+          },
+          {
+            "line": 1804,
+            "text": "coeff3 = bessel_horner(4, bes_ix, j)"
+          },
+          {
+            "line": 1870,
+            "text": "use SpherBessels, only: BessRanges, bessel_horner"
+          },
+          {
+            "line": 1946,
+            "text": "coeff2 = bessel_horner(3, bes_ix, j)"
+          },
+          {
+            "line": 1991,
+            "text": "type(IntegrationVars) IV"
+          },
+          {
+            "line": 2090,
+            "text": "coeff3 = bessel_horner(4, bes_ix, j)"
+          },
+          {
+            "line": 2150,
+            "text": "if (full_bessel_integration .or. do_bispectrum) then"
+          },
+          {
+            "line": 2317,
+            "text": "end if ! integrate down chi"
+          },
+          {
+            "line": 2448,
+            "text": "end function ShiftedNuBesselTableMaxEtak"
+          },
+          {
+            "line": 2604,
+            "text": "coeff2 = bessel_horner(3, ix, j)"
+          },
+          {
+            "line": 2771,
+            "text": "enable_near_flat_smallchi_integration"
+          },
+          {
+            "line": 3383,
+            "text": "! Integrate dk/k Delta_l_q**2 * Power(k)"
+          }
+        ]
+      },
+      {
+        "path": "README.rst",
+        "sha": "6d57ee17c1d281ed9e47d6d35463bfa92d838724847cbf3059bd66d697c10ac7",
+        "bytes": 5194,
+        "line_count": 120,
+        "algorithm_excerpts": [
+          {
+            "line": 4,
+            "text": ":CAMB: Code for Anisotropies in the Microwave Background"
+          },
+          {
+            "line": 84,
+            "text": "title          = \"{Efficient computation of CMB anisotropies in closed FRW models}\","
+          }
+        ]
+      }
+    ],
+    "failed_paths": [
+      [
+        "README.md",
+        "HTTP Error 404: Not Found"
+      ]
+    ]
+  },
+  {
+    "name": "CLASS",
+    "repo": "https://github.com/lesgourg/class_public",
+    "commit": "1542f2c9bf5b7d3df598ab62ec7b3945e72f8525",
+    "status": "SOURCE_READ",
+    "files": [
+      {
+        "path": "source/perturbations.c",
+        "sha": "7cac1c3ecf417d2b49f9e8ee1fccb5eb5eba4bf9671495ed28cdbea571d225ca",
+        "bytes": 509002,
+        "line_count": 12368,
+        "algorithm_excerpts": [
+          {
+            "line": 9,
+            "text": "* integrate the perturbation equations, and store temporarily the terms"
+          },
+          {
+            "line": 2680,
+            "text": "switch (ppt->hierarchy) {"
+          },
+          {
+            "line": 3432,
+            "text": "switch (ppt->hierarchy) {"
+          },
+          {
+            "line": 4143,
+            "text": "class_define_index(ppv->index_pt_shear_ur,_TRUE_,index_pt,1); /* shear of ultra-relativistic neutrinos/relics */"
+          },
+          {
+            "line": 4402,
+            "text": "/* we don't need temperature multipoles above l=2 (but they are"
+          },
+          {
+            "line": 4828,
+            "text": "/* tight-coupling approximation for scalar polarisation multipoles */"
+          },
+          {
+            "line": 5182,
+            "text": "ppw->pv->y[ppw->pv->index_pt_shear_ur];"
+          },
+          {
+            "line": 5588,
+            "text": "/* We use B.22 of 1305.3261 neglecting the last two terms in the r.h.s in tight coupling."
+          },
+          {
+            "line": 6327,
+            "text": "if (ppt->idr_nature == idr_free_streaming){"
+          },
+          {
+            "line": 6921,
+            "text": "(pth->n_index_idm_dr>=2) && (ppt->idr_nature == idr_free_streaming)) {"
+          },
+          {
+            "line": 7406,
+            "text": "ppw->rho_plus_p_shear += 4./3.*ppw->pvecback[pba->index_bg_rho_g]*shear_g;"
+          },
+          {
+            "line": 7673,
+            "text": "/** - --> (b) compute the total density, velocity and shear perturbations */"
+          },
+          {
+            "line": 8193,
+            "text": "else { //If TCA is on, we can be more precise by considering the anisotropic stress of photons as well. It yields better (more precise) results."
+          },
+          {
+            "line": 9261,
+            "text": "class_alloc(shear_ncdm, sizeof(double)*pba->N_ncdm,error_message);"
+          },
+          {
+            "line": 9605,
+            "text": "class_store_double(dataptr, shear_g, _TRUE_, storeidx);"
+          },
+          {
+            "line": 10014,
+            "text": "rho_plus_p_shear_ncdm += q2*q2/epsilon*pba->w_ncdm[n_ncdm][index_q]*y[idx+2];"
+          },
+          {
+            "line": 10504,
+            "text": "/** - -----> define P0 = G_0 + G_2 + F_2 with F_2 = 2 s_2 shear_g */"
+          },
+          {
+            "line": 10607,
+            "text": "switch (ppt->hierarchy) {"
+          },
+          {
+            "line": 10974,
+            "text": "+2./3.*(y[pv->index_pt_theta_ur]+metric_shear);"
+          },
+          {
+            "line": 11586,
+            "text": "/* Polarisation hierarchy for photons using (2.36) of 1305.3261 with m=2 */"
+          },
+          {
+            "line": 11997,
+            "text": "if ((ppr->tight_coupling_approximation == (int)first_order_CAMB) || (ppr->tight_coupling_approximation == (int)compromise_CLASS)) {"
+          },
+          {
+            "line": 12161,
+            "text": "ppw->tca_shear_g = shear_g;"
+          }
+        ]
+      },
+      {
+        "path": "source/transfer.c",
+        "sha": "93ca0d2e3462cc4ba5bb1ae54610ccc0a7a9b928eb661c13e73aaa8db056ff67",
+        "bytes": 241789,
+        "line_count": 6149,
+        "algorithm_excerpts": [
+          {
+            "line": 12,
+            "text": "*   a given mode, initial condition, type and multipole l) at any"
+          },
+          {
+            "line": 929,
+            "text": "* This routine defines the number and values of multipoles l for all modes."
+          },
+          {
+            "line": 1910,
+            "text": "* This routine defines the time sampling of the line-of-sight"
+          },
+          {
+            "line": 2072,
+            "text": "One Bessel oscillations corresponds to [Delta tau]=2pi/k."
+          },
+          {
+            "line": 2471,
+            "text": "/** - --> trapezoidal integration weights */"
+          },
+          {
+            "line": 2579,
+            "text": "int bessel_size;"
+          },
+          {
+            "line": 2793,
+            "text": "q_max_bessel,"
+          },
+          {
+            "line": 2878,
+            "text": "ptw->bessel_truncation[index_ic_tt_of_ts],"
+          },
+          {
+            "line": 3526,
+            "text": "* @param bessel_truncation         Output: for transfer_line_of_sight, whether the integral is truncated by the cut in the Bessel function"
+          },
+          {
+            "line": 3623,
+            "text": "if (tau0_minus_tau_min_bessel >= tau0_minus_tau[0])"
+          },
+          {
+            "line": 3698,
+            "text": "Bessel functions are tabulated, above the largest q at which"
+          },
+          {
+            "line": 3756,
+            "text": "*tau0_minus_tau_min_bessel = _HUGE_;"
+          },
+          {
+            "line": 3812,
+            "text": "short bessel_truncation,"
+          },
+          {
+            "line": 4150,
+            "text": "* @param radial_type     Input: type of radial (Bessel) functions to convolve with"
+          },
+          {
+            "line": 4374,
+            "text": "* @param need_Phi    Input: is the Bessel function needed?"
+          },
+          {
+            "line": 4456,
+            "text": "interpolate_dPhi = hyperspherical_Hermite4_interpolation_vector_dPhi;"
+          },
+          {
+            "line": 4470,
+            "text": "interpolate_PhidPhid2Phi = hyperspherical_Hermite6_interpolation_vector_PhidPhid2Phi;"
+          },
+          {
+            "line": 4610,
+            "text": "\"radial function needed at %d times, but Bessel functions interpolated at only %d times\","
+          },
+          {
+            "line": 5246,
+            "text": "* multipole for which they are needed is found with"
+          },
+          {
+            "line": 5399,
+            "text": "* @param lsize            Input: number of multipoles in lvec to be considered"
+          },
+          {
+            "line": 5506,
+            "text": "valid right boundary (a multipole with x_nonzero >= xmax) by"
+          },
+          {
+            "line": 6043,
+            "text": "/* Finally store integrated result for later use */"
+          }
+        ]
+      },
+      {
+        "path": "source/harmonic.c",
+        "sha": "7ea9229f210b71498e23785af9b9a8669ed6147f7294da82da9f678a6dfb8762",
+        "bytes": 69286,
+        "line_count": 1761,
+        "algorithm_excerpts": [
+          {
+            "line": 19,
+            "text": "* Anisotropy power spectra \\f$ C_l\\f$'s for all types, modes and initial conditions."
+          },
+          {
+            "line": 30,
+            "text": "* @param l          Input: multipole number"
+          },
+          {
+            "line": 250,
+            "text": "* computes table of anisotropy and Fourier spectra \\f$ C_l^{X}, P(k), ... \\f$)"
+          },
+          {
+            "line": 843,
+            "text": "* and multipole, but for all types (TT, TE...), by convolving the"
+          },
+          {
+            "line": 855,
+            "text": "* @param index_l       Input: index of multipole under consideration"
+          },
+          {
+            "line": 925,
+            "text": "to tell the integration routine that below this index, it should"
+          },
+          {
+            "line": 927,
+            "text": "to set index_q_spline to 0, to enforce spline integration"
+          },
+          {
+            "line": 929,
+            "text": "integration everywhere. */"
+          },
+          {
+            "line": 1043,
+            "text": "/* note: we must integrate"
+          },
+          {
+            "line": 1072,
+            "text": "integrate over dk/k."
+          },
+          {
+            "line": 1297,
+            "text": "/* for non-zero spectra, integrate over q */"
+          },
+          {
+            "line": 1336,
+            "text": "class_call(array_integrate_all_trapzd_or_spline(integrand,"
+          }
+        ]
+      },
+      {
+        "path": "tools/evolver_ndf15.c",
+        "sha": "eaa907b6a785a2d29f194ba19e1a28f0c5f9938e59770695bd543aaecc4f1604",
+        "bytes": 54402,
+        "line_count": 1656,
+        "algorithm_excerpts": [
+          {
+            "line": 2,
+            "text": "/* Stiff ODE evolver for CLASS                    */"
+          },
+          {
+            "line": 8,
+            "text": "and can be used to solve stiff problems. The algorithm is described in"
+          },
+          {
+            "line": 27,
+            "text": "solver competitive even for non-stiff problems."
+          },
+          {
+            "line": 58,
+            "text": "#include \"evolver_ndf15.h\""
+          },
+          {
+            "line": 62,
+            "text": "int evolver_ndf15("
+          },
+          {
+            "line": 636,
+            "text": "/* Advance the integration one step. */"
+          },
+          {
+            "line": 712,
+            "text": "/* Here are some small routines used in evolver_ndf15:                */"
+          }
+        ]
+      },
+      {
+        "path": "tools/hyperspherical.c",
+        "sha": "0ac42b5a8c4c63d5309863b2cf27fc0ffc6be43da7e0ea109d4e40525a3b1a84",
+        "bytes": 59560,
+        "line_count": 1736,
+        "algorithm_excerpts": [
+          {
+            "line": 1,
+            "text": "/** @file hyperspherical.c Documented hyperspherical bessel function module."
+          },
+          {
+            "line": 8,
+            "text": "#include \"hyperspherical.h\""
+          },
+          {
+            "line": 146,
+            "text": "hyperspherical_backwards_recurrence(K,"
+          },
+          {
+            "line": 208,
+            "text": "hyperspherical_get_xmin_from_approx(K,lvec[k],beta,0.,phiminabs,pHIS->chi_at_phimin+k,NULL);"
+          },
+          {
+            "line": 220,
+            "text": "int hyperspherical_update_pointers(HyperInterpStruct *pHIS_local,"
+          },
+          {
+            "line": 240,
+            "text": "/** Free the Hyperspherical Interpolation Structure. */"
+          },
+          {
+            "line": 440,
+            "text": "int hyperspherical_forwards_recurrence(int K,"
+          },
+          {
+            "line": 573,
+            "text": "int hyperspherical_backwards_recurrence_chunk(int K,"
+          },
+          {
+            "line": 793,
+            "text": "int hyperspherical_WKB(int K,int l,double beta,double y, double *Phi){"
+          },
+          {
+            "line": 1062,
+            "text": "hyperspherical_Hermite_interpolation_vector(pHIS,_REFINE_,"
+          },
+          {
+            "line": 1254,
+            "text": "int HypersphericalExplicit(int K,int l, double beta,double x, double *Phi){"
+          },
+          {
+            "line": 1391,
+            "text": "int hyperspherical_get_xmin_from_approx(int K,"
+          },
+          {
+            "line": 1427,
+            "text": "hyperspherical_Hermite6_interpolation_vectorXXX() using the"
+          },
+          {
+            "line": 1444,
+            "text": "int hyperspherical_Hermite3_interpolation_vector_dPhi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1470,
+            "text": "int hyperspherical_Hermite3_interpolation_vector_PhidPhi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1516,
+            "text": "int hyperspherical_Hermite3_interpolation_vector_PhidPhid2Phi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1546,
+            "text": "int hyperspherical_Hermite4_interpolation_vector_dPhi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1572,
+            "text": "int hyperspherical_Hermite4_interpolation_vector_PhidPhi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1618,
+            "text": "int hyperspherical_Hermite4_interpolation_vector_PhidPhid2Phi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1648,
+            "text": "int hyperspherical_Hermite6_interpolation_vector_dPhi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1689,
+            "text": "int hyperspherical_Hermite6_interpolation_vector_Phid2Phi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1720,
+            "text": "int hyperspherical_Hermite6_interpolation_vector_PhidPhid2Phi(HyperInterpStruct *pHIS,"
+          }
+        ]
+      },
+      {
+        "path": "README.md",
+        "sha": "24738c5700f7f0754ad29f14874d35b7fd5a314b8d6cb7e6729b93b7158c1bf9",
+        "bytes": 4565,
+        "line_count": 120,
+        "algorithm_excerpts": [
+          {
+            "line": 1,
+            "text": "CLASS: Cosmic Linear Anisotropy Solving System  {#mainpage}"
+          }
+        ]
+      }
+    ],
+    "failed_paths": []
+  },
+  {
+    "name": "AniLoS",
+    "repo": "https://github.com/jgvicente/AniLoS",
+    "commit": "9b7a2611882dcca80a1491bcad2b8f05635faca7",
+    "status": "SOURCE_READ",
+    "files": [
+      {
+        "path": "README.md",
+        "sha": "72965f297a77d9969533c20c955e87fa2b6ceaba719943706ee3c86a92a943b7",
+        "bytes": 2146,
+        "line_count": 88,
+        "algorithm_excerpts": [
+          {
+            "line": 3,
+            "text": "**AniLoS** (Anisotropic Line-of-Sight) is a Python package that computes the spherical harmonic coefficients (`a_lm`s) of the Cosmic Microwave Background (CMB) temperature and polarization perturbations."
+          }
+        ]
+      },
+      {
+        "path": "src/anilos/__init__.py",
+        "sha": "85d56ef14eb3119570cc05424fc3adefeade053d04d8ff0bef2dff35f7f156cd",
+        "bytes": 27,
+        "line_count": 1,
+        "algorithm_excerpts": []
+      },
+      {
+        "path": "src/anilos/anilos.py",
+        "sha": "469df7288b00b8cbd2777a78303af4cfb78894679fe19a4cd29e16c1bc548d52",
+        "bytes": 54230,
+        "line_count": 1151,
+        "algorithm_excerpts": [
+          {
+            "line": 10,
+            "text": "from scipy.integrate import solve_ivp, trapezoid"
+          },
+          {
+            "line": 44,
+            "text": "Conformal time when tensor tight coupling ends."
+          },
+          {
+            "line": 86,
+            "text": "cutoff_multipole : int, default: 30"
+          },
+          {
+            "line": 131,
+            "text": "self.cutoff_multipole = 30  # Cutoff multipole for Boltzmann hierarchy"
+          },
+          {
+            "line": 165,
+            "text": "if self.cutoff_multipole > 100:"
+          },
+          {
+            "line": 352,
+            "text": "\"\"\"Computes the values needed for tensor_hierarchy."
+          },
+          {
+            "line": 414,
+            "text": "return tensor_tight_coupling_hierarchy(eta,"
+          },
+          {
+            "line": 449,
+            "text": "ell_max = self.cutoff_multipole"
+          },
+          {
+            "line": 468,
+            "text": "# Initializes beta, beta' and ur during tight coupling phase"
+          },
+          {
+            "line": 502,
+            "text": "# Set initial conditions from values at the end of tight coupling approximation"
+          },
+          {
+            "line": 509,
+            "text": "nteb0[4*(j-2)+2] = betaur_table[4*(j-2)+2][-1]  # Neutrino quadripole at end of tight coupling"
+          },
+          {
+            "line": 543,
+            "text": "# Sources during tight coupling"
+          },
+          {
+            "line": 580,
+            "text": "Maximum multipole. It does not need to be"
+          },
+          {
+            "line": 602,
+            "text": "grid_chi = np.arange(chimin,chimax,20.)  # Grid of points where the integrated function is calculated"
+          },
+          {
+            "line": 668,
+            "text": "\"\"\"Computes the values needed by vector_hierarchy"
+          },
+          {
+            "line": 721,
+            "text": "Multipole where truncation happens"
+          },
+          {
+            "line": 876,
+            "text": "\"\"\"Solver of (Phi, vb) and multipoles (ur,T,E,B)"
+          },
+          {
+            "line": 889,
+            "text": "ell_max : int, default: cutoff_multipole or 2 (Bianchi IX)"
+          },
+          {
+            "line": 911,
+            "text": "time_init_TC = self.etatable2[0]  # Start of tight-coupling approximation"
+          },
+          {
+            "line": 973,
+            "text": "# We now copy the final results from tight coupling."
+          },
+          {
+            "line": 1089,
+            "text": "Integration is performed for multipoles 1 to ell_max."
+          },
+          {
+            "line": 1135,
+            "text": "# Filling the arrays to integrate"
+          }
+        ]
+      },
+      {
+        "path": "src/anilos/hierarchy.py",
+        "sha": "24c273ea9b8946c8a0f9b70cfcfe16d7d85753fa571e29702207157fea09aed8",
+        "bytes": 31250,
+        "line_count": 846,
+        "algorithm_excerpts": [
+          {
+            "line": 2,
+            "text": "Module that contain the methods related to the Boltzmann Hierarchy"
+          },
+          {
+            "line": 42,
+            "text": "First multipole"
+          },
+          {
+            "line": 185,
+            "text": "Array containing the indices of the neutrino's multipoles"
+          },
+          {
+            "line": 220,
+            "text": "hierarchy_total = np.zeros(total, dtype= 'complex')"
+          },
+          {
+            "line": 246,
+            "text": "hierarchy_total[index_T2] =  hierarchy_beta_T"
+          },
+          {
+            "line": 278,
+            "text": "return hierarchy_total"
+          },
+          {
+            "line": 311,
+            "text": "hierarchy_down[T_ell_plus_1] = coeffd0 * y[T_i]"
+          },
+          {
+            "line": 335,
+            "text": "## 6 - Closure relation for Boltzmann hierarchy."
+          },
+          {
+            "line": 354,
+            "text": "hierarchy_total[-2] += hierarchy_trunc_E"
+          },
+          {
+            "line": 412,
+            "text": "free streaming coefficients"
+          },
+          {
+            "line": 448,
+            "text": "hierarchy_total[index_betaprime] = hierarchy_beta_betaprime"
+          },
+          {
+            "line": 469,
+            "text": "## Closure relation for Boltzmann hierarchy."
+          },
+          {
+            "line": 551,
+            "text": "free streaming coefficients"
+          },
+          {
+            "line": 597,
+            "text": "hierarchy_beta_vb = (-calH -tauprime / Rbg) * y[1] + tauprime/Rbg * y[3]"
+          },
+          {
+            "line": 619,
+            "text": "hierarchy_beta_T_2 = 0."
+          },
+          {
+            "line": 653,
+            "text": "hierarchy_down[E_ell_plus_1] = coeffd2 * y[E_i]"
+          },
+          {
+            "line": 677,
+            "text": "## 6- Closure relation for Boltzmann hierarchy."
+          },
+          {
+            "line": 693,
+            "text": "hierarchy_total[2] += hierarchy_beta_vur"
+          },
+          {
+            "line": 706,
+            "text": "def vector_tight_coupling_hierarchy(eta,"
+          },
+          {
+            "line": 801,
+            "text": "hierarchy_beta_phi = -2 * calH * y[0] + prefactor_Phi_source * ratio_neutrino_photons * y[6]"
+          },
+          {
+            "line": 830,
+            "text": "hierarchy_down[-4] = 0"
+          },
+          {
+            "line": 846,
+            "text": "return hierarchy_total"
+          }
+        ]
+      },
+      {
+        "path": "src/anilos/hybess_src/hybess.c",
+        "sha": "98aebb66f0db8a0f9afa5c47c6ec5fe23a660bc9c6a16a7dbd881e7de6bcc96a",
+        "bytes": 1464734,
+        "line_count": 37399,
+        "algorithm_excerpts": [
+          {
+            "line": 3211,
+            "text": "static __Pyx_memviewslice __pyx_f_6anilos_6hybess_HyperBesselComplex(long double, __pyx_t_long_double_complex, int, struct __pyx_t_6anilos_6hybess_Geometric_variables); /*proto*/"
+          },
+          {
+            "line": 4431,
+            "text": "#define __pyx_n_s_HyperBesselTestComplex __pyx_mstate_global->__pyx_n_s_HyperBesselTestComplex"
+          },
+          {
+            "line": 20068,
+            "text": "static __Pyx_memviewslice __pyx_f_6anilos_6hybess_HyperBesselPrimeComplex(__Pyx_memviewslice __pyx_v_phi, __pyx_t_long_double_complex __pyx_v_nu, int __pyx_v_ell_max, struct __pyx_t_6anilos_6hybess_Geometric_variables __pyx_v_gvar) {"
+          },
+          {
+            "line": 20372,
+            "text": "__Pyx_AddTraceback(\"anilos.hybess.HyperBesselPrime2Complex\", __pyx_clineno, __pyx_lineno, __pyx_filename);"
+          },
+          {
+            "line": 22007,
+            "text": "__pyx_t_7 = __pyx_f_6anilos_6hybess_HyperBesselPrimeComplex(__pyx_v_phi, __pyx_v_nured, __pyx_v_ell_max, __pyx_v_gvar); if (unlikely(!__pyx_t_7.memview)) __PYX_ERR(0, 448, __pyx_L1_error)"
+          },
+          {
+            "line": 22097,
+            "text": "*                 dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 22332,
+            "text": "*                 dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 22562,
+            "text": "*                 dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 22757,
+            "text": "__pyx_t_7 = __pyx_f_6anilos_6hybess_HyperBesselPrime2Complex(__pyx_v_nured, __pyx_v_ell_max, __pyx_v_phi, __pyx_v_dphi, __pyx_v_gvar); if (unlikely(!__pyx_t_7.memview)) __PYX_ERR(0, 499, __pyx_L1_error)"
+          },
+          {
+            "line": 23002,
+            "text": "*             dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 23155,
+            "text": "*             d2phi = HyperBesselPrime2Complex(nured,ell_max,phi, dphi, gvar)"
+          },
+          {
+            "line": 23326,
+            "text": "*             d2phi = HyperBesselPrime2Complex(nured,ell_max,phi, dphi, gvar)"
+          },
+          {
+            "line": 23593,
+            "text": "*     cdef long double complex [:] phi = HyperBesselComplex(chi/ellc, nured ,ell_max, gvar)"
+          },
+          {
+            "line": 24151,
+            "text": "__pyx_t_6 = __pyx_f_6anilos_6hybess_HyperBesselPrimeComplex(__pyx_v_phi, __pyx_v_nured, __pyx_v_ell_max, __pyx_v_gvar); if (unlikely(!__pyx_t_6.memview)) __PYX_ERR(0, 623, __pyx_L1_error)"
+          },
+          {
+            "line": 25419,
+            "text": "*         dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 25450,
+            "text": "*         phi =  HyperBesselComplex(chi/ellc, nured ,ell_max,  gvar)"
+          },
+          {
+            "line": 26286,
+            "text": "*         dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 26329,
+            "text": "*         dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 26569,
+            "text": "if (unlikely(__Pyx_ParseOptionalKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values + 0, kwd_pos_args, \"HyperBesselTestComplex\") < 0)) __PYX_ERR(0, 842, __pyx_L3_error)"
+          },
+          {
+            "line": 26947,
+            "text": "*         HyperBesselPrimeComplex(auxphi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 26992,
+            "text": "*         HyperBesselPrimeComplex(auxphi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 29762,
+            "text": "* hybesscy.pyx is a module that computes Hyperspherical Bessel functions"
+          }
+        ]
+      },
+      {
+        "path": "src/anilos/hybess_src/hybess.pyx",
+        "sha": "a5b0f16fff19a771c4cfa7c391d3083b0d0b8f39c1f59bca33fc1c9f0056297c",
+        "bytes": 29319,
+        "line_count": 868,
+        "algorithm_excerpts": [
+          {
+            "line": 2,
+            "text": "hybesscy.pyx is a module that computes Hyperspherical Bessel functions"
+          },
+          {
+            "line": 13,
+            "text": "HyperBesselComplex : Computes HBF"
+          },
+          {
+            "line": 37,
+            "text": "of the multipoles"
+          },
+          {
+            "line": 82,
+            "text": "ell_max : inthighest multipole"
+          },
+          {
+            "line": 98,
+            "text": "# Calculating phi at chi/ellc given the order nu for multipoles 0 to ell_max + 1"
+          },
+          {
+            "line": 120,
+            "text": "Largest multipole"
+          },
+          {
+            "line": 153,
+            "text": "Hyperspherical Bessel function"
+          },
+          {
+            "line": 183,
+            "text": "Class's hyperspherical.c file."
+          },
+          {
+            "line": 404,
+            "text": "Multipole"
+          },
+          {
+            "line": 448,
+            "text": "dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 457,
+            "text": "#     epsilon[l] = xi_k/2. *(3.*HyperBesselPrime2Complex(nured,l,phi, dphi, gvar)\\"
+          },
+          {
+            "line": 485,
+            "text": "dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 503,
+            "text": "#                  *(HyperBesselPrime2Complex(nured,l,phi, dphi, gvar)"
+          },
+          {
+            "line": 527,
+            "text": "dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 558,
+            "text": "Multipole"
+          },
+          {
+            "line": 605,
+            "text": "dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 655,
+            "text": "Maximum multipole"
+          },
+          {
+            "line": 721,
+            "text": "Maximum multipole"
+          },
+          {
+            "line": 763,
+            "text": "phi =  HyperBesselComplex(chi/ellc, nured ,ell_max,  gvar)"
+          },
+          {
+            "line": 787,
+            "text": "Maximum multipole"
+          },
+          {
+            "line": 833,
+            "text": "dphi = HyperBesselPrimeComplex(phi, nured, ell_max, gvar)"
+          },
+          {
+            "line": 863,
+            "text": "HyperBesselPrimeComplex(auxphi, nured, ell_max, gvar)"
+          }
+        ]
+      }
+    ],
+    "failed_paths": [
+      [
+        "anilos/anilos.py",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "anilos/hierarchy.py",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "anilos/hybess.pyx",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "AniLoS/anilos.py",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "AniLoS/hierarchy.py",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "AniLoS/hybess.pyx",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "anilos.py",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "hierarchy.py",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "hybess.pyx",
+        "HTTP Error 404: Not Found"
+      ]
+    ]
+  },
+  {
+    "name": "AniCLASS",
+    "repo": "https://github.com/jgvicente/AniCLASS",
+    "commit": "be1e43fcb1d7549710ba3ca2baa74bb0216bd228",
+    "status": "SOURCE_READ",
+    "files": [
+      {
+        "path": "README.md",
+        "sha": "24738c5700f7f0754ad29f14874d35b7fd5a314b8d6cb7e6729b93b7158c1bf9",
+        "bytes": 4565,
+        "line_count": 120,
+        "algorithm_excerpts": [
+          {
+            "line": 1,
+            "text": "CLASS: Cosmic Linear Anisotropy Solving System  {#mainpage}"
+          }
+        ]
+      },
+      {
+        "path": "source/perturbations.c",
+        "sha": "e7598317965ac9fb6936edf5938227820453572de24a1186edecb107106c72a7",
+        "bytes": 522932,
+        "line_count": 12928,
+        "algorithm_excerpts": [
+          {
+            "line": 9,
+            "text": "* integrate the perturbation equations, and store temporarily the terms"
+          },
+          {
+            "line": 2904,
+            "text": "be integrated, which is allocated separately in"
+          },
+          {
+            "line": 3676,
+            "text": "multipoles, especially for TAM. */"
+          },
+          {
+            "line": 4387,
+            "text": "\"ppr->l_max_ur should be at least 4, i.e. we must integrate at least over neutrino/relic density, velocity, shear, third and fourth momentum\");"
+          },
+          {
+            "line": 4654,
+            "text": "if (ppw->approx[ppw->index_ap_tca] == (int)tca_off) { /* if tight-coupling approximation is off */"
+          },
+          {
+            "line": 5170,
+            "text": "/* tight-coupling approximation for shear_g (previously"
+          },
+          {
+            "line": 5434,
+            "text": "if (ppt->idr_nature == idr_free_streaming){"
+          },
+          {
+            "line": 5914,
+            "text": "fprintf(stdout,\"Mode k=%e: switch off tight-coupling approximation at tau=%e for vector modes \\n\",std::real(k),tau);"
+          },
+          {
+            "line": 6743,
+            "text": "/* 8piG/3 rho_nu(t_i) (all neutrinos and collisionless relics being relativistic at that time) */"
+          },
+          {
+            "line": 7323,
+            "text": "/** - ----> (b.2.b) check whether tight-coupling approximation should be on */"
+          },
+          {
+            "line": 7821,
+            "text": "__DOUBLE_OR_COMPLEX__ shear_ur=0.;"
+          },
+          {
+            "line": 8108,
+            "text": "ppw->shear_ncdm[n_ncdm] = y[idx+2];"
+          },
+          {
+            "line": 8578,
+            "text": "* the generic_integrator() routine. Since generic_integrator()"
+          },
+          {
+            "line": 9569,
+            "text": "//l3_g = 6./7.*k/pvecthermo[pth->index_th_dkappa]*ppw->s_l[3]*ppw->s_l[2]*ppw->tca_shear_g;"
+          },
+          {
+            "line": 9888,
+            "text": "class_store_double(dataptr, std::real(shear_ur), pba->has_ur, storeidx);"
+          },
+          {
+            "line": 10396,
+            "text": "shear_ncdm[n_ncdm] = rho_plus_p_shear_ncdm/"
+          },
+          {
+            "line": 10882,
+            "text": "/** - -----> define P0 = G_0 + G_2 + F_2 with F_2 = 2 s_2 shear_g */"
+          },
+          {
+            "line": 10969,
+            "text": "switch (ppt->hierarchy) {"
+          },
+          {
+            "line": 11355,
+            "text": "-3.*a_prime_over_a*y[pv->index_pt_shear_ur]"
+          },
+          {
+            "line": 12067,
+            "text": "switch (ppt->hierarchy) {"
+          },
+          {
+            "line": 12408,
+            "text": "if (pth->has_idm_g == _TRUE_ && (ppr->tight_coupling_approximation == (int)first_order_CLASS || ppr->tight_coupling_approximation == (int)second_order_CLASS ||  ppr->tight_coupling_approximation == (int)compromise_CLASS )) {"
+          },
+          {
+            "line": 12866,
+            "text": "* In the process it also updates the \\f$ {}_s \\kappa_l^m \\f$ for the coupling in the hierarchy"
+          }
+        ]
+      },
+      {
+        "path": "source/transfer.c",
+        "sha": "32d207af80b7c37026bba2c9d205d9f8763adbcba874af41000c8c45eea3258f",
+        "bytes": 254835,
+        "line_count": 6637,
+        "algorithm_excerpts": [
+          {
+            "line": 12,
+            "text": "*   a given mode, initial condition, type and multipole l) at any"
+          },
+          {
+            "line": 1086,
+            "text": "\"For mode %d, type %d, asked for l_max=%d greater than in Bessel table where l_max=%d\","
+          },
+          {
+            "line": 1891,
+            "text": "*tau_size=MAX(*tau_size,(int)((tau0-tau_min)/((tau0-tau_mean)/2./MIN(l_limber,ppt->l_lss_max)))*ppr->selection_sampling_bessel_los);"
+          },
+          {
+            "line": 2162,
+            "text": "/* note: if use_full_limber == _TRUE_, q_max_bessel is"
+          },
+          {
+            "line": 2601,
+            "text": "/* Integrated contributions to dCl/nCl/sCl need integrated selection time sampling */"
+          },
+          {
+            "line": 3286,
+            "text": "* @param index_l               Input: index of multipole"
+          },
+          {
+            "line": 3483,
+            "text": "* interpolated_sources) with Bessel functions (passed in input in the"
+          },
+          {
+            "line": 3536,
+            "text": "tau0_minus_tau_min_bessel = ptw->pBIS->chi_at_phimin[index_l]/k; /* segmentation fault impossible, checked before that k != 0 */"
+          },
+          {
+            "line": 3596,
+            "text": "index_tau_max_Bessel = index_tau_max;"
+          },
+          {
+            "line": 3929,
+            "text": "* @param radial_type     Input: type of radial (Bessel) functions to convolve with"
+          },
+          {
+            "line": 4201,
+            "text": "interpolate_Phi = hyperspherical_Hermite6_interpolation_vector_Phi;"
+          },
+          {
+            "line": 4290,
+            "text": "//hyperspherical_Hermite_interpolation_vector(pHIS, x_size, index_l, chireverse, Phi, NULL, NULL);"
+          },
+          {
+            "line": 4708,
+            "text": "class_call(transfer_get_lmax(hyperspherical_get_xmin_from_approx,"
+          },
+          {
+            "line": 5158,
+            "text": "/* End non-integrated contribution */"
+          },
+          {
+            "line": 5582,
+            "text": "/* - third workspace field: list of trapezoidal weights for integration over tau */"
+          },
+          {
+            "line": 5896,
+            "text": "//double q_max_bessel,"
+          },
+          {
+            "line": 6007,
+            "text": "* bessels structure)."
+          },
+          {
+            "line": 6065,
+            "text": "//printf(\"DEBUG for index_l=%d, ptw->HIS.chi_at_phimin[index_l] = %f and tau0-tau min = %f \\n\",index_l,ptw->HIS.chi_at_phimin[index_l],tau0_minus_tau_min_bessel);"
+          },
+          {
+            "line": 6169,
+            "text": "*trsf -= 0.5*(tau0_minus_tau[index_tau_max+1]-tau0_minus_tau_min_bessel)*"
+          },
+          {
+            "line": 6312,
+            "text": "interpolate_PhidPhid2Phi = hyperspherical_Hermite4_interpolation_vector_PhidPhid2Phi;"
+          },
+          {
+            "line": 6376,
+            "text": "//hyperspherical_Hermite_interpolation_vector(pHIS, x_size, index_l, chireverse, Phi, NULL, NULL);"
+          },
+          {
+            "line": 6585,
+            "text": "* This routine (used only for non-stochastic perturbations) defines the number and values of multipoles l for all modes."
+          }
+        ]
+      },
+      {
+        "path": "tools/hyperspherical.c",
+        "sha": "37f2e9114a055da3b306d68580bbb2848c7b048d93f43dc14a61c7db0752025c",
+        "bytes": 78265,
+        "line_count": 2212,
+        "algorithm_excerpts": [
+          {
+            "line": 1,
+            "text": "/** @file hyperspherical.c Documented hyperspherical bessel function module."
+          },
+          {
+            "line": 11,
+            "text": "int hyperspherical_HIS_create(int K,"
+          },
+          {
+            "line": 188,
+            "text": "hyperspherical_backwards_recurrence_chunk(K,"
+          },
+          {
+            "line": 260,
+            "text": "/*size_t hyperspherical_HIS_size(int nl, int nx){"
+          },
+          {
+            "line": 284,
+            "text": "/** Free the Hyperspherical Interpolation Structure. */"
+          },
+          {
+            "line": 504,
+            "text": "int hyperspherical_forwards_recurrence_chunk(int K,"
+          },
+          {
+            "line": 786,
+            "text": "int hyperspherical_WKB_vec(int l,"
+          },
+          {
+            "line": 1125,
+            "text": "int hyperspherical_get_xmin_from_Airy(int K,"
+          },
+          {
+            "line": 1302,
+            "text": "/** Explicit formulae for the Hyperspherical Besselfunctions of order"
+          },
+          {
+            "line": 1473,
+            "text": "hyperspherical_Hermite4_interpolation_vectorXXX() and"
+          },
+          {
+            "line": 1491,
+            "text": "int hyperspherical_Hermite3_interpolation_vector_dPhi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1547,
+            "text": "int hyperspherical_Hermite3_interpolation_vector_dPhid2Phi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1593,
+            "text": "int hyperspherical_Hermite4_interpolation_vector_dPhi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1634,
+            "text": "int hyperspherical_Hermite4_interpolation_vector_Phid2Phi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1682,
+            "text": "int hyperspherical_Hermite6_interpolation_vector_Phi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1736,
+            "text": "int hyperspherical_Hermite6_interpolation_vector_Phid2Phi(HyperInterpStruct *pHIS,"
+          },
+          {
+            "line": 1787,
+            "text": "* This module computes Hyperspherical Bessel functions with complex order for K = -1."
+          },
+          {
+            "line": 1828,
+            "text": "class_call(hyperspherical_HIS_create(K,std::real(beta),nl,lvec,xmin,xmax,sampling,l_WKB,phiminabs,pHIS,"
+          },
+          {
+            "line": 1911,
+            "text": "hyperspherical_explicit_complex(lmax+1, beta, xvec[i], PhiL);"
+          },
+          {
+            "line": 1951,
+            "text": "hyperspherical_forwards_recurrence_complex(lmax+1,beta,xvec[i], sinK[i], cotK[i],sqrtK,"
+          },
+          {
+            "line": 2054,
+            "text": "int hyperspherical_backwards_recurrence_complex(int lmax,"
+          },
+          {
+            "line": 2153,
+            "text": "/** Explicit formulae for the Hyperspherical Besselfunctions of order"
+          }
+        ]
+      }
+    ],
+    "failed_paths": []
+  },
+  {
+    "name": "SONG",
+    "repo": "https://github.com/coccoinomane/song",
+    "commit": "2ea44ecf889c49d8d23bb442957b7e60a9a7499d",
+    "status": "SOURCE_READ",
+    "files": [
+      {
+        "path": "README.md",
+        "sha": "5317c8498bbcbee9503282e2305683a785583359fde2517d4f5c592a1fd397ed",
+        "bytes": 16326,
+        "line_count": 264,
+        "algorithm_excerpts": [
+          {
+            "line": 32,
+            "text": "* It employs an ad-hoc differential evolver designed for stiff systems [[9]]."
+          },
+          {
+            "line": 34,
+            "text": "* It implements the tight coupling approximation for faster computation."
+          },
+          {
+            "line": 36,
+            "text": "* It uses novel algorithms for Bessel convolution, bispectrum integration and 3D interpolation."
+          },
+          {
+            "line": 255,
+            "text": "[9]: http://arxiv.org/abs/1104.2933 \"The Cosmic Linear Anisotropy Solving System (CLASS)\""
+          }
+        ]
+      },
+      {
+        "path": "source/perturbations2.c",
+        "sha": "74cbf01e808fa60de3ea52e3302fed820a41fb52c88c280f44ace317ad2a496a",
+        "bytes": 616033,
+        "line_count": 15422,
+        "algorithm_excerpts": [
+          {
+            "line": 4,
+            "text": "* order and build the line of sight sources."
+          },
+          {
+            "line": 856,
+            "text": "ppt2->index_tp2_T = index_type;    /* The first moment of the hierarchy is the monopole l=0, m=0 */"
+          },
+          {
+            "line": 2608,
+            "text": "faster, based on the visibility function and on the Hubble rate. For details, please"
+          },
+          {
+            "line": 3756,
+            "text": "compute_total_and_collision,"
+          },
+          {
+            "line": 4510,
+            "text": "ppw2->n_hierarchy_cdm = size_n_l_indexm (2, 2, ppt2->m, ppt2->m_size);"
+          },
+          {
+            "line": 4641,
+            "text": "class_calloc (ppw2->r_plus_product_21, n_multipoles, sizeof(double), ppt2->error_message);"
+          },
+          {
+            "line": 4714,
+            "text": "free (ppw2->d_quadcollision_table[index_qs2]);"
+          },
+          {
+            "line": 6147,
+            "text": "* evolves the second-order perturbations and stores the line of sight sources"
+          },
+          {
+            "line": 6742,
+            "text": "/* If the tight coupling approximation is turned on, we only need to evolve the photon"
+          },
+          {
+            "line": 6949,
+            "text": "printf(\"     * cold dark matter hierarchy: we shall evolve %d equations.\\n\","
+          },
+          {
+            "line": 7806,
+            "text": "integrating 'v_0' rather than theta, and (2) the metric term is present only for the"
+          },
+          {
+            "line": 8974,
+            "text": "/* If the tight coupling approximation is turned on, then the photon dipole and"
+          },
+          {
+            "line": 9603,
+            "text": "C.6 of P2010. An important consequence is that the shear shear_g is is of"
+          },
+          {
+            "line": 9928,
+            "text": "/* Include the collision term in order to describe reionisation */"
+          },
+          {
+            "line": 10532,
+            "text": "/* d(qs)/dtau for the collision sources */"
+          },
+          {
+            "line": 11327,
+            "text": "has two contributions. The first involves the collision term at first order C_lm and has"
+          },
+          {
+            "line": 11717,
+            "text": "/* Dipole collision term */"
+          },
+          {
+            "line": 12146,
+            "text": "of a metric perturbation with a photon or neutirno multipole (Sec. 5.5.2.3)."
+          },
+          {
+            "line": 12511,
+            "text": "/* We shall compute the (l,m) multipole of delta*delta and delta*collision */"
+          },
+          {
+            "line": 12721,
+            "text": "/* All the sources in the line of sight integration are multiplied by exp(-kappa(tau,tau0)),"
+          },
+          {
+            "line": 13981,
+            "text": "/* - Baryon multipoles */"
+          },
+          {
+            "line": 15027,
+            "text": "(T,E,B,delta_cdm,...) and multipoles (l,m) tabulated a function of (k1,k2,k3) */"
+          }
+        ]
+      },
+      {
+        "path": "source/transfer2.c",
+        "sha": "87911409e0a4d7ba1188bc491632574cc71f3a9970777abdbc857148bc136849",
+        "bytes": 122547,
+        "line_count": 3104,
+        "algorithm_excerpts": [
+          {
+            "line": 6,
+            "text": "* The computation consists of solving the line of sight integral, a convolution"
+          },
+          {
+            "line": 65,
+            "text": "* -# For each combination of k1 and k2, interpolate the line of sight sources at the"
+          },
+          {
+            "line": 181,
+            "text": "/* We shall allocate the time arrays with the maximum possible number of integration steps */"
+          },
+          {
+            "line": 242,
+            "text": "/* Allocate delta_tau, the trapezoidal measure of the line-of-sight integral. This array"
+          },
+          {
+            "line": 462,
+            "text": "/* Get the integration grid in time for the given k-mode */"
+          },
+          {
+            "line": 870,
+            "text": "struct bessels * pbs,"
+          },
+          {
+            "line": 1126,
+            "text": "struct bessels2 * pbs2,"
+          },
+          {
+            "line": 1232,
+            "text": "offset2multipole_indexl_indexm (lm_offset, ptr2->l, ptr2->l_size, ptr2->m, ptr2->m_size,"
+          },
+          {
+            "line": 1319,
+            "text": "* TODO: For later times in the line-of-sight integration, where the frequency tau0-tau is"
+          },
+          {
+            "line": 1407,
+            "text": "values of k3. We do not need to test the lower limit as the Bessel grid always starts from zero. */"
+          },
+          {
+            "line": 1571,
+            "text": "struct bessels2 * pbs2,"
+          },
+          {
+            "line": 1851,
+            "text": "* to transfer2_integrate(), while the polarised transfer functions"
+          },
+          {
+            "line": 1929,
+            "text": "/* Number of multipole sources to consider */"
+          },
+          {
+            "line": 2073,
+            "text": "* expansion of the momentum-integrated distribution function (aka brightness). However, the"
+          },
+          {
+            "line": 2129,
+            "text": "* The time grid for the integration was computed in the transfer2_get_time_grid()"
+          },
+          {
+            "line": 2182,
+            "text": "// =                             Perform the integration                               ="
+          },
+          {
+            "line": 2225,
+            "text": "negligible. The projection function J_Llm(x) is basically a Bessel function of order l,"
+          },
+          {
+            "line": 2348,
+            "text": "* The line-of-sight integral convolves the projection functions J(k*(tau0-tau))"
+          },
+          {
+            "line": 2401,
+            "text": "as our integration grid. In this way, we will have a sparser time sampling than with"
+          },
+          {
+            "line": 2500,
+            "text": "/* Debug - Show the time points as we add them to the integration grid */"
+          },
+          {
+            "line": 2617,
+            "text": "struct bessels * pbs,"
+          },
+          {
+            "line": 2806,
+            "text": "/* If the integration grid matches the time sampling of the sources, there is no need for"
+          }
+        ]
+      }
+    ],
+    "failed_paths": [
+      [
+        "source/bispectra.c",
+        "HTTP Error 404: Not Found"
+      ]
+    ]
+  },
+  {
+    "name": "BIANCHI",
+    "repo": "https://github.com/astro-informatics/bianchi",
+    "commit": "1c90b9867b96eedf93983e33de72b3394f39d58e",
+    "status": "SOURCE_READ",
+    "files": [
+      {
+        "path": "README.txt",
+        "sha": "09c31f71754e884046645fc9bfd054903bfb9366979b1b8f7e45071ec81fbe29",
+        "bytes": 2933,
+        "line_count": 82,
+        "algorithm_excerpts": [
+          {
+            "line": 9,
+            "text": "of a universe with shear and rotation.  The implementation is"
+          }
+        ]
+      },
+      {
+        "path": "src/mod/bianchi_error_mod.f90",
+        "sha": "d7f58543e32bcd8d043c1399dd77338d330e648dadd0644a51a9f5ff400900df",
+        "bytes": 6191,
+        "line_count": 185,
+        "algorithm_excerpts": [
+          {
+            "line": 63,
+            "text": "'Quadrature type invalid                                                  ', &"
+          },
+          {
+            "line": 64,
+            "text": "'Exceeded number of steps limit whem computing quadrature                 ', &"
+          },
+          {
+            "line": 65,
+            "text": "'Must specify N if using direct quadrature                                ', &"
+          }
+        ]
+      },
+      {
+        "path": "src/mod/bianchi_plm1table_mod.f90",
+        "sha": "cc623bb8551484d26057e986de1bff72adbf36f4201b38b8c49cefc32a1923a2",
+        "bytes": 329194,
+        "line_count": 6498,
+        "algorithm_excerpts": []
+      },
+      {
+        "path": "src/mod/bianchi_sky_mod.f90",
+        "sha": "447805f9026263ff3a49fceddc91952515f6040ac67b009e3f88ece99b497eb8",
+        "bytes": 74422,
+        "line_count": 2179,
+        "algorithm_excerpts": [
+          {
+            "line": 54,
+            "text": "!! Quadrature type: Direct (rectangular)."
+          },
+          {
+            "line": 60,
+            "text": "!! Quadrature type: Simpson's rule."
+          },
+          {
+            "line": 87,
+            "text": "!! - s13H: Normalised shear 13 (normalised to Hubble constant)"
+          },
+          {
+            "line": 135,
+            "text": "!!  - [N]: Resolution of numerical integration (number of terms used to"
+          },
+          {
+            "line": 307,
+            "text": "!           using direct quadrature for IA/IB."
+          },
+          {
+            "line": 320,
+            "text": "!!  - quad_IAB: Quadrature rule to use for IAB integration."
+          },
+          {
+            "line": 427,
+            "text": "! quadrature since for the other case one must recompute"
+          },
+          {
+            "line": 1019,
+            "text": "!!   - [N]:  Number of terms in use in direct quadrature."
+          },
+          {
+            "line": 1052,
+            "text": "dtau = tau_inc    ! Simple rectangular quadrature rule"
+          },
+          {
+            "line": 1111,
+            "text": "!!   - [N]:  Number of terms in use in direct quadrature."
+          },
+          {
+            "line": 1144,
+            "text": "dtau = tau_inc    ! Simple rectangular quadrature rule"
+          },
+          {
+            "line": 1204,
+            "text": "!!   - [N]:  Number of terms in use in direct quadrature."
+          },
+          {
+            "line": 1285,
+            "text": "!!   - quad: Integer specifying quadrature rule to use when"
+          },
+          {
+            "line": 1315,
+            "text": "! Compute integral using specified quadrature rule."
+          },
+          {
+            "line": 1447,
+            "text": "!!   - [N]:  Number of terms in use in direct quadrature."
+          },
+          {
+            "line": 1535,
+            "text": "!!   - [N]:  Number of terms in use in direct quadrature."
+          },
+          {
+            "line": 1695,
+            "text": "!!     number of steps. Integration is performed by the trapezoidal rule."
+          },
+          {
+            "line": 1839,
+            "text": "!!     integrated between limits a and b, also input. When called with"
+          },
+          {
+            "line": 1862,
+            "text": "!!   - [N_quad]:  Number of terms in use in direct quadrature."
+          },
+          {
+            "line": 1945,
+            "text": "!!   - quad: Integer specifying quadrature rule to use when"
+          },
+          {
+            "line": 2016,
+            "text": "!!     allowed number of steps. Integration is performed by Simpson's rule."
+          },
+          {
+            "line": 2032,
+            "text": "!!   - [N_quad]:  Number of terms in use in direct quadrature."
+          }
+        ]
+      },
+      {
+        "path": "src/prog/bianchi_sim.f90",
+        "sha": "649565d95e4123b44a5f04e7133f717d79f21499f1d05024d64c64f25175a935",
+        "bytes": 14415,
+        "line_count": 449,
+        "algorithm_excerpts": [
+          {
+            "line": 284,
+            "text": "! Get quadrature AB type."
+          },
+          {
+            "line": 286,
+            "text": "'Enter quadrature type (quad_AB={direct; qtrap; qsimp}): ')"
+          },
+          {
+            "line": 309,
+            "text": "! Get quadrature IAB type."
+          },
+          {
+            "line": 313,
+            "text": "'Enter quadrature type (quad_IAB={direct; qtrap; qsimp}): ')"
+          },
+          {
+            "line": 340,
+            "text": "! Get N for direct quadrature."
+          },
+          {
+            "line": 342,
+            "text": "'Enter the numerical integration resolution N: ', &"
+          }
+        ]
+      }
+    ],
+    "failed_paths": [
+      [
+        "README.md",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "README",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "src/bianchi.f90",
+        "HTTP Error 404: Not Found"
+      ],
+      [
+        "src/bianchi_mod.f90",
+        "HTTP Error 404: Not Found"
+      ]
+    ]
+  },
+  {
+    "name": "CMBEasy",
+    "repo": "https://github.com/cmbeasy/cmbeasy",
+    "status": "REF_UNAVAILABLE",
+    "detail": "list index out of range",
+    "files": []
+  },
+  {
+    "name": "PyCosmo",
+    "repo": "https://github.com/PyCosmo/PyCosmo",
+    "status": "REF_UNAVAILABLE",
+    "detail": "list index out of range",
+    "files": []
+  },
+  {
+    "name": "Bolt.jl",
+    "repo": "https://github.com/xzackli/Bolt.jl",
+    "commit": "674271b1f78801319b07f2b8db9802c08c68e749",
+    "status": "SOURCE_READ",
+    "files": [
+      {
+        "path": "README.md",
+        "sha": "e41fc962bb5db3d1bf89e5906a653fed2cfb3d1eb0c3eec217fe55de1002a38c",
+        "bytes": 1247,
+        "line_count": 30,
+        "algorithm_excerpts": [
+          {
+            "line": 10,
+            "text": "\u26a1 Bolt is a pure-Julia integrator for the Boltzmann equations in cosmology. It can accurately compute the gradient of the CMB power spectrum, with respect to cosmological parameters, using forward-mode automatic differentiation."
+          }
+        ]
+      },
+      {
+        "path": "src/Bolt.jl",
+        "sha": "845883566bf719114f9ecfaf0a24b1162e1738b4bb126461dd8bc8245f40e643",
+        "bytes": 2690,
+        "line_count": 81,
+        "algorithm_excerpts": [
+          {
+            "line": 5,
+            "text": "export IonizationHistory, AbstractIonizationHistory, IonizationIntegrator"
+          },
+          {
+            "line": 8,
+            "text": "export Hierarchy, boltsolve, BasicNewtonian,unpack,rsa_perts!,boltsolve_rsa"
+          },
+          {
+            "line": 21,
+            "text": "using NumericalIntegration"
+          },
+          {
+            "line": 22,
+            "text": "using FastGaussQuadrature"
+          },
+          {
+            "line": 30,
+            "text": "import SpecialFunctions: logabsgamma, loggamma, gamma, sphericalbesselj"
+          },
+          {
+            "line": 34,
+            "text": "import Bessels: besselj"
+          },
+          {
+            "line": 70,
+            "text": "include(\"bessel/weniger.jl\")"
+          },
+          {
+            "line": 71,
+            "text": "include(\"bessel/moments.jl\")"
+          },
+          {
+            "line": 72,
+            "text": "include(\"bessel/interpolator.jl\")"
+          },
+          {
+            "line": 73,
+            "text": "include(\"bessel/integrator.jl\")"
+          }
+        ]
+      },
+      {
+        "path": "scripts/type_stable_hierarchy.jl",
+        "sha": "0fc3e63cefa75c191dfe409f1153f0915eb209286a650c1a9ab199453057c2a4",
+        "bytes": 501,
+        "line_count": 23,
+        "algorithm_excerpts": [
+          {
+            "line": 10,
+            "text": "hierarchy = Hierarchy(BasicNewtonian(), par, bg, ih, k_grid[k_i])"
+          },
+          {
+            "line": 13,
+            "text": "u\u2080 = Bolt.initial_conditions(x\u1d62, hierarchy)"
+          },
+          {
+            "line": 15,
+            "text": "@btime Bolt.hierarchy!(udummy, u\u2080, hierarchy, x\u1d62)"
+          },
+          {
+            "line": 18,
+            "text": "@time perturb = boltsolve(hierarchy);"
+          }
+        ]
+      },
+      {
+        "path": "src/perturbations.jl",
+        "sha": "8d5e0ae6b89e07b82f225a43655c55abd11e1fadd2fc2d688eed4845ac33934b",
+        "bytes": 20400,
+        "line_count": 404,
+        "algorithm_excerpts": [
+          {
+            "line": 1,
+            "text": "# these types and functions integrate the Boltzmann hierarchy through time"
+          },
+          {
+            "line": 6,
+            "text": "# a container for everything needed to integrate a hierarchy at wavenumber k"
+          },
+          {
+            "line": 14,
+            "text": "\u2113\u1d67::Int  # Boltzmann hierarchy cutoff, i.e. Seljak & Zaldarriaga"
+          },
+          {
+            "line": 25,
+            "text": "function boltsolve(hierarchy::Hierarchy{T}, ode_alg=KenCarp4(); reltol=1e-6, abstol=1e-6) where T"
+          },
+          {
+            "line": 28,
+            "text": "prob = ODEProblem{true}(hierarchy!, u\u2080, (x\u1d62 , zero(T)), hierarchy)"
+          },
+          {
+            "line": 37,
+            "text": "k, \u2113\u1d67, par, bg, ih, nq = hierarchy.k, hierarchy.\u2113\u1d67, hierarchy.par, hierarchy.bg, hierarchy.ih,hierarchy.nq"
+          },
+          {
+            "line": 44,
+            "text": "\u0398, \u0398\u1d56, \ud835\udca9, \u2133, \u03a6, \u03b4, v, \u03b4_b, v_b = unpack(u, hierarchy)  # the \u0398, \u0398\u1d56, \ud835\udca9 are views (see unpack)"
+          },
+          {
+            "line": 86,
+            "text": "function boltsolve_rsa(hierarchy::Hierarchy{T}, ode_alg=KenCarp4(); reltol=1e-6, abstol=1e-6) where T"
+          },
+          {
+            "line": 90,
+            "text": "pertlen = 2(hierarchy.\u2113\u1d67+1)+(hierarchy.\u2113_\u03bd+1)+(hierarchy.\u2113_m\u03bd+1)*hierarchy.nq+5"
+          },
+          {
+            "line": 97,
+            "text": "xrsa_od = findfirst(>(100), @. -hierarchy.ih.\u03c4\u2032*hierarchy.bg.\u210b/hierarchy.bg.\u03b7)"
+          },
+          {
+            "line": 115,
+            "text": "\u2113\u1d67 = hierarchy.\u2113\u1d67"
+          },
+          {
+            "line": 118,
+            "text": "nq = hierarchy.nq"
+          },
+          {
+            "line": 163,
+            "text": "k, \u2113\u1d67, par, bg, ih, nq = hierarchy.k, hierarchy.\u2113\u1d67, hierarchy.par, hierarchy.bg, hierarchy.ih,hierarchy.nq"
+          },
+          {
+            "line": 177,
+            "text": "\u0398, \u0398\u1d56, \ud835\udca9, \u2133, \u03a6, \u03b4, v, \u03b4_b, v_b = unpack(u, hierarchy)  # the \u0398, \u0398\u1d56, \ud835\udca9 are views (see unpack)"
+          },
+          {
+            "line": 235,
+            "text": "#do usual hierarchy"
+          },
+          {
+            "line": 275,
+            "text": "k, \u2113\u1d67, par, bg, ih, nq = hierarchy.k, hierarchy.\u2113\u1d67, hierarchy.par, hierarchy.bg, hierarchy.ih, hierarchy.nq"
+          },
+          {
+            "line": 280,
+            "text": "\u2113_m\u03bd =  hierarchy.\u2113_m\u03bd"
+          },
+          {
+            "line": 323,
+            "text": "#massive neutrino hierarchy"
+          },
+          {
+            "line": 343,
+            "text": "function source_function(du, u, hierarchy::Hierarchy{T, BasicNewtonian}, x) where T"
+          },
+          {
+            "line": 357,
+            "text": "\u0398\u2032, \u0398\u1d56\u2032, \ud835\udca9\u2032, \u2133\u2032, \u03a6\u2032, \u03b4\u2032, v\u2032, \u03b4_b\u2032, v_b\u2032 = unpack(du, hierarchy)"
+          },
+          {
+            "line": 386,
+            "text": "function source_function_P(du, u, hierarchy::Hierarchy{T, BasicNewtonian}, x) where T"
+          },
+          {
+            "line": 399,
+            "text": "\u0398\u2032, \u0398\u1d56\u2032, \ud835\udca9\u2032, \u2133\u2032, \u03a6\u2032, \u03b4\u2032, v\u2032, \u03b4_b\u2032, v_b\u2032 = unpack(du, hierarchy)"
+          }
+        ]
+      }
+    ],
+    "failed_paths": []
+  }
+]

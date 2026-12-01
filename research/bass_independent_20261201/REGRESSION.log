@@ -1,0 +1,336 @@
+............................FFFFFF                                       [100%]
+=================================== FAILURES ===================================
+_________________________ test_reduces_to_i1a_class_a __________________________
+ImportError: installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel
+
+The above exception was the direct cause of the following exception:
+
+    def test_reduces_to_i1a_class_a():
+        """★ class A (a=0) 축약이 I1a 커널과 일치 — 계약 임계."""
+        from bianchi.matter.class_a_char import characteristic_rhs_class_a
+        tol = C.budget("Q2", "reduce_i1a")
+        rng = np.random.default_rng(4)
+        for _ in range(30):
+            S = rng.standard_normal((3, 3)) * 0.3
+            S = 0.5 * (S + S.T); S -= np.eye(3) * np.trace(S) / 3
+            N = np.diag(rng.standard_normal(3))
+            R = rng.standard_normal(3) * 0.2
+            H = 0.8
+            p = rng.standard_normal(3)
+            for mass in (0.0, 0.7):
+                ref = characteristic_rhs_class_a(p, H, S, R, N, mass)
+                bg = CH.Background(h=H, sigma=S, rot=R, n=N, a=np.zeros(3))
+>               got = CH.rhs_p(p, mass, bg)
+                      ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_q2_characteristics.py:73:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bianchi/q/characteristics.py:75: in rhs_p
+    rust = require_native("q.characteristics.rhs_p")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bianchi/backend_policy.py:803: in require_native
+    selected = select_backend(
+bianchi/backend_policy.py:764: in select_backend
+    _incompatible_error(route_id, load)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+route_id = 'q.characteristics.rhs_p'
+load = NativeLoadResult(state=<NativeLoadState.INCOMPATIBLE_EXTENSION: 'incompatible_extension'>, module=None, cause=ImportEr...i_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel")
+missing_symbols = ()
+
+    def _incompatible_error(
+        route_id: str, load: NativeLoadResult, missing_symbols: tuple[str, ...] = ()
+    ) -> NoReturn:
+        soabi = sysconfig.get_config_var("SOABI") or "unknown"
+        if missing_symbols:
+            detail = f"missing required symbols: {', '.join(missing_symbols)}"
+            cause: BaseException | None = AttributeError(detail)
+        else:
+            detail = load.detail or "native extension load failed"
+            cause = load.cause
+        message = (
+            f"route {route_id!r} requires a compatible {NATIVE_MODULE_NAME} extension "
+            f"for Python SOABI {soabi}; {detail}. Reinstall the locked native wheel for "
+            "this interpreter and retry. Python fallback is not automatic."
+        )
+        error = IncompatibleNativeExtensionError(route_id, message)
+        if cause is not None:
+>           raise error from cause
+E           bianchi.backend_policy.IncompatibleNativeExtensionError: route 'q.characteristics.rhs_p' requires a compatible bianchi_rustcore extension for Python SOABI cpython-312-x86_64-linux-gnu; installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel. Reinstall the locked native wheel for this interpreter and retry. Python fallback is not automatic.
+
+bianchi/backend_policy.py:607: IncompatibleNativeExtensionError
+_______________ test_rust_matches_python_reference_bitwise_grade _______________
+ImportError: installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel
+
+The above exception was the direct cause of the following exception:
+
+    def test_rust_matches_python_reference_bitwise_grade():
+        """Rust 커널 ≡ Python 참조 (I3/G1b 관례: 모든 커널에 참조 구현)."""
+        rng = np.random.default_rng(7)
+        for s in range(10):
+            bg = _bg(s)
+            p = rng.standard_normal(3)
+            e = _unit(rng.standard_normal(3))
+            for mass in (0.0, 0.9):
+>               assert float(np.abs(CH.rhs_p(p, mass, bg)
+                                    ^^^^^^^^^^^^^^^^^^^^^
+                                    - CH.rhs_p_ref(p, mass, bg)).max()) <= 1e-14
+
+tests/test_q2_characteristics.py:85:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bianchi/q/characteristics.py:75: in rhs_p
+    rust = require_native("q.characteristics.rhs_p")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bianchi/backend_policy.py:803: in require_native
+    selected = select_backend(
+bianchi/backend_policy.py:764: in select_backend
+    _incompatible_error(route_id, load)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+route_id = 'q.characteristics.rhs_p'
+load = NativeLoadResult(state=<NativeLoadState.INCOMPATIBLE_EXTENSION: 'incompatible_extension'>, module=None, cause=ImportEr...i_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel")
+missing_symbols = ()
+
+    def _incompatible_error(
+        route_id: str, load: NativeLoadResult, missing_symbols: tuple[str, ...] = ()
+    ) -> NoReturn:
+        soabi = sysconfig.get_config_var("SOABI") or "unknown"
+        if missing_symbols:
+            detail = f"missing required symbols: {', '.join(missing_symbols)}"
+            cause: BaseException | None = AttributeError(detail)
+        else:
+            detail = load.detail or "native extension load failed"
+            cause = load.cause
+        message = (
+            f"route {route_id!r} requires a compatible {NATIVE_MODULE_NAME} extension "
+            f"for Python SOABI {soabi}; {detail}. Reinstall the locked native wheel for "
+            "this interpreter and retry. Python fallback is not automatic."
+        )
+        error = IncompatibleNativeExtensionError(route_id, message)
+        if cause is not None:
+>           raise error from cause
+E           bianchi.backend_policy.IncompatibleNativeExtensionError: route 'q.characteristics.rhs_p' requires a compatible bianchi_rustcore extension for Python SOABI cpython-312-x86_64-linux-gnu; installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel. Reinstall the locked native wheel for this interpreter and retry. Python fallback is not automatic.
+
+bianchi/backend_policy.py:607: IncompatibleNativeExtensionError
+__________________ test_unit_norm_preserved_by_n_and_a_terms ___________________
+ImportError: installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel
+
+The above exception was the direct cause of the following exception:
+
+    def test_unit_norm_preserved_by_n_and_a_terms():
+        """★ T3 + Q-T3 의 수치판.
+
+        |ê| 보존은 **정확한 흐름**의 성질이고 RK4 는 O(h⁴) 로만 따라간다.  그래서
+        게이트는 두 개다: (i) drift 가 4차로 사라진다 (이게 T3 의 진짜 수치판),
+        (ii) 명시 해상도에서 계약 임계 이하.
+        ★ 반증 기록 (76차): 처음엔 고정 nsub=4000 에서 1e−14 를 걸었다가 실측
+        2.29e−14 로 떨어졌다 — 이는 물리 오류가 아니라 적분기 절단오차였고,
+        nsub 스윕이 정확히 4차 감쇠 (1.5e−9 → 1.8e−15) 를 보여 판별되었다."""
+        bg = CH.Background(h=0.0, sigma=np.zeros(6), rot=np.zeros(3),
+                           n=[0.9, -0.4, 0.3, 0.1, 0.0, -0.05], a=[0.2, -0.1, 0.05])
+        e0 = _unit([0.3, -0.7, 0.5])[None, :]
+        drift = []
+        for n in (250, 500, 1000, 2000):
+>           e, _ = CH.direction_map(e0, dt=10.0, bg0=bg, substeps=n)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_q2_characteristics.py:107:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bianchi/q/characteristics.py:94: in direction_map
+    rust = require_native("q.characteristics.direction_map")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bianchi/backend_policy.py:803: in require_native
+    selected = select_backend(
+bianchi/backend_policy.py:764: in select_backend
+    _incompatible_error(route_id, load)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+route_id = 'q.characteristics.direction_map'
+load = NativeLoadResult(state=<NativeLoadState.INCOMPATIBLE_EXTENSION: 'incompatible_extension'>, module=None, cause=ImportEr...i_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel")
+missing_symbols = ()
+
+    def _incompatible_error(
+        route_id: str, load: NativeLoadResult, missing_symbols: tuple[str, ...] = ()
+    ) -> NoReturn:
+        soabi = sysconfig.get_config_var("SOABI") or "unknown"
+        if missing_symbols:
+            detail = f"missing required symbols: {', '.join(missing_symbols)}"
+            cause: BaseException | None = AttributeError(detail)
+        else:
+            detail = load.detail or "native extension load failed"
+            cause = load.cause
+        message = (
+            f"route {route_id!r} requires a compatible {NATIVE_MODULE_NAME} extension "
+            f"for Python SOABI {soabi}; {detail}. Reinstall the locked native wheel for "
+            "this interpreter and retry. Python fallback is not automatic."
+        )
+        error = IncompatibleNativeExtensionError(route_id, message)
+        if cause is not None:
+>           raise error from cause
+E           bianchi.backend_policy.IncompatibleNativeExtensionError: route 'q.characteristics.direction_map' requires a compatible bianchi_rustcore extension for Python SOABI cpython-312-x86_64-linux-gnu; installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel. Reinstall the locked native wheel for this interpreter and retry. Python fallback is not automatic.
+
+bianchi/backend_policy.py:607: IncompatibleNativeExtensionError
+__________________________ test_rk4_convergence_order __________________________
+ImportError: installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel
+
+The above exception was the direct cause of the following exception:
+
+    def test_rk4_convergence_order():
+        """★ 4차 수렴 (계약: 4.00 ± 0.05 — 여기선 실측 대역 ±0.3 로 잰다)."""
+        want, band = C.budget("Q2", "order")
+        bg = _bg(2)
+        e0 = _unit([0.2, -0.5, 0.8])[None, :]
+>       ref, _ = CH.direction_map(e0, 1.0, bg, substeps=4096)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_q2_characteristics.py:122:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bianchi/q/characteristics.py:94: in direction_map
+    rust = require_native("q.characteristics.direction_map")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bianchi/backend_policy.py:803: in require_native
+    selected = select_backend(
+bianchi/backend_policy.py:764: in select_backend
+    _incompatible_error(route_id, load)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+route_id = 'q.characteristics.direction_map'
+load = NativeLoadResult(state=<NativeLoadState.INCOMPATIBLE_EXTENSION: 'incompatible_extension'>, module=None, cause=ImportEr...i_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel")
+missing_symbols = ()
+
+    def _incompatible_error(
+        route_id: str, load: NativeLoadResult, missing_symbols: tuple[str, ...] = ()
+    ) -> NoReturn:
+        soabi = sysconfig.get_config_var("SOABI") or "unknown"
+        if missing_symbols:
+            detail = f"missing required symbols: {', '.join(missing_symbols)}"
+            cause: BaseException | None = AttributeError(detail)
+        else:
+            detail = load.detail or "native extension load failed"
+            cause = load.cause
+        message = (
+            f"route {route_id!r} requires a compatible {NATIVE_MODULE_NAME} extension "
+            f"for Python SOABI {soabi}; {detail}. Reinstall the locked native wheel for "
+            "this interpreter and retry. Python fallback is not automatic."
+        )
+        error = IncompatibleNativeExtensionError(route_id, message)
+        if cause is not None:
+>           raise error from cause
+E           bianchi.backend_policy.IncompatibleNativeExtensionError: route 'q.characteristics.direction_map' requires a compatible bianchi_rustcore extension for Python SOABI cpython-312-x86_64-linux-gnu; installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel. Reinstall the locked native wheel for this interpreter and retry. Python fallback is not automatic.
+
+bianchi/backend_policy.py:607: IncompatibleNativeExtensionError
+_____________ test_massless_direction_flow_is_momentum_independent _____________
+ImportError: installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel
+
+The above exception was the direct cause of the following exception:
+
+    def test_massless_direction_flow_is_momentum_independent():
+        """★ Q5 의 전제: m=0 이면 dê/dt 가 p 에 무관 (스텐실 전 반경 공유)."""
+        bg = _bg(3)
+        e = _unit([0.1, 0.9, -0.4])
+>       d1, _ = CH.rhs_split(e, -5.0, 0.0, bg)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_q2_characteristics.py:136:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bianchi/q/characteristics.py:81: in rhs_split
+    rust = require_native("q.characteristics.rhs_split")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bianchi/backend_policy.py:803: in require_native
+    selected = select_backend(
+bianchi/backend_policy.py:764: in select_backend
+    _incompatible_error(route_id, load)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+route_id = 'q.characteristics.rhs_split'
+load = NativeLoadResult(state=<NativeLoadState.INCOMPATIBLE_EXTENSION: 'incompatible_extension'>, module=None, cause=ImportEr...i_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel")
+missing_symbols = ()
+
+    def _incompatible_error(
+        route_id: str, load: NativeLoadResult, missing_symbols: tuple[str, ...] = ()
+    ) -> NoReturn:
+        soabi = sysconfig.get_config_var("SOABI") or "unknown"
+        if missing_symbols:
+            detail = f"missing required symbols: {', '.join(missing_symbols)}"
+            cause: BaseException | None = AttributeError(detail)
+        else:
+            detail = load.detail or "native extension load failed"
+            cause = load.cause
+        message = (
+            f"route {route_id!r} requires a compatible {NATIVE_MODULE_NAME} extension "
+            f"for Python SOABI {soabi}; {detail}. Reinstall the locked native wheel for "
+            "this interpreter and retry. Python fallback is not automatic."
+        )
+        error = IncompatibleNativeExtensionError(route_id, message)
+        if cause is not None:
+>           raise error from cause
+E           bianchi.backend_policy.IncompatibleNativeExtensionError: route 'q.characteristics.rhs_split' requires a compatible bianchi_rustcore extension for Python SOABI cpython-312-x86_64-linux-gnu; installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel. Reinstall the locked native wheel for this interpreter and retry. Python fallback is not automatic.
+
+bianchi/backend_policy.py:607: IncompatibleNativeExtensionError
+____________________ test_nterm_multipole_selection_rule_T4 ____________________
+ImportError: installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel
+
+The above exception was the direct cause of the following exception:
+
+    def test_nterm_multipole_selection_rule_T4():
+        """★ T4: N-항의 l ≤ 1 모멘트 기여가 정확히 0 (a=0, 기하항 끔)."""
+        tol = C.budget("Q2", "nterm_l01")
+        from numpy.polynomial.legendre import leggauss
+        x, wx = leggauss(40)
+        ph = 2 * np.pi * np.arange(80) / 80
+        T, P = np.meshgrid(np.arccos(x), ph, indexing="ij")
+        W = np.outer(wx, np.full(80, 2 * np.pi / 80)).ravel()
+        E = np.stack([np.sin(T) * np.cos(P), np.sin(T) * np.sin(P),
+                      np.cos(T)], -1).reshape(-1, 3)
+        bg = CH.Background(h=0.0, sigma=np.zeros(6), rot=np.zeros(3),
+                           n=[0.9, -0.4, 0.3, 0.0, 0.0, 0.0], a=np.zeros(3))
+        # 등방 f=1 의 시간미분 = -div(f v) = -div(v);  l=0,1 성분을 잰다
+        #   div_S2(v) 를 유한차분 대신 발산정리로: ∮ f v·n 은 접벡터라 0;
+        #   대신 모멘트율 d/dt ∫ Y_l f  = ∫ (grad Y_l)·v  를 직접 잰다.
+>       d = np.array([CH.rhs_split(e, 0.0, 0.0, bg)[0] for e in E])
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_q2_characteristics.py:160:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bianchi/q/characteristics.py:81: in rhs_split
+    rust = require_native("q.characteristics.rhs_split")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+bianchi/backend_policy.py:803: in require_native
+    selected = select_backend(
+bianchi/backend_policy.py:764: in select_backend
+    _incompatible_error(route_id, load)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+route_id = 'q.characteristics.rhs_split'
+load = NativeLoadResult(state=<NativeLoadState.INCOMPATIBLE_EXTENSION: 'incompatible_extension'>, module=None, cause=ImportEr...i_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel")
+missing_symbols = ()
+
+    def _incompatible_error(
+        route_id: str, load: NativeLoadResult, missing_symbols: tuple[str, ...] = ()
+    ) -> NoReturn:
+        soabi = sysconfig.get_config_var("SOABI") or "unknown"
+        if missing_symbols:
+            detail = f"missing required symbols: {', '.join(missing_symbols)}"
+            cause: BaseException | None = AttributeError(detail)
+        else:
+            detail = load.detail or "native extension load failed"
+            cause = load.cause
+        message = (
+            f"route {route_id!r} requires a compatible {NATIVE_MODULE_NAME} extension "
+            f"for Python SOABI {soabi}; {detail}. Reinstall the locked native wheel for "
+            "this interpreter and retry. Python fallback is not automatic."
+        )
+        error = IncompatibleNativeExtensionError(route_id, message)
+        if cause is not None:
+>           raise error from cause
+E           bianchi.backend_policy.IncompatibleNativeExtensionError: route 'q.characteristics.rhs_split' requires a compatible bianchi_rustcore extension for Python SOABI cpython-312-x86_64-linux-gnu; installed 'bianchi_rustcore' lacks the RF-00 runtime capability symbol 'rayon_thread_pool_size'; install the documented RF-01 r4 wheel. Reinstall the locked native wheel for this interpreter and retry. Python fallback is not automatic.
+
+bianchi/backend_policy.py:607: IncompatibleNativeExtensionError
+=========================== short test summary info ============================
+FAILED tests/test_q2_characteristics.py::test_reduces_to_i1a_class_a - bianch...
+FAILED tests/test_q2_characteristics.py::test_rust_matches_python_reference_bitwise_grade
+FAILED tests/test_q2_characteristics.py::test_unit_norm_preserved_by_n_and_a_terms
+FAILED tests/test_q2_characteristics.py::test_rk4_convergence_order - bianchi...
+FAILED tests/test_q2_characteristics.py::test_massless_direction_flow_is_momentum_independent
+FAILED tests/test_q2_characteristics.py::test_nterm_multipole_selection_rule_T4
+6 failed, 28 passed in 29.53s
