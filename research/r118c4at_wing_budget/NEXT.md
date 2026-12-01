@@ -1,0 +1,3 @@
+# Next executable work
+
+Refresh the goal adjoint on the current positive8-parent reference, then target dominant remaining wing-parent discrepancies with the same angular-collapse compiler. Track all untested451 parents and separate quadrature, projection, source-state interpolation and trajectory response before any full-reference admission. Preserve live source/material/centre/exterior feedback and REC kinetic-energy-provider obligations. For early-time native initial data, use the two-component scalar transfer rather than a universal5/2 damping factor; full-curvature/opacity/massive-species effects remain separate.
