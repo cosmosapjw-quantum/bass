@@ -1,0 +1,13 @@
+{
+  "input": "Clear[x,nn,sh,s1,s2,fh,bh,b1,b2,f,lam]; a=sh/(nn*x); q=s1/(nn*x); r=s2/(nn*x); h0=1/(1+a); h1=a/(1+a); den=1+q+q*r; p0=1/den; p1=q/den; p2=q*r/den; rhs=h1+fh*(p1+2*p2); vv=h0*h1+fh*(p0*p1+4*p0*p2+p1*p2); at=h0*h1*bh+fh*(p0*p1*b1+2*p0*p2*(b1+b2)+p1*p2*b2); checks={Factor[x*D[rhs,x]+vv],Factor[nn*D[rhs,nn]+vv],Factor[sh*bh*D[rhs,sh]+s1*b1*D[rhs,s1]+s2*b2*D[rhs,s2]-at],Factor[D[rhs,fh]-(p1+2*p2)]}; roots=Solve[lam^2+lam+8*f/5==0,lam]; <|\"SahaFourResiduals\"->checks,\"RadiationRoots\"->roots,\"CriticalFraction\"->Solve[1-32*f/5==0,f],\"CriticalRepeatedRoot\"->(roots/.f->5/32)|>",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Out[1]= <|\"SahaFourResiduals\" -> {0, 0, 0, 0}, \"RadiationRoots\" -> {{lam -> (-1 - Sqrt[5 - 32*f]/Sqrt[5])/2}, {lam -> (-1 + Sqrt[5 - 32*f]/Sqrt[5])/2}}, \"CriticalFraction\" -> {{f -> 5/32}}, \"CriticalRepeatedRoot\" -> {{lam -> -1/2}, {lam -> -1/2}}|>"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  }
+}
