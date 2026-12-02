@@ -47,3 +47,32 @@ changes, E6 implementation beyond its gauge test, production anisotropic C_l.
 | VT7 | separate universe | C7 |
 | VT8 | E7 guard | C8 |
 | regression | full `cargo test` green | every phase |
+
+## C1 · Baseline
+
+Environment: 2 cores, rustc stable, `cargo test --release --locked` in
+`_rustcore` (release profile with thin LTO). The example `receiver_probe`
+embeds `rust/bass_integrated/data/receivers/*.bin`, so the checkout must
+include `rust/bass_integrated` (added to the sparse checkout; 33 files,
+55 MB); without it the test build fails before any test runs.
+
+Baseline on 1092dd41 + R161 documents (no code change):
+
+| quantity | value |
+|---|---|
+| release test build | 4 min 03 s |
+| full suite | 42 suites, 349 passed, 0 failed, 4 ignored, 30 s |
+| R160 V4' (H background, Strang) | shear violation ratio 4 for 2 versus 8 substeps (first order, recorded in R160) |
+
+Code map of the change (functions that advance collisions):
+
+| path | current method | file and function |
+|---|---|---|
+| H background | Strang: Thomson half step, RK4, Thomson half step, `substeps` per storage step | `perturb/background.rs`, `Background::build` loop, `Background::thomson` |
+| H modes | Strang with exact Thomson block and drag, RK4 transport, `dmax`/`cfl`/`vis_dmax` caps | `perturb/mode.rs`, `Engine::strang`, `Engine::collide`, `Engine::evolve_to` |
+| Q Mode A/B | Strang: exact collision half steps, residual advection half steps, RK4 geometry and log transport | `kinetic/qevolve.rs`, `QState::strang_step_at`, `QState::collide`, `cm::collide_exact_log` |
+
+The new code goes into one generic module `src/ode/imex.rs` (tableaux,
+stage loop, embedded error, PI controller) used by all three paths through a
+small trait: explicit right-hand side, implicit right-hand side, and the
+closed-form solve of y - gamma h f_I(t, y) = r.
