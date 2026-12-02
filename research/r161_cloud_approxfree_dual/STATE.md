@@ -82,3 +82,13 @@ visibility caps.
 | T8 | decision gate: promote ARK3(2)4L[2]SA IMEX, P1, Strang transfer; hold E6, P2 claim | T8 commit |
 | T9 | propositions 1-4; P3 part 1: Bianchi IX Laplacian = asymmetric top, flat-symbol variance defect 3/(4j(j+1)) | T9 commit |
 | T10 | theory closeout; handoff to coding (CODING.md) | T10 commit |
+| C1 | baseline (42 suites, 349 passed) and code map | C1 commit |
+| C2 | `ode::imex` core: ARK3(2)4L[2]SA, ARS(2,2,2), ARS(4,4,3); VT1, VT2, VT4 | C2 commit |
+| C3 | Q Mode A on IMEX; B-P1 to 1e-5, seven digits against the reference | C3 commit |
+| C4 | H background on IMEX (default); B-P1, identical Strang defect in H and Q | C4 commit |
+| C5 | H versus Q homogeneous harness (Bianchi I, VII_0) | C5 commit |
+| C6 | H modes on IMEX; Strang misses the k = 0.05/Mpc recombination source by order one | C6 commit |
+| C7 | separate-universe test of the k = 0 mode | C7 commit |
+| C8 | Bianchi IX asymmetric-top check for the E7 guard; E6 hold | C8 commit |
+| C9 | full suite 358 passed; FLRW V8 vs CAMB 0.26% TT (Strang 0.78%) | C9 commit |
+| C10 | closeout, handoff, Korean summary | C10 commit |

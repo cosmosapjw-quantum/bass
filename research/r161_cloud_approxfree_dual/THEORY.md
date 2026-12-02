@@ -861,3 +861,22 @@ Mode A IMEX path; C4 H background IMEX path with polarization option; C5 H-Q
 homogeneous consistency harness; C6 IMEX in the perturbation modes; C7
 separate-universe test; C8 E7 guard and E6 status; C9 regression and
 performance; C10 closeout. The coding contract is in CODING.md.
+
+## Post-coding addendum (from C3-C9, append only)
+
+- Proposition 1 is now reproduced by both solver families on their native
+  code paths: H background and Q Mode A agree with the independent reference
+  to seven digits at nu_0 = 1e2 and with the Chapman-Enskog law to 1e-5 at
+  nu_0 = 1e4 (C3, C4).
+- Proposition 2 is the measured behaviour of all three legacy paths; H and Q
+  carried the identical numerical viscosity (unpolarized ratio 7.106966 in
+  both, C4), which confirms T5-R2.
+- Refinement of V-S2 (C9): global stiff accuracy is irrelevant for the slow
+  transfer (Proposition 3) but matters for stiffly slaved components that are
+  small in absolute terms (photon dipole and baryon velocity of super-horizon
+  modes, order kappa): ARK3(2)4L[2]SA leaves them 19% off in relative terms at
+  its large steps, ARS(2,2,2) 4.7e-4. Physical outputs are unaffected (they
+  sit far below the absolute tolerance), but relative diagnostics of those
+  components need the stiffly accurate pair.
+- Proposition 4 (i) holds numerically for the shear sector from an FLRW base
+  through recombination (C7).

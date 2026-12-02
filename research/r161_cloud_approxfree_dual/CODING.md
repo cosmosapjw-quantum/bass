@@ -401,3 +401,59 @@ The IMEX spectra move toward CAMB, with a shift that grows with l as the
 numerical viscosity of the legacy path predicts (it damps the acoustic
 contribution in proportion to kappa^2 h). The cost is 4.6 times the legacy
 path; the tolerance, not a regime switch, sets it.
+
+## C10 · Closeout
+
+### Decisions
+
+| item | decision | evidence |
+|---|---|---|
+| adaptive IMEX core (`ode::imex`) | PROMOTE | VT1, VT2, VT4 (C2) |
+| Q Mode A on IMEX (`QState::evolve_imex`) | PROMOTE for Mode A with rest electrons | B-P1 to 1e-5, seven-digit agreement with the independent reference (C3) |
+| H background on IMEX (default) | PROMOTE | B-P1 to 1e-5, reference and Q agreement (C4) |
+| H-Q homogeneous consistency | PROMOTE as standing test | Bianchi I to the Q angular floor from collisionless to nu = 1e5, VII_0 convergent (C5) |
+| H modes on IMEX (default ARK3(2)4L[2]SA) | PROMOTE | VT6 (C6), FLRW V8 closer to CAMB (C9) |
+| separate universe, shear sector | PROMOTE (Proposition 4 (i), shear sector) | VT7 (C7) |
+| legacy exact-collision Strang | DEMOTE to control | numerical viscosity h/2 measured in all three paths |
+| E7 guard | KEEP (local implementation), factor theory added | P3 part 1 test (C8) |
+| E6 | HOLD | mechanism only (T6, C8) |
+| Q Mode B and moving electrons on IMEX | OPEN | not implemented |
+
+### Reproduction
+
+From `_rustcore` with `rust/bass_integrated` in the checkout:
+
+    cargo test --release --locked                      # 42 suites, 358 passed, 12 ignored
+    cargo test --release --locked --lib ode::imex      # VT1, VT2, VT4
+    cargo test --release --locked --lib kinetic::qevolve::tests::debug_bp1_q -- --ignored --nocapture
+    cargo test --release --locked --lib perturb::background::tests::debug_bp1_h -- --ignored --nocapture
+    cargo test --release --locked --lib perturb::background::tests::debug_hq_fixture -- --ignored --nocapture
+    cargo test --release --locked --lib perturb::background::tests::debug_hq_vii0 -- --ignored --nocapture
+    cargo test --release --locked --lib perturb::mode::tests::debug_imex_modes -- --ignored --nocapture
+    R160_XE=../research/r160_cloud_perturbed_lie_sky/RESULTS/camb_xe_tb.txt R160_LMAX=20 R160_KMAX=0.05 \
+      R160_KLIN=1e-3 R160_NLOG=120 R160_DK=3.6e-5 \
+      cargo test --release --locked --lib perturb::los::tests::debug_flrw_cl -- --ignored --nocapture
+    python3 ../research/r161_cloud_approxfree_dual/scripts/p1_reference.py reference|schemes
+
+### Open items, in order
+
+1. Expose `QState::evolve_imex` to Python (`bindings.rs`) and make
+   `bianchi.q.adaptive.evolve` use it for Mode A; the Python driver still
+   runs Strang trials.
+2. Q: move the residual-curvature remap into the explicit right-hand side
+   (the last split in Q; it limits the VII_0 agreement to 4e-5 at 32 x 64).
+3. Q Mode B and moving electrons: implicit collision on the common momentum
+   grid (Woodbury on the band-limited kernel per momentum shell plus the
+   radial remap).
+4. Mode cost: 4.6 times the legacy path at rtol 1e-5. Candidates: the drag
+   and (T2, E2) blocks in a cheaper stage form, a stiffly accurate third-order
+   pair with embedded estimate, coarser tolerance for modes outside the
+   visibility, cubic background interpolation (also removes the 4e-4 photon
+   quadrupole residual of VT7).
+5. E6: explicit G_v for the spin-weighted engine variables, rearranged
+   line-of-sight sources, then the strong-shear Bianchi I rerun.
+6. P2: trace (volume) sector with the clock map, curved class A bases,
+   O(kappa^2) departure with constraint-satisfying data.
+7. P3-C: the flat-symbol defect of the kinetic operator on SU(2).
+8. V8 at high l with the IMEX modes against CAMB (the legacy path is off by
+   order one in the recombination source at k = 0.05/Mpc).
