@@ -14,3 +14,7 @@ Interpolate scatter and metric on the true index brackets, multiply by the nativ
 ## C4 · schedule calibrated source and bounded receiver experiments
 
 Execute the recovered source on the workstation at one state, three disjoint parent families, both meshes; keep existing active REC checkout read-only. Built-in owner compiler has two embedded estimates per evaluation. Parallelism capped at 3 parent workers, 4 compiler jobs, one BLAS thread. Baseline and source use dedicated destinations. For the receiver use FLRW endpoint and quadrupole source, then finite shear with actual native response and separately refined storage and angular grids. Both solver routes receive precisely identified shared geometry.
+
+## C5 · implement full spin LOS and calibrated parent receiver
+
+Implemented LineOfSight::direct_stokes and ::local_stokes using all three input helicities, observer screen, sparse history interpolation and exact affine oscillatory moments; run_to_with_state returns the endpoint and history on identical accepted steps. Executable spin_endpoint exercises the physical path plus independent controls. parent_select.py and parent_graph.py consume exact archived source and reconstruct both calibrated complete graphs. rec_graph_history drives the real vendored REC owner for either graph with identical optical and matter history preparation. Source compiler and unchanged rate model remain pinned.

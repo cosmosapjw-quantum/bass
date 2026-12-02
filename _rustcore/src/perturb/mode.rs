@@ -602,6 +602,11 @@ impl<'a> Engine<'a> {
         self.evolve(k, eta_end).map(|(s, ..)| s)
     }
 
+    /// Return endpoint, raw history and diagnostics on the same accepted steps.
+    pub fn run_to_with_state(&self, k: &[f64; 3], end: usize) -> Result<(PState, ModeRecord, ModeDiagnostics), String> {
+        self.evolve_to(k, end)
+    }
+
     /// Integrate one mode up to the storage-grid point `end`.
     pub fn run_to(&self, k: &[f64; 3], end: usize) -> Result<(ModeRecord, ModeDiagnostics), String> {
         self.evolve_to(k, end).map(|(_, rec, diag)| (rec, diag))

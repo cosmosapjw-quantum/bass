@@ -27,7 +27,7 @@ const Z0: C64 = C64 { re: 0.0, im: 0.0 };
 const IU: C64 = C64 { re: 0.0, im: 1.0 };
 /// Per (node, pixel): e(3), we(6), w1(6), w2(6), x(3), u0(1), a_e = 4 Sigma_ee + A.e (1),
 /// its derivative along the ray (1) and rho = e' - Sigma e (3).
-const STRIDE: usize = 30;
+const STRIDE: usize = 32;
 
 #[derive(Clone, Debug)]
 pub struct SkySettings {
@@ -452,6 +452,16 @@ impl<'a> LineOfSight<'a> {
                 r[24] = (-y[9]).exp() * u_norm;
                 r[25] = -dy[9];
                 r[27..30].copy_from_slice(&[dy[0] - se[0], dy[1] - se[1], dy[2] - se[2]]);
+                // Spin-two transport relative to the spherical tangent dyad.
+                let phi = e[1].atan2(e[0]);
+                let (sp, cp) = phi.sin_cos();
+                let ct = e[2].clamp(-1., 1.);
+                let st = (1.-ct*ct).max(0.).sqrt();
+                let re = s[0]*ct*cp + s[1]*ct*sp - s[2]*st;
+                let im = -s[0]*sp + s[1]*cp;
+                let norm = re*re+im*im;
+                r[30] = (re*re-im*im)/norm;
+                r[31] = 2.*re*im/norm;
             };
             store(n_nodes - 1, &y);
             for j in (1..n_nodes).rev() {
@@ -1075,14 +1085,7 @@ impl LineOfSight<'_>{
                     let il=(initial.len() as f64).sqrt() as usize-1;
                     v[p]=evaluate_at(0,initial,il,dir)*C64::from_polar(ray[24]*att,ph);
                 }else{
-                    let d=ph-phase0[p];let z=IU*d;
-                    let (f0,f1)=if d.abs()<0.05{
-                        let mut p=C64::new(1.,0.);let mut f0=p;let mut f1=p*0.5;
-                        for q in 1..=12{p*=z/q as f64;f0+=p/(q+1)as f64;f1+=p/(q+2)as f64;}
-                        (f0,f1)
-                    }else{
-                        let e=C64::from_polar(1.,d);let f0=(e-C64::new(1.,0.))/z;let f1=(e-f0)/z;(f0,f1)
-                    };
+                    let (f0,f1)=affine_phase_moments(ph-phase0[p]);
                     v[p]+=C64::from_polar(self.bg.settings.step,phase0[p])*(old[p]*f0+(a-old[p])*f1);
                 }
                 old[p]=a;phase0[p]=ph;
@@ -1103,5 +1106,189 @@ impl LineOfSight<'_>{
             let a=evaluate_at(0,coeff,l,*dir)* *w;
             for j in 0..n{o[j]+=a*self.tab[0][p*self.n_ray+j];}
         }Ok(o)
+    }
+}
+
+/// Oscillatory moments of 1 and t on the unit interval.
+fn affine_phase_moments(delta: f64) -> (C64, C64) {
+    let z = IU * delta;
+    if delta.abs() < 0.05 {
+        let mut term = C64::new(1.0, 0.0);
+        let (mut m0, mut m1) = (term, term * 0.5);
+        for j in 1..=12 {
+            term *= z / j as f64;
+            m0 += term / (j + 1) as f64;
+            m1 += term / (j + 2) as f64;
+        }
+        return (m0, m1);
+    }
+    let endpoint = C64::from_polar(1.0, delta);
+    let m0 = (endpoint - C64::new(1.0, 0.0)) / z;
+    (m0, (endpoint - m0) / z)
+}
+fn harmonic_degree(n: usize) -> Result<usize, String> {
+    let q = (n as f64).sqrt() as usize;
+    if q == 0 || q * q != n {
+        return Err("invalid harmonic block length".into());
+    }
+    Ok(q - 1)
+}
+// Antipodal sky direction exchanges the source helicities (as in mean_sky).
+fn ray_stokes(c: &[Vec<C64>], nonzero: &[bool; 3], l: usize, r: &[f64]) -> [C64; 3] {
+    let dir = [r[0], r[1], r[2]];
+    let rot = C64::new(r[30], r[31]);
+    let val = |slot: usize, s: i64| {
+        if nonzero[slot] {
+            evaluate_at(s, &c[slot], l, dir)
+        } else {
+            Z0
+        }
+    };
+    [val(0, 0), rot * val(2, -2), rot.conj() * val(1, 2)]
+}
+impl LineOfSight<'_> {
+    fn project_stokes(&self, pixels: &[[C64; 3]]) -> Result<[Vec<C64>; 3], String> {
+        let n = modes(self.set.lmax);
+        if n > self.n_ray {
+            return Err("direct spin receiver needs ray_lmax >= output lmax".into());
+        }
+        let mut a: [Vec<C64>; 3] = std::array::from_fn(|_| vec![Z0; n]);
+        for (p, v) in pixels.iter().enumerate() {
+            for slot in 0..3 {
+                for (m, y) in a[slot]
+                    .iter_mut()
+                    .zip(&self.tab[slot][p * self.n_ray..p * self.n_ray + n])
+                {
+                    *m += *y * v[slot];
+                }
+            }
+        }
+        let [t, plus, minus] = a;
+        let e = plus
+            .iter()
+            .zip(&minus)
+            .map(|(a, b)| -(*a + *b) * 0.5)
+            .collect();
+        let b = plus
+            .iter()
+            .zip(&minus)
+            .map(|(a, b)| (*a - *b) * IU * 0.5)
+            .collect();
+        Ok([t, e, b])
+    }
+    /// Project all three local brightness slots into the observer screen.
+    pub fn local_stokes(&self, fields: &[Vec<C64>]) -> Result<[Vec<C64>; 3], String> {
+        if fields.len() != 3 || fields.iter().any(|c| c.len() != fields[0].len()) {
+            return Err("three matching local spin slots required".into());
+        }
+        let l = harmonic_degree(fields[0].len())?;
+        let nz = std::array::from_fn(|s| fields[s].iter().any(|v| *v != Z0));
+        let j = self.nodes() - 1;
+        let v = (0..self.n_pix)
+            .map(|p| {
+                let r = &self.rays[(j * self.n_pix + p) * STRIDE..][..STRIDE];
+                ray_stokes(fields, &nz, l, r).map(|z| z * r[24])
+            })
+            .collect::<Vec<_>>();
+        self.project_stokes(&v)
+    }
+    /// Finite-background raw-source LOS. Initial brightness is specified at
+    /// i_start; both helicities are independent complex Fourier amplitudes.
+    /// Refine the direct angular grid to resolve the physical spatial phase.
+    pub fn direct_stokes(
+        &self,
+        k: &[f64; 3],
+        rec: &ModeRecord,
+        initial: &[Vec<C64>],
+    ) -> Result<[Vec<C64>; 3], String> {
+        let nr = rec.index.len();
+        if k.iter().any(|v| !v.is_finite())
+            || nr < 2
+            || rec.scatter.len() != nr
+            || rec.metric.len() != nr
+            || rec.ibp.len() != nr
+            || rec.eta.len() != nr
+            || rec.ibp.iter().any(|z| *z != Z0)
+            || rec.index.windows(2).any(|a| a[0] >= a[1])
+            || rec.index[0] > self.i_start
+            || rec.index[nr - 1] < self.i_obs
+        {
+            return Err(
+                "need ordered covering raw source records and a finite wave covector".into(),
+            );
+        }
+        if rec
+            .index
+            .iter()
+            .zip(&rec.eta)
+            .any(|(&idx, &u)| self.bg.points.get(idx).is_none_or(|p| u != p.eta))
+        {
+            return Err("source time grid does not match the background".into());
+        }
+        if initial.len() != 3 || initial.iter().any(|a| a.len() != initial[0].len()) {
+            return Err("three matching initial spin slots required".into());
+        }
+        let li = harmonic_degree(initial[0].len())?;
+        let ni = std::array::from_fn(|s| initial[s].iter().any(|v| *v != Z0));
+        let len = rec.scatter[0].len();
+        let m = len / 3;
+        let l = harmonic_degree(m)?;
+        if l < 2
+            || 3 * m != len
+            || rec
+                .scatter
+                .iter()
+                .chain(&rec.metric)
+                .any(|v| v.len() != len)
+        {
+            return Err("inconsistent raw spin source blocks".into());
+        }
+        let mut pixels = vec![[Z0; 3]; self.n_pix];
+        let mut prev = vec![[Z0; 3]; self.n_pix];
+        let mut phases = vec![0.; self.n_pix];
+        let mut from = 0;
+        for j in 0..self.nodes() {
+            let i = self.i_start + j;
+            while from + 1 < nr && rec.index[from + 1] <= i {
+                from += 1;
+            }
+            let to = if rec.index[from] == i { from } else { from + 1 };
+            let f = if from == to {
+                0.
+            } else {
+                (i - rec.index[from]) as f64 / (rec.index[to] - rec.index[from]) as f64
+            };
+            let bg = &self.bg.points[i];
+            let att = (-(self.tau_obs - bg.tau)).exp();
+            let source: Vec<Vec<C64>> = (0..3)
+                .map(|s| {
+                    (s * m..(s + 1) * m)
+                        .map(|q| {
+                            let mix = |v: &[Vec<C64>]| v[from][q] + (v[to][q] - v[from][q]) * f;
+                            (mix(&rec.scatter) * bg.tau_rate + mix(&rec.metric)) * att
+                        })
+                        .collect()
+                })
+                .collect();
+            let nz = std::array::from_fn(|s| source[s].iter().any(|v| *v != Z0));
+            for p in 0..self.n_pix {
+                let r = &self.rays[(j * self.n_pix + p) * STRIDE..][..STRIDE];
+                let a = ray_stokes(&source, &nz, l, r).map(|z| z * r[24]);
+                let phase = k[0] * r[21] + k[1] * r[22] + k[2] * r[23];
+                if j == 0 {
+                    let fac = C64::from_polar(att * r[24], phase);
+                    pixels[p] = ray_stokes(initial, &ni, li, r).map(|z| z * fac);
+                } else {
+                    let (m0, m1) = affine_phase_moments(phase - phases[p]);
+                    let w = C64::from_polar(self.bg.settings.step, phases[p]);
+                    for s in 0..3 {
+                        pixels[p][s] += w * (prev[p][s] * m0 + (a[s] - prev[p][s]) * m1);
+                    }
+                }
+                prev[p] = a;
+                phases[p] = phase;
+            }
+        }
+        self.project_stokes(&pixels)
     }
 }
