@@ -242,3 +242,44 @@ step for Q.
 Test `hierarchy_and_full_boltzmann_agree_on_homogeneous_backgrounds` (7.3 s)
 asserts the strong-shear, stiff, truncation-sequence and VII_0 refinement
 statements above.
+
+## C6 · Perturbation modes on the IMEX integrator (`perturb/mode.rs`)
+
+`ModeSettings.imex = Some((rtol, atol))` (default (1e-5, 1e-10)) integrates each
+Fourier mode with ARK3(2)4L[2]SA. Explicit part: `Engine::rhs` (metric,
+matter, streaming, perturbed generator on J_bg, anisotropic-background
+collision terms) with the background linearly interpolated at the stage time.
+Implicit part: rest-electron Thomson at rate tau' with the momentum-conserving
+dipole-baryon drag ([1 + c, -c a1; -c b1, 1 + c a1 b1] per component, closed
+form) and the polarized (T2, E2) block of C4. Segments run between storage
+points, as long as the current step allows and as short as `vis_dmax`
+requires near the visibility; sources are recorded at every landing point.
+`dmax` caps the step; `cfl` is not used on this path. `imex = None` keeps the
+legacy Strang loop. New diagnostics `imex_steps`, `imex_rejected`; new entry
+point `Engine::evolve_from(k, state, end)` for custom initial data (C7).
+
+FLRW single-mode diagnostic (`debug_imex_modes`; relative differences against
+IMEX at rtol 1e-9; S0 is the l = 0 scattering source at the record nearest
+z = 1090, dc the CDM contrast today):
+
+| k [1/Mpc] | path | S0 | dc | steps | time |
+|---|---|---|---|---|---|
+| 0.05 | Strang (dmax 0.04, cfl 0.25, vis 0.01) | 8.8e-1 | 2.6e-3 | 3534 | 0.15 s |
+| 0.05 | IMEX 1e-5 | 7.0e-5 | 1.1e-6 | 10561 | 0.96 s |
+| 0.05 | IMEX 1e-7 | 5.9e-7 | 8.1e-9 | 57116 | 4.8 s |
+| 0.2 | Strang | 2.6e-1 | 8.3e-3 | 12229 | 0.43 s |
+| 0.2 | IMEX 1e-5 | 5.2e-6 | 3.1e-7 | 32325 | 2.6 s |
+| 0.2 | IMEX 1e-7 | 1.4e-7 | 4.2e-10 | 178946 | 15.2 s |
+
+At k = 0.05/Mpc (l of several hundred) the legacy path misses the
+recombination source by order one: the tight-coupling numerical viscosity of
+Proposition 2 acts on the acoustic oscillation for the whole radiation era. The
+R160 V8 validation stopped at l = 30, where this is invisible. The IMEX mode
+converges with the tolerance at two to six times the Strang cost at
+rtol 1e-5; per-component error weights that discount the tiny high-l
+tight-coupling multipoles are the obvious next saving.
+
+Test `imex_mode_converges_where_strang_misses_the_acoustic_source` (6 s):
+rtol 1e-5 against 1e-7 within 1e-3 (source) and 1e-5 (dc) at a common record,
+Strang off by more than 0.1. The FLRW C_l regression (R160 V8 settings with the
+IMEX defaults) is running and is reported in C9.

@@ -574,7 +574,7 @@ impl Background {
     }
 
     /// Thomson generator per unit rate (R161 C4), the implicit part of the IMEX step.
-    fn thomson_generator(lmax: usize, j: &[Vec<C64>], polarized: bool, out: &mut [Vec<C64>]) {
+    pub(crate) fn thomson_generator(lmax: usize, j: &[Vec<C64>], polarized: bool, out: &mut [Vec<C64>]) {
         let s6 = 6.0f64.sqrt();
         let sg = POL_SIGN;
         for slot in out.iter_mut() {
@@ -605,7 +605,7 @@ impl Background {
     }
 
     /// Solve x - c G x = r for the Thomson generator G (closed form per block).
-    fn thomson_resolvent(lmax: usize, j: &mut [Vec<C64>], c: f64, polarized: bool) {
+    pub(crate) fn thomson_resolvent(lmax: usize, j: &mut [Vec<C64>], c: f64, polarized: bool) {
         let s6 = 6.0f64.sqrt();
         let sg = POL_SIGN;
         let inv = 1.0 / (1.0 + c);

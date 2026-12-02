@@ -38,11 +38,15 @@ pub struct ModeSettings {
     pub vis_threshold: f64,
     /// Integrate -4 J0 Z_kk (khat.e)^2 by parts in the line of sight (erratum E3).
     pub ibp: bool,
+    /// R161: `Some((rtol, atol))` integrates with adaptive IMEX (explicit transport,
+    /// gravity and anisotropic-background terms, implicit rest-electron Thomson with
+    /// baryon drag); `dmax` caps the step, `cfl` is not used. `None`: legacy Strang.
+    pub imex: Option<(f64, f64)>,
 }
 
 impl Default for ModeSettings {
     fn default() -> Self {
-        Self { dmax: 0.04, cfl: 0.25, source_lmax: 2, project_constraints: true, closure: true, vis_dmax: 0.01, vis_threshold: 1e-3, ibp: true }
+        Self { dmax: 0.04, cfl: 0.25, source_lmax: 2, project_constraints: true, closure: true, vis_dmax: 0.01, vis_threshold: 1e-3, ibp: true, imex: Some((1e-5, 1e-10)) }
     }
 }
 
@@ -90,6 +94,37 @@ impl PState {
                 *a = b + c * h;
             }
         }
+    }
+    fn pack(&self) -> Vec<f64> {
+        let mut v = Vec::new();
+        let mut push = |c: &C64| {
+            v.push(c.re);
+            v.push(c.im);
+        };
+        self.gamma.iter().flatten().for_each(&mut push);
+        self.z.iter().flatten().for_each(&mut push);
+        push(&self.dc);
+        push(&self.db);
+        self.vb.iter().for_each(&mut push);
+        self.jg.iter().flatten().for_each(&mut push);
+        self.jn.iter().flatten().for_each(&mut push);
+        v
+    }
+    fn unpack(&self, v: &[f64]) -> PState {
+        let mut k = 0;
+        let mut c = || {
+            let x = C64::new(v[k], v[k + 1]);
+            k += 2;
+            x
+        };
+        let gamma = std::array::from_fn(|_| std::array::from_fn(|_| c()));
+        let z = std::array::from_fn(|_| std::array::from_fn(|_| c()));
+        let dc = c();
+        let db = c();
+        let vb = std::array::from_fn(|_| c());
+        let jg = self.jg.iter().map(|s| s.iter().map(|_| c()).collect()).collect();
+        let jn = self.jn.iter().map(|s| s.iter().map(|_| c()).collect()).collect();
+        PState { gamma, z, dc, db, vb, jg, jn }
     }
     fn add_scaled(&mut self, h: f64, d: &PState) {
         for i in 0..3 {
@@ -140,6 +175,9 @@ pub struct ModeDiagnostics {
     pub momentum: f64,
     /// Largest antisymmetric part of the linear Ricci tensor (flat-symbol commutator error).
     pub antisymmetric_ricci: f64,
+    /// Accepted and rejected IMEX steps (R161; zero on the Strang path).
+    pub imex_steps: usize,
+    pub imex_rejected: usize,
 }
 
 /// Shared tables for all modes of one background.
@@ -617,10 +655,17 @@ impl<'a> Engine<'a> {
     }
 
     fn evolve_to(&self, k: &[f64; 3], end: usize) -> Result<(PState, ModeRecord, ModeDiagnostics), String> {
+        self.evolve_from(k, self.initial_state(k), end)
+    }
+
+    /// Integrate one mode from the supplied initial state at the first storage
+    /// point up to the storage-grid point `end` (R161 C7: custom data, e.g. the
+    /// homogeneous kappa = 0 deformations of the separate-universe test).
+    pub fn evolve_from(&self, k: &[f64; 3], s0: PState, end: usize) -> Result<(PState, ModeRecord, ModeDiagnostics), String> {
         let step = self.bg.settings.step;
         let pts = &self.bg.points;
         let last = pts.len() - 1;
-        let mut s = self.initial_state(k);
+        let mut s = s0;
         let mut diag = ModeDiagnostics::default();
         let (h0, m0) = self.constraints(0, &s, k);
         diag.initial_hamiltonian = h0;
@@ -635,6 +680,29 @@ impl<'a> Engine<'a> {
         let mut w = Work::new(self.n);
         let end = end.min(last);
         let mut i = 0usize;
+        if let Some((rtol, atol)) = self.set.imex {
+            let tab = crate::ode::imex::Tableau::ark324();
+            let ctrl = crate::ode::imex::Control { rtol, atol, h_init: 1e-3 * step, h_max: self.set.dmax, ..Default::default() };
+            let mut h: f64 = 0.0;
+            while i < end {
+                let mut n = ((h.max(step) / step).floor() as usize).clamp(1, end - i);
+                while n > 1 && self.visible[i..=i + n].iter().any(|&v| v) && n as f64 * step > self.set.vis_dmax {
+                    n -= 1;
+                }
+                let iso = self.isotropic[i..=i + n].iter().all(|&v| v);
+                let mut prob = ModeImex { eng: self, k: *k, iso, template: s.clone(), tmp: vec![vec![Z0; self.n]; 3], anti: 0.0 };
+                let mut y = s.pack();
+                let st = crate::ode::imex::integrate(&mut prob, &tab, &ctrl, pts[i].eta, pts[i + n].eta, &mut y, &mut h)
+                    .map_err(|e| format!("mode IMEX failed near eta = {}: {e}", pts[i].eta))?;
+                diag.antisymmetric_ricci = diag.antisymmetric_ricci.max(prob.anti);
+                diag.imex_steps += st.accepted;
+                diag.imex_rejected += st.rejected;
+                s = s.unpack(&y);
+                i += n;
+                self.after_step(&s, &pts[i], self.isotropic[i], k, Some(i), &mut rec, &mut diag)?;
+            }
+            return Ok((s, rec, diag));
+        }
         while i < end {
             let kap = Self::kappa(&pts[i], k);
             let kn = kap.iter().map(|v| v * v).sum::<f64>().sqrt();
@@ -723,6 +791,99 @@ impl<'a> Engine<'a> {
             rec.metric.push(me);
             rec.ibp.push(g);
         }
+        Ok(())
+    }
+}
+
+/// One Fourier mode as an IMEX problem (R161 C6). Explicit: `Engine::rhs` with the
+/// background interpolated at the stage time. Implicit: rest-electron Thomson at
+/// rate tau' with the dipole-baryon drag (momentum conserving) and the polarized
+/// (T2, E2) block, solved in closed form.
+struct ModeImex<'e, 'a> {
+    eng: &'e Engine<'a>,
+    k: [f64; 3],
+    iso: bool,
+    template: PState,
+    tmp: Vec<Vec<C64>>,
+    anti: f64,
+}
+
+impl ModeImex<'_, '_> {
+    fn bg_at(&self, eta: f64) -> BgPoint {
+        let pts = &self.eng.bg.points;
+        let step = self.eng.bg.settings.step;
+        let x = (eta / step).max(0.0);
+        let i = (x.floor() as usize).min(pts.len() - 2);
+        pts[i].lerp(&pts[i + 1], (x - i as f64).clamp(0.0, 1.0))
+    }
+
+    /// (a1, b1): photon flux p relaxes to a1 v_b; v_b receives b1 times the transfer.
+    fn drag(p: &BgPoint) -> (f64, f64) {
+        let h2 = (2.0 * p.ln_h).exp();
+        let a4 = (-4.0 * p.eta).exp();
+        let jbar = p.jg[0][0].re / (4.0 * PI).sqrt();
+        (16.0 * PI / 3.0 * jbar, a4 / (p.omega_b * h2))
+    }
+}
+
+impl crate::ode::imex::ImexRhs for ModeImex<'_, '_> {
+    fn dim(&self) -> usize {
+        self.template.pack().len()
+    }
+    fn explicit(&mut self, t: f64, y: &[f64], out: &mut [f64]) -> Result<(), String> {
+        let p = self.bg_at(t);
+        let s = self.template.unpack(y);
+        let mut o = self.template.clone();
+        let a = self.eng.rhs(&p, self.iso, &s, &mut o, &self.k, &mut self.tmp);
+        self.anti = self.anti.max(a);
+        out.copy_from_slice(&o.pack());
+        Ok(())
+    }
+    fn implicit(&mut self, t: f64, y: &[f64], out: &mut [f64]) -> Result<(), String> {
+        let p = self.bg_at(t);
+        let s = self.template.unpack(y);
+        let lmax = self.eng.bg.settings.lmax;
+        let mut d = PState::zeros(self.eng.n);
+        Background::thomson_generator(lmax, &s.jg, true, &mut d.jg);
+        let (a1, b1) = Self::drag(&p);
+        let (_, pvec, _) = self.eng.mt.moments(&s.jg[0]);
+        let dp: [C64; 3] = std::array::from_fn(|i| s.vb[i] * a1 - pvec[i]);
+        let dip = lin_c(&std::array::from_fn(|i| dp[i] * (3.0 / (4.0 * PI))));
+        for m in -1..=1i64 {
+            d.jg[0][index(1, m)] = dip[index(1, m)];
+        }
+        for i in 0..3 {
+            d.vb[i] = -dp[i] * b1;
+        }
+        let r = p.tau_rate;
+        for slot in d.jg.iter_mut() {
+            slot.iter_mut().for_each(|c| *c *= r);
+        }
+        d.vb.iter_mut().for_each(|c| *c *= r);
+        out.copy_from_slice(&d.pack());
+        Ok(())
+    }
+    fn solve_implicit(&mut self, t: f64, c: f64, y: &mut [f64]) -> Result<(), String> {
+        let p = self.bg_at(t);
+        let mut s = self.template.unpack(y);
+        let lmax = self.eng.bg.settings.lmax;
+        let ct = c * p.tau_rate;
+        let (a1, b1) = Self::drag(&p);
+        let (_, pr, _) = self.eng.mt.moments(&s.jg[0]);
+        let vr = s.vb;
+        Background::thomson_resolvent(lmax, &mut s.jg, ct, true);
+        // [1 + ct, -ct a1; -ct b1, 1 + ct a1 b1] (p, v) = (p_r, v_r)
+        let det = 1.0 + ct * (1.0 + a1 * b1);
+        let mut pnew = [Z0; 3];
+        for i in 0..3 {
+            pnew[i] = (pr[i] * (1.0 + ct * a1 * b1) + vr[i] * (ct * a1)) / det;
+            s.vb[i] = (pr[i] * (ct * b1) + vr[i] * (1.0 + ct)) / det;
+        }
+        let dip = lin_c(&std::array::from_fn(|i| pnew[i] * (3.0 / (4.0 * PI))));
+        for m in -1..=1i64 {
+            s.jg[0][index(1, m)] = dip[index(1, m)];
+        }
+        y.copy_from_slice(&s.pack());
         Ok(())
     }
 }
@@ -823,6 +984,120 @@ mod tests {
                 let idx = (rec.eta[i] / bg.settings.step).round() as usize;
                 let j0 = bg.points[idx].jg[0][0];
                 println!("   eta {:.3} theta0 {:.4e} metric0 {:.4e} metric20 {:.4e}", rec.eta[i], rec.scatter[i][0] / (4.0 * j0), rec.metric[i][0] / (4.0 * j0), rec.metric[i][6] / (4.0*j0));
+            }
+        }
+    }
+
+    fn vt7_step() -> f64 {
+        std::env::var("R161_VT7_STEP").ok().and_then(|v| v.parse().ok()).unwrap_or(0.005)
+    }
+
+    /// R161 VT7 (Proposition 4, P2): the kappa = 0 synchronous-gauge mode with a
+    /// traceless shear perturbation is the homogeneous response of the background:
+    /// it equals the symmetric finite difference of two Bianchi I backgrounds with
+    /// initial shear +-eps diag(1, 1, -2), for the shear and for the photon and
+    /// neutrino quadrupoles, through tight coupling, recombination and free
+    /// streaming. A traceless perturbation leaves H, Omega and the clock unchanged
+    /// at first order, so the comparison is at equal e-fold time.
+    #[test]
+    fn kappa_zero_mode_is_the_homogeneous_shear_response() {
+        let eps = 1e-3;
+        let build = |e: f64| {
+            let lie = InitialLie { shear: [[e, 0.0, 0.0], [0.0, e, 0.0], [0.0, 0.0, -2.0 * e]], ..Default::default() };
+            let set = BackgroundSettings { cosmology: flat_cosmology(), lie, lmax: 8, step: vt7_step(), z_end: 30.0, substeps: 4,
+                collisions: crate::perturb::background::Collisions { imex: Some((1e-10, 1e-14)), ..Default::default() } };
+            Background::build(set, &toy_ionization()).unwrap()
+        };
+        let (bp, bm, b0) = (build(eps), build(-eps), build(0.0));
+        // the background hierarchy is truncated without a closure: match it
+        let eng = Engine::new(&b0, ModeSettings { imex: Some((1e-10, 1e-15)), project_constraints: false, closure: false, ..Default::default() }).unwrap();
+        let mut s0 = PState::zeros(eng.n);
+        for (i, v) in [1.0, 1.0, -2.0].iter().enumerate() {
+            s0.z[i][i] = C64::new(*v, 0.0);
+        }
+        let i20 = index(2, 0);
+        let mut worst: f64 = 0.0;
+        for eta_end in [1.0, 4.0, 7.0, 7.5, 10.0] {
+            let end = (eta_end / vt7_step()).round() as usize;
+            let (s, _, _) = eng.evolve_from(&[0.0; 3], s0.clone(), end).unwrap();
+            let fd = |a: f64, b: f64| (a - b) / (2.0 * eps);
+            let tr = (s.z[0][0] + s.z[1][1] + s.z[2][2]).re / 3.0;
+            let pairs = [
+                (s.z[2][2].re - tr, fd(bp.points[end].sigma[2][2], bm.points[end].sigma[2][2])),
+                (s.jg[0][i20].re, fd(bp.points[end].jg[0][i20].re, bm.points[end].jg[0][i20].re)),
+                (s.jn[0][i20].re, fd(bp.points[end].jn[i20].re, bm.points[end].jn[i20].re)),
+            ];
+            for (k, (e, f)) in pairs.iter().enumerate() {
+                let rel = (e - f).abs() / f.abs();
+                worst = worst.max(rel);
+                if std::env::var("R161_VT7_PRINT").is_ok() {
+                    eprintln!("eta {eta_end} q{k}: mode {e:.10e} fd {f:.10e} rel {rel:.2e} tau' {:.3e} j0 {:.6e}", b0.points[end].tau_rate, b0.points[end].jg[0][0].re);
+                    continue;
+                }
+                // the photon quadrupole after recombination is limited by the
+                // linear interpolation of the stored background (tau' falls by orders of
+                // magnitude per e-fold); halving the storage step cuts it fourfold
+                let tol = if k == 1 { 1e-3 } else { 2e-5 };
+                assert!(rel < tol, "eta {eta_end} quantity {k}: mode {e:.10e} vs finite difference {f:.10e} (rel {rel:.2e})");
+            }
+        }
+        eprintln!("VT7 worst relative difference {worst:.3e}");
+    }
+
+    /// R161 VT6: at k = 0.05/Mpc the adaptive IMEX mode is converged in its
+    /// tolerance (photon source at recombination and CDM today), while the legacy
+    /// Strang path with its default caps misses the recombination source by order
+    /// one: the numerical viscosity h/2 of R161 Proposition 2 acts on the acoustic
+    /// oscillation in tight coupling.
+    #[test]
+    fn imex_mode_converges_where_strang_misses_the_acoustic_source() {
+        let bg = flrw(8);
+        let k = [0.0, 0.0, 0.05 * bg.kappa_per_mpc];
+        let irec = ((1e6f64 / 1090.0).ln() / bg.settings.step).round() as i64;
+        let run = |imex| Engine::new(&bg, ModeSettings { imex, ..Default::default() }).unwrap().evolve(&k, bg.eta0).unwrap();
+        let (s5, r5, d5) = run(Some((1e-5, 1e-10)));
+        let (s7, r7, _) = run(Some((1e-7, 1e-12)));
+        let (_, rs, _) = run(None);
+        let common: Vec<usize> = r7.index.iter().copied()
+            .filter(|i| r5.index.contains(i) && rs.index.contains(i)).collect();
+        let at = common.iter().copied().min_by_key(|&i| (i as i64 - irec).abs()).unwrap();
+        let pick = |r: &ModeRecord| r.scatter[r.index.iter().position(|&i| i == at).unwrap()][0];
+        let (a5, a7, as_) = (pick(&r5), pick(&r7), pick(&rs));
+        assert!((a5 - a7).norm() / a7.norm() < 1e-3, "IMEX source {a5} vs {a7}");
+        assert!((s5.dc - s7.dc).norm() / s7.dc.norm() < 1e-5, "IMEX dc {} vs {}", s5.dc, s7.dc);
+        assert!((as_ - a7).norm() / a7.norm() > 0.1, "Strang source {as_} unexpectedly close to {a7}");
+        assert!(d5.imex_steps > 0 && d5.imex_rejected < d5.imex_steps);
+    }
+
+    /// R161 VT6 diagnostic: one mode through recombination with the legacy Strang
+    /// path and the adaptive IMEX path at three tolerances.
+    #[test]
+    #[ignore]
+    fn debug_imex_modes() {
+        let bg = flrw(8);
+        let kh = [0.0, 0.0, 1.0];
+        let eta_rec = (1e6f64 / 1090.0).ln();
+        let irec = (eta_rec / bg.settings.step).round() as usize;
+        let kmax: f64 = std::env::var("R161_KMAX").ok().and_then(|v| v.parse().ok()).unwrap_or(0.2);
+        for kmpc in [1e-3, 5e-2, 2e-1, 5e-1] {
+            if kmpc > kmax {
+                continue;
+            }
+            let k: [f64; 3] = std::array::from_fn(|i| kh[i] * kmpc * bg.kappa_per_mpc);
+            let mut rows = Vec::new();
+            for imex in [None, Some((1e-5, 1e-10)), Some((1e-7, 1e-12)), Some((1e-9, 1e-14))] {
+                let eng = Engine::new(&bg, ModeSettings { imex, ..Default::default() }).unwrap();
+                let t = std::time::Instant::now();
+                let (s, rec, diag) = eng.evolve(&k, bg.eta0).unwrap();
+                let el = t.elapsed().as_secs_f64();
+                // source monopole at the record nearest recombination
+                let r = rec.index.iter().enumerate().min_by_key(|(_, &ix)| (ix as i64 - irec as i64).abs()).map(|(j, _)| j).unwrap();
+                rows.push((imex, s.dc, rec.scatter[r][0], rec.eta[r], diag.imex_steps.max(diag.steps), el));
+            }
+            let best = rows.last().unwrap().clone();
+            for (imex, dc, sc, er, n, el) in &rows {
+                eprintln!("k={kmpc:.0e} {:?}: dc_today rel {:.2e}  S0(eta {:.3}) rel {:.2e}  steps {n}  {el:.2}s",
+                    imex, ((dc - best.1).norm() / best.1.norm()), er, ((sc - best.2).norm() / best.2.norm().max(1e-300)));
             }
         }
     }
