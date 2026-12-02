@@ -351,3 +351,53 @@ is fixed and a pure-gauge test solution is not available inside it; the
 gauge test VT9 therefore needs either the explicit G_v for the spin-weighted
 engine variables (rearranged line-of-sight sources) or an independent
 small-shear Newtonian-gauge calculation. Anisotropic covariance stays HOLD.
+
+## C9 · Regression, FLRW validation and cost
+
+Changes in this phase. `ModeSettings` gains `imex_floor` (per-group error
+floor, default 0: off) and `imex_tableau` (`ModeTableau::Ark324` default,
+`Ars222` selectable); `ModeImex` reuses its state buffers and caches the
+interpolated background per stage time (no measurable speed-up: the cost is
+in the right-hand sides). Two R160 tests needed attention after the IMEX
+default:
+
+- V11 `rotation_by_one_ray_pixel_rotates_every_response` checks rotation
+  covariance of the code at 1e-8. Adaptive steps chosen from error estimates
+  that differ at roundoff level between the rotated and unrotated runs differ
+  at the tolerance level, so the test now pins the fixed-step legacy path
+  (it tests the code, not the integrator).
+- `flrw_superhorizon_curvature_is_conserved_and_constraints_hold` (k = 1e-6/Mpc)
+  failed with a relative momentum residual 2.5e-2. Diagnosis
+  (`debug_superhorizon_components`, `debug_drag_conservation`): the implicit
+  drag conserves momentum to roundoff and the flux map is exact; the residual
+  sits in the photon dipole and baryon velocity, which are of order 1e-20 for
+  this mode, far below any absolute tolerance, and ARK3(2)4L[2]SA leaves them
+  19% off in relative terms at its large steps while every other variable is
+  accurate to 2e-6. Pure relative control would need 43674 steps instead of 23;
+  the globally stiffly accurate ARS(2,2,2) keeps them at 4.7e-4 with 23 steps.
+  The test now uses `ModeTableau::Ars222`. This refines T6: the slow-mode
+  transfer is exact for both pairs (Proposition 3), but global stiff accuracy
+  matters for stiffly slaved components that are small in absolute terms.
+  For sub-horizon modes ARK3(2)4L[2]SA stays the default: at k = 0.05/Mpc,
+  ARS(2,2,2) needs 2.5 times the time for ten times the error (1.9 s and 1.4e-3
+  against 0.76 s and 1.3e-4 at rtol 1e-5).
+
+Full suite: 42 suites, 358 passed, 0 failed, 12 ignored (the ignored tests are
+diagnostics printing tables of this report). Library tests 58 s.
+
+FLRW C_l regression with the R160 V8 settings (R160_LMAX=20, KMAX=0.05,
+KLIN=1e-3, NLOG=120, DK=3.6e-5, CAMB x_e table), IMEX defaults for background
+and modes, 1482 modes in 3028 s on two cores (Strang: about 660 s);
+RESULTS/V8_IMEX_VS_CAMB.json:
+
+| quantity, l = 2-30 | legacy Strang (R160) | IMEX (R161) |
+|---|---|---|
+| max abs(TT/CAMB - 1) | 7.8e-3 | 2.6e-3 |
+| max abs(EE/CAMB - 1) | 3.3e-3 | 1.8e-3 |
+| max abs(TE - TE_CAMB)/sqrt(TT EE) | 8.5e-4 | 1.0e-3 |
+| TT IMEX/Strang at l = 2, 10, 20, 30 | - | 1.00006, 1.00089, 1.0027, 1.0052 |
+
+The IMEX spectra move toward CAMB, with a shift that grows with l as the
+numerical viscosity of the legacy path predicts (it damps the acoustic
+contribution in proportion to kappa^2 h). The cost is 4.6 times the legacy
+path; the tolerance, not a regime switch, sets it.

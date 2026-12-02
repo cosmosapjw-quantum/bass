@@ -989,7 +989,11 @@ mod tests {
         };
         let bg1 = toy_background(make(&r0), 6);
         let bg2 = toy_background(make(&(rz * r0)), 6);
-        let (e1, e2) = (Engine::new(&bg1, ModeSettings::default()).unwrap(), Engine::new(&bg2, ModeSettings::default()).unwrap());
+        // Rotation covariance of the code, not of the integrator: adaptive steps chosen
+        // from roundoff-different error estimates would differ at the tolerance level,
+        // so this check runs the fixed-step legacy path (R161 C9).
+        let fixed = ModeSettings { imex: None, ..Default::default() };
+        let (e1, e2) = (Engine::new(&bg1, fixed.clone()).unwrap(), Engine::new(&bg2, fixed).unwrap());
         let (l1, l2) = (LineOfSight::new(&bg1, set.clone()).unwrap(), LineOfSight::new(&bg2, set.clone()).unwrap());
         let k1 = nalgebra::Vector3::new(0.31, -0.52, 0.795) * (0.004 * bg1.kappa_per_mpc);
         let k2 = rz * k1;

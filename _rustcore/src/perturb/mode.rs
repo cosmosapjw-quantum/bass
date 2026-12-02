@@ -42,11 +42,25 @@ pub struct ModeSettings {
     /// gravity and anisotropic-background terms, implicit rest-electron Thomson with
     /// baryon drag); `dmax` caps the step, `cfl` is not used. `None`: legacy Strang.
     pub imex: Option<(f64, f64)>,
+    /// Error floor of an IMEX component as a fraction of its group maximum.
+    pub imex_floor: f64,
+    /// IMEX pair: ARK3(2)4L[2]SA (default, embedded estimate) or the globally
+    /// stiffly accurate ARS(2,2,2) (step doubling). ARS keeps stiffly slaved
+    /// components of order kappa (photon dipole and baryon velocity of
+    /// super-horizon modes) accurate in relative terms at large steps; ARK is about
+    /// ten times more accurate per unit cost for sub-horizon modes (R161 C9).
+    pub imex_tableau: ModeTableau,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ModeTableau {
+    Ark324,
+    Ars222,
 }
 
 impl Default for ModeSettings {
     fn default() -> Self {
-        Self { dmax: 0.04, cfl: 0.25, source_lmax: 2, project_constraints: true, closure: true, vis_dmax: 0.01, vis_threshold: 1e-3, ibp: true, imex: Some((1e-5, 1e-10)) }
+        Self { dmax: 0.04, cfl: 0.25, source_lmax: 2, project_constraints: true, closure: true, vis_dmax: 0.01, vis_threshold: 1e-3, ibp: true, imex: Some((1e-5, 1e-10)), imex_floor: 0.0, imex_tableau: ModeTableau::Ark324 }
     }
 }
 
@@ -109,6 +123,40 @@ impl PState {
         self.jg.iter().flatten().for_each(&mut push);
         self.jn.iter().flatten().for_each(&mut push);
         v
+    }
+    fn pack_into(&self, v: &mut [f64]) {
+        let mut k = 0;
+        let mut push = |c: &C64| {
+            v[k] = c.re;
+            v[k + 1] = c.im;
+            k += 2;
+        };
+        self.gamma.iter().flatten().for_each(&mut push);
+        self.z.iter().flatten().for_each(&mut push);
+        push(&self.dc);
+        push(&self.db);
+        self.vb.iter().for_each(&mut push);
+        self.jg.iter().flatten().for_each(&mut push);
+        self.jn.iter().flatten().for_each(&mut push);
+    }
+    fn unpack_into(&mut self, v: &[f64]) {
+        let mut k = 0;
+        let mut c = || {
+            let x = C64::new(v[k], v[k + 1]);
+            k += 2;
+            x
+        };
+        for row in self.gamma.iter_mut() {
+            row.iter_mut().for_each(|x| *x = c());
+        }
+        for row in self.z.iter_mut() {
+            row.iter_mut().for_each(|x| *x = c());
+        }
+        self.dc = c();
+        self.db = c();
+        self.vb.iter_mut().for_each(|x| *x = c());
+        self.jg.iter_mut().flatten().for_each(|x| *x = c());
+        self.jn.iter_mut().flatten().for_each(|x| *x = c());
     }
     fn unpack(&self, v: &[f64]) -> PState {
         let mut k = 0;
@@ -681,7 +729,10 @@ impl<'a> Engine<'a> {
         let end = end.min(last);
         let mut i = 0usize;
         if let Some((rtol, atol)) = self.set.imex {
-            let tab = crate::ode::imex::Tableau::ark324();
+            let tab = match self.set.imex_tableau {
+                ModeTableau::Ars222 => crate::ode::imex::Tableau::ars222(),
+                ModeTableau::Ark324 => crate::ode::imex::Tableau::ark324(),
+            };
             let ctrl = crate::ode::imex::Control { rtol, atol, h_init: 1e-3 * step, h_max: self.set.dmax, ..Default::default() };
             let mut h: f64 = 0.0;
             while i < end {
@@ -690,7 +741,11 @@ impl<'a> Engine<'a> {
                     n -= 1;
                 }
                 let iso = self.isotropic[i..=i + n].iter().all(|&v| v);
-                let mut prob = ModeImex { eng: self, k: *k, iso, template: s.clone(), tmp: vec![vec![Z0; self.n]; 3], anti: 0.0 };
+                let floor = ModeImex::group_floors(&s, self.set.imex_floor);
+                let mut prob = ModeImex {
+                    eng: self, k: *k, iso, template: s.clone(), tmp: vec![vec![Z0; self.n]; 3], anti: 0.0, floor,
+                    sb: s.clone(), ob: s.clone(), pcache: None,
+                };
                 let mut y = s.pack();
                 let st = crate::ode::imex::integrate(&mut prob, &tab, &ctrl, pts[i].eta, pts[i + n].eta, &mut y, &mut h)
                     .map_err(|e| format!("mode IMEX failed near eta = {}: {e}", pts[i].eta))?;
@@ -806,15 +861,51 @@ struct ModeImex<'e, 'a> {
     template: PState,
     tmp: Vec<Vec<C64>>,
     anti: f64,
+    /// Per-component error floors: a fraction of the largest magnitude of the
+    /// component's group (metric, matter, each photon slot, neutrinos) at the start
+    /// of the segment, so tiny high-l tight-coupling multipoles are controlled
+    /// relative to their group instead of the absolute tolerance.
+    floor: Vec<f64>,
+    /// Reused buffers: state, output, and the background at the last stage time.
+    sb: PState,
+    ob: PState,
+    pcache: Option<(f64, BgPoint)>,
 }
 
 impl ModeImex<'_, '_> {
-    fn bg_at(&self, eta: f64) -> BgPoint {
+    fn group_floors(s: &PState, frac: f64) -> Vec<f64> {
+        let v = s.pack();
+        let n_slot = 2 * s.jg[0].len();
+        let mut bounds = vec![0usize, 36, 46];
+        for _ in 0..s.jg.len() {
+            bounds.push(bounds.last().unwrap() + n_slot);
+        }
+        bounds.push(v.len());
+        let mut f = vec![0.0; v.len()];
+        for w in bounds.windows(2) {
+            let m = v[w[0]..w[1]].iter().fold(0.0f64, |a, x| a.max(x.abs()));
+            for x in f[w[0]..w[1]].iter_mut() {
+                *x = frac * m;
+            }
+        }
+        f
+    }
+}
+
+impl ModeImex<'_, '_> {
+    fn bg_at(&mut self, eta: f64) -> BgPoint {
+        if let Some((t, p)) = &self.pcache {
+            if *t == eta {
+                return p.clone();
+            }
+        }
         let pts = &self.eng.bg.points;
         let step = self.eng.bg.settings.step;
         let x = (eta / step).max(0.0);
         let i = (x.floor() as usize).min(pts.len() - 2);
-        pts[i].lerp(&pts[i + 1], (x - i as f64).clamp(0.0, 1.0))
+        let p = pts[i].lerp(&pts[i + 1], (x - i as f64).clamp(0.0, 1.0));
+        self.pcache = Some((eta, p.clone()));
+        p
     }
 
     /// (a1, b1): photon flux p relaxes to a1 v_b; v_b receives b1 times the transfer.
@@ -830,13 +921,15 @@ impl crate::ode::imex::ImexRhs for ModeImex<'_, '_> {
     fn dim(&self) -> usize {
         self.template.pack().len()
     }
+    fn scale(&self, i: usize, y0: f64, y1: f64, atol: f64, rtol: f64) -> f64 {
+        atol + rtol * y0.abs().max(y1.abs()).max(self.floor[i])
+    }
     fn explicit(&mut self, t: f64, y: &[f64], out: &mut [f64]) -> Result<(), String> {
         let p = self.bg_at(t);
-        let s = self.template.unpack(y);
-        let mut o = self.template.clone();
-        let a = self.eng.rhs(&p, self.iso, &s, &mut o, &self.k, &mut self.tmp);
+        self.sb.unpack_into(y);
+        let a = self.eng.rhs(&p, self.iso, &self.sb, &mut self.ob, &self.k, &mut self.tmp);
         self.anti = self.anti.max(a);
-        out.copy_from_slice(&o.pack());
+        self.ob.pack_into(out);
         Ok(())
     }
     fn implicit(&mut self, t: f64, y: &[f64], out: &mut [f64]) -> Result<(), String> {
@@ -947,9 +1040,108 @@ mod tests {
     }
 
     #[test]
-    fn flrw_superhorizon_curvature_is_conserved_and_constraints_hold() {
+    #[ignore]
+    fn debug_superhorizon_components() {
+        let bg = flrw(6);
+        let kh = [0.0, 0.6, 0.8];
+        let k: [f64; 3] = std::array::from_fn(|i| kh[i] * 1e-6 * bg.kappa_per_mpc);
+        let end = (0.64f64 / 0.005).round() as usize;
+        let refe = Engine::new(&bg, ModeSettings { imex: None, dmax: 1e-4, cfl: 1e-4, vis_dmax: 1e-4, ..Default::default() }).unwrap();
+        let (sr, _, _) = refe.evolve_to(&k, end).unwrap();
+        let p = &bg.points[end];
+        let a4 = (-4.0 * p.eta).exp();
+        let h2 = (2.0 * p.ln_h).exp();
+        for (tab, atol) in [(ModeTableau::Ark324, 1e-12), (ModeTableau::Ark324, 1e-30), (ModeTableau::Ars222, 1e-12)] {
+            let eng = Engine::new(&bg, ModeSettings { imex: Some((1e-7, atol)), imex_tableau: tab, ..Default::default() }).unwrap();
+            let (s, _, d) = eng.evolve_to(&k, end).unwrap();
+            let rel = |a: C64, b: C64| (a - b).norm() / b.norm().max(1e-300);
+            let (_, pf, _) = eng.mt.moments(&s.jg[0]);
+            let (_, pr, _) = eng.mt.moments(&sr.jg[0]);
+            let (_, nf, _) = eng.mt.moments(&s.jn[0]);
+            let (_, nr, _) = eng.mt.moments(&sr.jn[0]);
+            eprintln!("{tab:?} atol {atol:.0e}: steps {} mom {:.2e} | Z22 {:.2e} trZ {:.2e} g22 {:.2e} dc {:.2e} db {:.2e} vb2 {:.2e} pflux2 {:.2e} nflux2 {:.2e} J00 {:.2e}",
+                d.imex_steps, eng.constraints(end, &s, &k).1,
+                rel(s.z[2][2], sr.z[2][2]), rel(s.z[0][0] + s.z[1][1] + s.z[2][2], sr.z[0][0] + sr.z[1][1] + sr.z[2][2]),
+                rel(s.gamma[2][2], sr.gamma[2][2]), rel(s.dc, sr.dc), rel(s.db, sr.db), rel(s.vb[2], sr.vb[2]),
+                rel(pf[2], pr[2]), rel(nf[2], nr[2]), rel(s.jg[0][0], sr.jg[0][0]));
+            eprintln!("   sizes: vb2 {:.3e} pflux2*a4/h2 {:.3e} nflux2*a4/h2 {:.3e} omega_b*vb {:.3e}", sr.vb[2].norm(), pr[2].norm() * a4 / h2, nr[2].norm() * a4 / h2, sr.vb[2].norm() * p.omega_b);
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn debug_drag_conservation() {
+        use crate::ode::imex::ImexRhs;
         let bg = flrw(6);
         let eng = Engine::new(&bg, ModeSettings::default()).unwrap();
+        let k = [0.0, 0.6e-3, 0.8e-3];
+        let mut s = eng.initial_state(&k);
+        for m in -1..=1i64 {
+            s.jg[0][index(1, m)] += C64::new(0.3 * m as f64 + 0.1, -0.2);
+        }
+        s.vb = [C64::new(0.01, 0.02), C64::new(-0.03, 0.0), C64::new(0.0, 0.05)];
+        let (_, p0, _) = eng.mt.moments(&s.jg[0]);
+        let dip = lin_c(&std::array::from_fn(|i| p0[i] * (3.0 / (4.0 * PI))));
+        let mut s2 = s.clone();
+        for m in -1..=1i64 {
+            s2.jg[0][index(1, m)] = dip[index(1, m)];
+        }
+        let (_, p1, _) = eng.mt.moments(&s2.jg[0]);
+        eprintln!("flux roundtrip: {:?} vs {:?}", p0, p1);
+        let mut prob = ModeImex { eng: &eng, k, iso: true, template: s.clone(), tmp: vec![vec![Z0; eng.n]; 3], anti: 0.0,
+            floor: vec![0.0; s.pack().len()], sb: s.clone(), ob: s.clone(), pcache: None };
+        let t = 0.3;
+        let p = prob.bg_at(t);
+        let y = s.pack();
+        let mut fi = vec![0.0; y.len()];
+        prob.implicit(t, &y, &mut fi).unwrap();
+        let d = s.unpack(&fi);
+        let h2 = (2.0 * p.ln_h).exp();
+        let a4 = (-4.0 * p.eta).exp();
+        let (_, fl, _) = eng.mt.moments(&d.jg[0]);
+        let dq: Vec<C64> = (0..3).map(|i| fl[i] * (a4 / h2) + d.vb[i] * p.omega_b).collect();
+        let (_, pf, _) = eng.mt.moments(&s.jg[0]);
+        eprintln!("implicit dq rate: {dq:?}; photon flux scale {:?}", pf.iter().map(|v| v.norm() * a4 / h2 * p.tau_rate).collect::<Vec<_>>());
+        let mut ys = y.clone();
+        prob.solve_implicit(t, 1e-3, &mut ys).unwrap();
+        let s3 = s.unpack(&ys);
+        let (_, f3, _) = eng.mt.moments(&s3.jg[0]);
+        let q0: Vec<C64> = (0..3).map(|i| pf[i] * (a4 / h2) + s.vb[i] * p.omega_b).collect();
+        let q3: Vec<C64> = (0..3).map(|i| f3[i] * (a4 / h2) + s3.vb[i] * p.omega_b).collect();
+        eprintln!("solve: dq before {q0:?} after {q3:?}");
+    }
+
+    #[test]
+    #[ignore]
+    fn debug_superhorizon_momentum() {
+        let st: f64 = std::env::var("R161_SH_STEP").ok().and_then(|v| v.parse().ok()).unwrap_or(0.005);
+        let bg = Background::build(
+            BackgroundSettings { cosmology: flat_cosmology(), lie: InitialLie::default(), lmax: 6, step: st, z_end: -0.02, substeps: 4, collisions: Default::default() },
+            &toy_ionization(),
+        )
+        .unwrap();
+        let kh = [0.0, 0.6, 0.8];
+        let k: [f64; 3] = std::array::from_fn(|i| kh[i] * 1e-6 * bg.kappa_per_mpc);
+        for (imex, dmax) in [(None, 1e-4), (Some((1e-5, 1e-10)), 0.04), (Some((1e-5, 1e-10)), 1e-4), (Some((1e-9, 1e-14)), 1e-5)] {
+            let eng = Engine::new(&bg, ModeSettings { imex, dmax, cfl: 1e-6_f64.max(dmax), vis_dmax: dmax.min(0.01), ..Default::default() }).unwrap();
+            for eta_t in [0.01, 0.04, 0.08, 0.16, 0.64] {
+                let end = (eta_t / st).round() as usize;
+                let (s, _, _) = eng.evolve_to(&k, end).unwrap();
+                let (h, m) = eng.constraints(end, &s, &k);
+                eprintln!("{imex:?} dmax {dmax} eta {:.3}: ham {h:.3e} mom {m:.3e}", bg.points[end].eta);
+            }
+        }
+    }
+
+    #[test]
+    fn flrw_superhorizon_curvature_is_conserved_and_constraints_hold() {
+        let bg = flrw(6);
+        // R161 C9: the relative momentum residual of a super-horizon mode measures its
+        // photon dipole and baryon velocity, which are of order kappa and lie far
+        // below any absolute tolerance; the globally stiffly accurate pair keeps
+        // them accurate in relative terms at large steps (ARK3(2)4L[2]SA leaves a
+        // 2.5e-2 residual there, invisible to its error norm).
+        let eng = Engine::new(&bg, ModeSettings { imex_tableau: ModeTableau::Ars222, ..Default::default() }).unwrap();
         let kh = [0.0, 0.6, 0.8];
         for (kmpc, tol_eta) in [(1e-6, 1e-4), (2e-2, f64::INFINITY)] {
             let k: [f64; 3] = std::array::from_fn(|i| kh[i] * kmpc * bg.kappa_per_mpc);
