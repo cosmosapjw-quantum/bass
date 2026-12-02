@@ -2,3 +2,7 @@
 ## C1 · bind native baseline and physical acceptance
 
 Native _rustcore base 9277efff, recorded 224 tests pass and 4 ignored in research/bass_axial_native_20261202/FINAL_NATIVE_TEST2.log. Running fresh locked offline base in separate target before consuming results. Accept nonzero L4 initial polarization at analytic FLRW endpoint to 1e−10 normalized, smooth-L2 finite-spatial comparison with Cartesian source under refinement, actual spin-source convergence, calibrated state0 graph gains positive and energy moments relative <2e−9; these controls do not admit general E6 or full original R118-C2F.
+
+## C2 · identify exact producer and receiver functions
+
+Engine::source writes three concatenated raw spin slots, Engine::run_to stores accepted step endpoints which may skip storage nodes. LineOfSight::new traces a background null direction and screen; tab[0,+2,−2] maps observer pixel to harmonics. Existing direct_intensity lacks transported spin and requires dense records. Exact initial state must come from i_start. Legacy LineOfSight::sources converts just L<=2 to Cartesian tensors. For parent refinement: state0 and previous union at research/r118c4bd_two_lane_20261202/parents/state0.json; source weights W from r118c4bc_live_graph/final_dual, old angular/joint native pairs at r118c4am_signed_pairs.
