@@ -323,3 +323,31 @@ where the clock map of V-P2 enters, curved class A bases, and the O(kappa^2)
 departure, which needs initial data that satisfy the momentum constraint at
 kappa != 0. Assertions: 2e-5 for shear and neutrinos, 1e-3 for the photon
 quadrupole; runtime 60 s under load.
+
+## C8 · E7 guard, P3 check and E6 status
+
+E7. The local session (base 1092dd41) already added a fail-closed guard:
+`Engine::flat_symbol_ratio(k, end)` returns min over stored points of
+|kappa|/||c|| and `Engine::guard_flat_symbol(k, end, factor)` rejects a mode
+below `factor`; `examples/perturbed_sky.rs` applies it to every radial node,
+and `curved_symbol_guard_rejects_domain_without_dropping_modes` tests it (VT8
+is therefore covered by existing code; the test passes in the full suite).
+This round adds the theory for the factor. New test
+`perturb::algebra::tests::bianchi_ix_laplacian_is_an_asymmetric_top_with_second_order_flat_defect`
+diagonalizes -sum_a J_a^2/a_a^2 in spin j = 1, 2.5, 7, 20 for two anisotropies
+and confirms tr/(2j+1) = flat mean to 1e-12 and Var/Var_flat =
+1 - 3/(4 j(j+1)) to 1e-10 (P3 part 1). Reading for the guard: a mode-level
+quantity carries a defect of order ||c||/|kappa| (R160 measurement, V-E7), a
+scalar trace-level quantity (2) only (3/4)(||c||/|kappa|)^2. The guard factor
+stays mode-level (factor 1e3 for 1e-3) until P3-C, the same statement for the
+kinetic operator, is shown; with P3-C a covariance-level accuracy eps would
+need factor ~ sqrt(3/(4 eps)) (27 for 1e-3).
+
+E6. Not implemented this round. The mechanism of V-E6 identifies the
+kappa^2-growing synchronous sources as L(G_t + G_v): the transport of the
+time shift and of the CDM-frame aberration/Doppler acting on the anisotropic
+J_bg. The engine has no CDM velocity variable, so its residual temporal gauge
+is fixed and a pure-gauge test solution is not available inside it; the
+gauge test VT9 therefore needs either the explicit G_v for the spin-weighted
+engine variables (rearranged line-of-sight sources) or an independent
+small-shear Newtonian-gauge calculation. Anisotropic covariance stays HOLD.

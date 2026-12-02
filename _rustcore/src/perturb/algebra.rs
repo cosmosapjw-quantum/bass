@@ -422,4 +422,47 @@ mod tests {
             assert!((lhs - rhs).norm() < 1e-14);
         }
     }
+
+    /// R161 P3 part 1 (E7): on Bianchi IX the left-invariant frame fields act on
+    /// the spin-j block of the Wigner functions as -i J_a, so the scalar Laplacian
+    /// for scale factors a_a is -sum_a J_a^2/a_a^2, an asymmetric rigid rotor. The
+    /// flat symbol (commuting kappa on the sphere |kappa|^2 = j(j+1)) reproduces the
+    /// mean of its spectrum exactly and its variance up to the factor
+    /// 1 - 3/(4 j (j+1)), independently of the anisotropy: the trace-level
+    /// flat-symbol defect is second order in |c|/kappa.
+    #[test]
+    fn bianchi_ix_laplacian_is_an_asymmetric_top_with_second_order_flat_defect() {
+        use nalgebra::{Complex, DMatrix};
+        for scales in [[1.0, 1.3, 0.8], [1.0, 3.0, 0.2]] {
+            let w: Vec<f64> = scales.iter().map(|a: &f64| 1.0 / (a * a)).collect();
+            let (sw, sw2) = (w.iter().sum::<f64>(), w.iter().map(|x| x * x).sum::<f64>());
+            for twice_j in [2usize, 5, 14, 40] {
+                let j = twice_j as f64 / 2.0;
+                let d = twice_j + 1;
+                let m = |k: usize| j - k as f64;
+                let mut jz = DMatrix::<Complex<f64>>::zeros(d, d);
+                let mut jp = DMatrix::<Complex<f64>>::zeros(d, d);
+                for k in 0..d {
+                    jz[(k, k)] = Complex::new(m(k), 0.0);
+                    if k > 0 {
+                        jp[(k - 1, k)] = Complex::new((j * (j + 1.0) - m(k) * (m(k) + 1.0)).sqrt(), 0.0);
+                    }
+                }
+                let jm = jp.adjoint();
+                let jx = (&jp + &jm) * Complex::new(0.5, 0.0);
+                let jy = (&jp - &jm) * Complex::new(0.0, -0.5);
+                let h = &jx * &jx * Complex::new(w[0], 0.0) + &jy * &jy * Complex::new(w[1], 0.0) + &jz * &jz * Complex::new(w[2], 0.0);
+                let ev = h.clone().symmetric_eigenvalues();
+                let n = d as f64;
+                let mean = ev.iter().sum::<f64>() / n;
+                let var = ev.iter().map(|e| (e - mean) * (e - mean)).sum::<f64>() / n;
+                let s = j * (j + 1.0);
+                let flat_mean = s * sw / 3.0;
+                let flat_var = s * s * (2.0 / 45.0) * (3.0 * sw2 - sw * sw);
+                assert!((mean / flat_mean - 1.0).abs() < 1e-12, "mean j={j}");
+                let law = 1.0 - 3.0 / (4.0 * s);
+                assert!((var / flat_var - law).abs() < 1e-10, "variance j={j}: {} vs {law}", var / flat_var);
+            }
+        }
+    }
 }
