@@ -249,6 +249,10 @@ class RateSchedule:
         """
         self.validate_span(dtau, nsteps)
         tau = self.tau0 + float(dtau) * np.arange(int(nsteps) + 1, dtype=float)
+        return self.sample_at(tau)
+
+    def sample_at(self, tau):
+        """Sample at absolute e-fold times, preserving the native rate and H units."""
         if self.mode == "lcdm":
             return np.ascontiguousarray(self.nu(tau)), 0.0
         return (np.ascontiguousarray(self.A_of(tau)),

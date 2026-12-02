@@ -511,7 +511,17 @@ pub fn collide_mode_b(
         Some(v) => aberration(ehat, &v),
     };
     let lw: Vec<f64> = (0..m_ang).map(|i| lw_phys[i] - 2.0 * dd[i].ln()).collect();
-    let delta: Vec<f64> = (0..m_ang).map(|i| (mu[i] * dd[i]).ln()).collect();
+    // Elastic angular scattering is diagonal in electron-frame frequency. The
+    // common origin of log(p') is free: only relative directional shifts mix
+    // momentum bins. Center the common grid to minimize the largest remap and
+    // preserve an isotropically redshifted spectrum without a radial round trip.
+    let mut delta: Vec<f64> = (0..m_ang).map(|i| mu[i].ln() + dd[i].ln()).collect();
+    let lower = delta.iter().copied().fold(f64::INFINITY, f64::min);
+    let upper = delta.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let origin = 0.5 * lower + 0.5 * upper;
+    for shift in &mut delta {
+        *shift -= origin;
+    }
     // 2. 공통 격자로 (방향별 ln q 시프트)
     let mut b = vec![0.0; m_ang * np_];
     let p = rad.p();
