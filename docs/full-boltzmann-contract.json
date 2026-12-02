@@ -1,6 +1,6 @@
 {
   "schema": "bass.full_boltzmann_contract/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "date": "2026-12-02",
   "status": "HANDOFF_DRAFT_NOT_IMPLEMENTED",
   "base_commit": "53f77b5d",
@@ -63,6 +63,17 @@
     "per_family_code_paths": "forbidden in physics kernels; allowed in test fixtures, coverage tables and documentation",
     "witness_only": ["III", "VI*_-1/9"]
   },
+  "targets": {
+    "source": "user decisions of 2026-12-02 15:15 KST (QUESTIONS.md Q1, Q2, Q3, Q5, Q7, Q8)",
+    "l_max": 2500,
+    "l_max_note": "CAMB level (CAMB set_for_lmax(2500)); applies to the mean sky, the isotropic C_l and the anisotropic covariance of both families",
+    "covariance_representation": "full band C_lm,l'm' for l <= l_full (TBD key IND-L decides l_full and L_max); bipolar A^{LM}_{ll'} with L <= L_max above l_full",
+    "band_limited_products": "forbidden: no product of either family may stop below l_max; Q completes its high-k path in plan task B2.1",
+    "exact_mode_bases": "required for every curved family (plan tasks B0.1, B1.1-B1.5); the guarded flat symbol remains a cross-check at high k (row XFS1)",
+    "ionization_ownership": "rec_bianchi and rei_bianchi compute x_e and T_b on a BASS background history; BASS exports the history and imports their tables through the exchange of plan task X3.2; BASS does not integrate ionization histories",
+    "performance": "PERF2: one complete product run of either family takes at most 10 times the CAMB reference run (same host, same thread count, SCI11-high accuracy settings, l_max)",
+    "theory_source": "BASS dossier Volume VIII (R162): Dropbox /dossier/ and repository copy research/r162_full_boltzmann_completion/theory/volume_VIII.tex; status D (derived), R (literature), O (open) per result"
+  },
   "solver_families": {
     "H": {
       "name": "hierarchy decomposition",
@@ -111,9 +122,15 @@
       {"id": "AP-T4", "name": "Q angular band limit", "indicator": "I_Q", "threshold_key": "IND-Q"},
       {"id": "AP-T5", "name": "linear perturbation sector", "rule": "defines the perturbation products; the background stays nonperturbative"},
       {"id": "AP-T6", "name": "cold Thomson scattering: no Kompaneets, Klein-Nishina or Faraday terms", "rule": "transport core freeze (STATE 87); lifting it needs approval"},
-      {"id": "AP-T7", "name": "external ionization history", "rule": "provenance and H(z) handshake (X3.1); FLRW tables are labelled controls"},
+      {"id": "AP-T7", "name": "external ionization history", "rule": "tables from rec_bianchi and rei_bianchi through the X3.2 exchange, with provenance, H(z) handshake and the X3.3 self-consistency loop; FLRW tables are labelled controls"},
       {"id": "AP-T8", "name": "perturbation initial data: local-frame MB95 growing mode plus constraint projection (R160 D7)", "rule": "initial-time independence (NUM8)"},
-      {"id": "AP-T9", "name": "polarized part of the moving-electron term acting on an anisotropic background brightness, O(beta Sigma P_bg), omitted in R160 D5.3", "rule": "to be removed by H4.2; Q linearizes the exact polarized kernel and carries it"}
+      {"id": "AP-T9", "name": "polarized part of the moving-electron term acting on an anisotropic background brightness, O(beta Sigma P_bg), omitted in R160 D5.3", "rule": "to be removed by H4.2; Q linearizes the exact polarized kernel and carries it"},
+      {"id": "AP-T10", "name": "bipolar truncation L <= L_max of the anisotropic covariance above l_full", "indicator": "I_L", "threshold_key": "IND-L"},
+      {"id": "AP-T11", "name": "truncation |mu| <= mu_max of the azimuthal index in the k-aligned frame of a mode", "indicator": "I_mu", "threshold_key": "IND-MU", "exact_for": ["FLRW scalar modes with mu_max = 0"]},
+      {"id": "AP-T12", "name": "truncation of the k-direction harmonics of the k-frame response (degree L_khat)", "indicator": "I_khat", "threshold_key": "IND-KHAT"},
+      {"id": "AP-T13", "name": "truncation of infinite-dimensional representation spaces of exact mode bases (II, VI0, VIII, class B)", "indicator": "I_rep", "threshold_key": "IND-REP"},
+      {"id": "AP-T14", "name": "ray-remainder expansion in the high-l projection and in the Q characteristic kernels: Taylor truncation of exp(i K.Delta) (dossier VIII Proposition 7.3)", "indicator": "I_Delta", "threshold_key": "IND-DELTA"},
+      {"id": "AP-T15", "name": "degree truncation of the smooth line-of-sight source factor (anisotropic redshift, local direction, screen transport) in the high-l projection", "indicator": "I_src", "threshold_key": "IND-SRC"}
     ],
     "allowed_numerics": [
       "IMEX ARK3(2)4L[2]SA with embedded error estimate (default)",
@@ -138,7 +155,7 @@
     "SCI9": {"quantity": "rotation covariance of responses (V11, fixed-step path)", "value": 1e-8, "status": "FIXED", "source": "R160 V11"},
     "SCI10": {"quantity": "B power of FLRW scalar modes relative to E", "value": 1e-12, "status": "PROVISIONAL", "source": "parity, roundoff"},
     "SCI11-low": {"quantity": "FLRW against CAMB for l = 2-30: max |TT/CAMB - 1|, max |EE/CAMB - 1|, max |TE - TE_CAMB|/sqrt(TT EE)", "value": [2.6e-3, 1.8e-3, 1.0e-3], "status": "FIXED", "source": "R161 C9, RESULTS/V8_IMEX_VS_CAMB.json (regression ceiling)"},
-    "SCI11-high": {"quantity": "FLRW against CAMB up to l_high", "value": null, "status": "TBD", "proposal": "1e-3 TT and EE, 1e-3 normalized TE, l <= 2000, CAMB accuracy boost >= 3, identical x_e table", "question": "Q2"},
+    "SCI11-high": {"quantity": "FLRW against CAMB for l = 2-2000: max |TT/CAMB - 1|, max |EE/CAMB - 1|, max |TE - TE_CAMB|/sqrt(TT EE); l = 2001-l_max measured and reported", "value": [1e-3, 1e-3, 1e-3], "status": "FIXED", "source": "user decision Q2 (2026-12-02): CAMB AccuracyBoost >= 3, lAccuracyBoost >= 3, identical x_e table and cosmology"},
     "SCI12": {"quantity": "Q-perturbation free streaming in FLRW against exp(-i kappa.e delta eta)", "value": null, "status": "TBD", "proposal": "10 rtol"},
     "SCI13": {"quantity": "tilted background: Codazzi flux balance and electron-frame equilibrium of the moving-electron kernel", "value": null, "status": "TBD"},
     "SCI14": {"quantity": "observer boost: exact D^4 aberration of a uniform sky against the analytic harmonic series", "value": null, "status": "TBD", "proposal": "1e-10 at beta = 1.23e-3 for l <= 8"},
@@ -161,14 +178,24 @@
     "XS1": {"quantity": "mean-sky a_lm, H against Q, all required families", "value": null, "status": "TBD"},
     "XM1": {"quantity": "per-mode sources, H against Q, inside the Q k-domain", "value": null, "status": "TBD"},
     "XM2": {"quantity": "E6 oracle: Q direct evolution to the observer against H line of sight, strong-shear Bianchi I, low k", "value": null, "status": "TBD"},
-    "XC1": {"quantity": "covariance C_lm,l'm', H against Q, l <= l_Q", "value": null, "status": "TBD"},
+    "XC1": {"quantity": "covariance C_lm,l'm' and bipolar coefficients, H against Q, up to l_max", "value": null, "status": "TBD"},
     "IND-H": {"quantity": "H truncation indicator threshold", "value": null, "status": "TBD"},
     "IND-Q": {"quantity": "Q band-limit indicator threshold", "value": null, "status": "TBD"},
     "IND-FS": {"quantity": "flat-symbol guard factor min |kappa|/||c|| (Engine::guard_flat_symbol)", "value": null, "status": "TBD"},
     "IND-MASK": {"quantity": "largest share of the FLRW-equivalent k-integral of a multipole carried by excluded labels before the multipole is masked", "value": null, "status": "TBD"},
     "PERF1": {"quantity": "mode cost relative to legacy Strang at equal accuracy", "value": 4.6, "status": "FIXED", "source": "R161 C9 regression ceiling", "target": {"value": null, "status": "TBD"}},
-    "PERF2": {"quantity": "wall time of one anisotropic covariance run on the reference host (12 physical cores)", "value": null, "status": "TBD", "question": "Q8"},
-    "REP1": {"quantity": "determinism", "value": "bitwise identical for repeated runs with the same thread count", "status": "PROVISIONAL"}
+    "PERF2": {"quantity": "wall time of one complete product run (background, mean sky, covariance to l_max) of either family divided by the wall time of the CAMB reference run (same host, same thread count, SCI11-high accuracy settings, l_max, unlensed scalar C_l); FLRW and every required family, untilted and tilted", "value": 10.0, "status": "FIXED", "source": "user decision Q8 (2026-12-02)"},
+    "REP1": {"quantity": "determinism", "value": "bitwise identical for repeated runs with the same thread count", "status": "PROVISIONAL"},
+    "SCI18": {"quantity": "exact mode bases: reduction to the flat-symbol results for FLRW and type I, and the Plancherel normalization of the covariance", "value": null, "status": "TBD", "proposal": "1e-12 relative"},
+    "SCI19": {"quantity": "ionization self-consistency loop: largest relative change of x_e between the last two iterations over the visibility windows", "value": null, "status": "TBD"},
+    "XFS1": {"quantity": "exact mode basis against the guarded flat symbol at high k: relative difference of mode sources, expected to fall like |c|/|kappa|", "value": null, "status": "TBD"},
+    "XHL1": {"quantity": "high-l covariance method against brute-force direction quadrature in the overlap l <= 64", "value": null, "status": "TBD"},
+    "IND-L": {"quantity": "bipolar truncation indicator threshold: share of bipolar power in the top two L bands", "value": null, "status": "TBD"},
+    "IND-MU": {"quantity": "azimuthal truncation indicator threshold: share of mode power at |mu| = mu_max", "value": null, "status": "TBD"},
+    "IND-KHAT": {"quantity": "k-direction harmonic truncation indicator threshold: share of response power in the top two degrees L_khat", "value": null, "status": "TBD"},
+    "IND-REP": {"quantity": "representation-space truncation indicator threshold for infinite-dimensional exact bases", "value": null, "status": "TBD"},
+    "IND-DELTA": {"quantity": "ray-remainder truncation indicator threshold: Taylor bound ||K.Delta||_inf^Q / Q! relative to the retained projection (dossier VIII Proposition 7.3)", "value": null, "status": "TBD"},
+    "IND-SRC": {"quantity": "source-factor degree truncation indicator threshold: share of the factor's power at the top retained degree", "value": null, "status": "TBD"}
   },
   "invariants": [
     {"id": "I1", "statement": "Gauss and Codazzi constraints hold initially and propagate", "rows": ["SCI3-init", "SCI3-bg", "SCI3-mode"]},
@@ -202,15 +229,15 @@
     {"sector": "background", "solver": "Q", "tilt": true, "families": "required", "status": "PARTIAL", "note": "moving electrons on Strang paths only", "until": "Q5.1"},
     {"sector": "background", "solver": "Q", "mode": "B", "families": "required", "status": "PARTIAL", "note": "Strang only", "until": "Q6.1"},
     {"sector": "mean_sky", "solver": "H", "tilt": false, "families": "required", "status": "SUPPORTED", "note": "perturb::los::mean_sky; not cross-checked", "until": "X5.1"},
-    {"sector": "mean_sky", "solver": "Q", "tilt": false, "families": "required", "status": "NOT_IMPLEMENTED", "until": "X5.1"},
+    {"sector": "mean_sky", "solver": "Q", "tilt": false, "families": "required", "status": "NOT_IMPLEMENTED", "until": "X5.1, X5.3 (l_max)"},
     {"sector": "perturbation", "solver": "H", "tilt": false, "families": ["FLRW", "I"], "status": "SUPPORTED", "note": "flat symbol exact"},
-    {"sector": "perturbation", "solver": "H", "tilt": false, "families": ["II", "VI0", "VII0", "VIII", "IX", "IV", "V", "VIh", "VIIh"], "status": "GUARDED", "note": "flat symbol; guard not enforced in quadrature", "until": "X6.1"},
+    {"sector": "perturbation", "solver": "H", "tilt": false, "families": ["II", "VI0", "VII0", "VIII", "IX", "IV", "V", "VIh", "VIIh"], "status": "GUARDED", "note": "flat symbol; guard not enforced in quadrature; target SUPPORTED through exact bases", "until": "X6.1 (guard); B0.1, B1.1-B1.5 (exact bases)"},
     {"sector": "perturbation", "solver": "H", "tilt": true, "families": "required", "status": "NOT_IMPLEMENTED", "until": "H6.1"},
-    {"sector": "perturbation", "solver": "Q", "tilt": false, "families": "required", "status": "NOT_IMPLEMENTED", "until": "Q7.1-Q7.5"},
+    {"sector": "perturbation", "solver": "Q", "tilt": false, "families": "required", "status": "NOT_IMPLEMENTED", "until": "Q7.1-Q7.5 (k <= k_Q), B2.1 (all k)"},
     {"sector": "perturbation", "solver": "Q", "tilt": true, "families": "required", "status": "NOT_IMPLEMENTED", "until": "Q9.1"},
     {"sector": "covariance", "solver": "H", "tilt": false, "families": ["FLRW"], "status": "SUPPORTED", "note": "validated for l <= 30 (SCI11-low)"},
-    {"sector": "covariance", "solver": "H", "tilt": false, "families": ["I", "II", "VI0", "VII0", "VIII", "IX", "IV", "V", "VIh", "VIIh"], "status": "UNSUPPORTED_FAIL_CLOSED", "note": "waits for E6 (R160 erratum) and the guard mask", "until": "H4.1, X6.1, H5.2"},
-    {"sector": "covariance", "solver": "Q", "tilt": false, "families": "required", "status": "NOT_IMPLEMENTED", "until": "Q8.1"}
+    {"sector": "covariance", "solver": "H", "tilt": false, "families": ["I", "II", "VI0", "VII0", "VIII", "IX", "IV", "V", "VIh", "VIIh"], "status": "UNSUPPORTED_FAIL_CLOSED", "note": "waits for E6 (R160 erratum) and the guard mask; l_max needs H5.3", "until": "H4.1, X6.1, H5.2, H5.3"},
+    {"sector": "covariance", "solver": "Q", "tilt": false, "families": "required", "status": "NOT_IMPLEMENTED", "until": "Q8.1, Q8.2 (l_max)"}
   ],
   "approval_boundary": [
     "merge into main or any integration branch",

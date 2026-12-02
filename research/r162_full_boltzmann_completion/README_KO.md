@@ -39,3 +39,11 @@ H4.1 (E6 explicit G_v), H6.1 · Q9.1 (tilted 섭동), B1.1 · B1.2 (VII0 · IX e
 ## 사용자 결정 대기 (QUESTIONS.md)
 
 ℓ 목표, CAMB 허용오차, exact basis 범위, massive ν, Q 고 k, Mode B 지위, 비등방 REC/REI 책임, 성능 예산, PR 대상, Strang 경로 존치, witness 처리.
+
+## R162b 갱신 (2026-12-02, 사용자 답변 및 15:22 요청 반영)
+
+- 사용자 결정: l_max = 2500 (모든 산출물), SCI11-high · PERF2 FIXED, 모든 곡률 family exact basis, band-limited 산출물 금지 (B2.1 필수), 이온화는 rec_bianchi · rei_bianchi 소유.
+- 유도: `theory/volume_VIII.tex` (dossier Volume VIII). 각 결과에 D (유도 완료) · R (문헌) · O (미해결) 표시, gate 표 포함. 수치 검증 스크립트 `theory/checks/`.
+- plan 57 task, 검증 행렬 63 행.
+- 열린 theory gate (D): H4.1 (transverse sector 는 VT9 pure-gauge test 로 판정), X5.3, B0.1, B1.1-B1.5 (VIII Plancherel 상수는 sum rule 로 고정), H5.3 · B2.1 의 Bianchi I 및 semidirect 부분.
+- 닫힌 gate (O): H6.1 · Q9.1 (tilted 섭동), IX · VIII 의 high-l. external gate: X3.3.

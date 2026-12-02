@@ -1,4 +1,4 @@
-# FULL-BOLTZMANN-CONTRACT v1.0 — completing the H and Q solver families
+# FULL-BOLTZMANN-CONTRACT v1.1 — completing the H and Q solver families
 
 Status: `HANDOFF_DRAFT_NOT_IMPLEMENTED` · date 2026-12-02 · base commit `53f77b5d`
 (branch `research/r161-cloud-approxfree-dual-20261202`) · round R162 (cloud, documents only).
@@ -48,7 +48,8 @@ section 7 hold for every cell that both families support.
 
 Q's perturbation and covariance products are band-limited (k <= k_Q, l <= l_Q) by the
 direction-grid resolution unless the optional integral-form node B2.1 lands
-(`QUESTIONS.md` Q5). H carries the products above l_Q.
+(`QUESTIONS.md` Q5). H carries the products above l_Q. (Superseded by section 14:
+every product of both families reaches l_max = 2500, and B2.1 is required.)
 
 ## 2. Solver families and owners
 
@@ -141,6 +142,8 @@ low k is the independent check (row XM2).
 5.4 Ionization. x_e and T_b enter as an `IonizationTable` with provenance. A table
 computed on the BASS background through the admitted REC/REI functions is the
 self-consistent input; an FLRW table is a labelled control (AP-T7, plan task X3.1).
+(Refined by section 14: rec_bianchi and rei_bianchi compute the tables from an exported
+BASS background history; BASS does not integrate ionization histories.)
 
 5.5 Outside this contract: Kompaneets, Klein-Nishina and Faraday terms (transport core
 freeze), massive neutrinos (`QUESTIONS.md` Q4), perturbations of the ionization fraction
@@ -169,7 +172,10 @@ whose effect vanishes under lmax refinement; flat-symbol labels on curved groups
 r = min |kappa|/||c||, exact for FLRW and type I); Q's angular band limit (I_Q); the
 linear perturbation sector; cold Thomson; the external ionization history; the MB95
 growing-mode initial data with constraint projection (initial-time independence); the
-omitted polarized moving-electron term of R160 D5.3, which task H4.2 removes.
+omitted polarized moving-electron term of R160 D5.3, which task H4.2 removes. Section 14
+adds AP-T10 to AP-T13 (bipolar truncation, azimuthal truncation in the k-aligned frame,
+k-direction harmonic truncation, representation-space truncation of exact bases). Section 14.1 adds AP-T14 (ray-remainder expansion of the high-l
+projection, I_Delta) and AP-T15 (source-factor degree, I_src).
 
 Allowed numerics: adaptive IMEX ARK3(2)4L[2]SA (default), ARS(2,2,2) where global stiff
 accuracy of stiffly slaved small components matters (R161 C9), ARS(4,4,3); the step
@@ -271,3 +277,72 @@ Pushing the working branch and opening or updating a draft PR are allowed
 ## 13. Change log
 
 - v1.0 (2026-12-02, R162): first version, written from the state at `53f77b5d`.
+- v1.1 (2026-12-02, R162b): user decisions of 15:15 KST (section 14): l_max = 2500,
+  SCI11-high and PERF2 FIXED, exact bases for every curved family, Q high k required,
+  ionization owned by rec_bianchi and rei_bianchi; AP-T10 to AP-T13; rows SCI18, SCI19,
+  XFS1, XHL1, IND-L, IND-MU, IND-KHAT, IND-REP.
+
+## 14. User decisions of 2026-12-02 15:15 KST (R162b)
+
+The user answered `QUESTIONS.md` Q1, Q2, Q3, Q5, Q7 and Q8. These decisions are part of
+the contract and need approval to change.
+
+1. Multipole range (Q1): l_max at the CAMB level, fixed as l_max = 2500 (CAMB
+   `set_for_lmax(2500)`), for the mean sky, the isotropic C_l and the anisotropic
+   covariance of both families. Above l_full the anisotropic covariance is delivered as
+   bipolar coefficients A^{LM}_{ll'} with L <= L_max (AP-T10); l_full and L_max follow from
+   the indicator I_L.
+2. FLRW acceptance (Q2): SCI11-high is FIXED at 1e-3 for TT, EE and the normalized TE,
+   l = 2-2000, against CAMB with AccuracyBoost >= 3 and lAccuracyBoost >= 3, identical x_e
+   table and cosmology; l = 2001-2500 is measured and reported.
+3. Mode bases (Q3): every curved family gets an exact mode basis (II, VI0, VII0, VIII, IX,
+   IV, V, VIh, VIIh). The covariance becomes a Plancherel integral over the unitary dual of
+   the group; infinite-dimensional representation spaces are truncated with the indicator
+   I_rep (AP-T13). The guarded flat symbol stays as a high-k cross-check (row XFS1).
+4. High k (Q5): no band-limited product in any solver path. Interpretation recorded in
+   `QUESTIONS.md`: every path that produces perturbation products (H, and Q Mode A) covers
+   the k range that l_max needs; Mode B carries no perturbation product in this program.
+   B2.1 is required and theory-gated; it may not switch representation at a time or
+   visibility threshold (AP-F5), so its representation must hold uniformly in time.
+5. Ionization (Q7): rec_bianchi and rei_bianchi compute x_e and T_b on a BASS background
+   history. BASS exports the history and imports their tables through the exchange of task
+   X3.2, iterates to self-consistency in task X3.3 (row SCI19), and never integrates an
+   ionization history itself. This program does not edit those repositories; changing
+   their pinned revisions in `_rustcore/Cargo.toml` still needs approval.
+6. Performance (Q8): PERF2 is FIXED. One complete product run of either family (background,
+   mean sky, covariance to l_max) takes at most 10 times the CAMB reference run on the same
+   host with the same thread count and the SCI11-high accuracy settings, for FLRW and every
+   required family, untilted and tilted. No physics approximation may be introduced to meet
+   it (AP-F9); representation truncations with indicators (AP-T10 to AP-T13) are allowed.
+   Tracking starts at M3 (task X9.0).
+
+Effects on section 1: Q is no longer band-limited; the definition of complete includes
+l_max = 2500 for every product, exact bases for every curved family and PERF2.
+
+### 14.1 Theory source after the 15:22 KST request (R162b)
+
+The user asked (2026-12-02 15:22 KST) that the derivations draw on the BASS dossier and that
+missing parts be derived and added to it. Dossier Volume VIII (R162; Dropbox `/dossier/`,
+repository copy `research/r162_full_boltzmann_completion/theory/volume_VIII.tex`) now holds
+them, each marked D (derived, with its check), R (literature) or O (open):
+
+- D: frame operators and the representation substitution, with the class-B shift
+  a_i (sections 1); exact bases for all semidirect families, IX and VIII (section 2; the
+  VIII Plancherel constants are R and fixed by the heat-kernel sum rule of row SCI18);
+  covariance and sky covariance in these bases (section 3); explicit G_t, G_v, the
+  spin-harmonic boost kernel, the collision covariance and the rearranged line of sight for
+  E6 (section 4); the exact linear response of polarized Thomson scattering to the electron
+  velocity on untilted and tilted backgrounds (section 5, checked numerically against the
+  exact boosted operator); the mean sky at any multipole by exact characteristics
+  (section 6); the high-l projection for Bianchi I and its formulation for the semidirect
+  families (section 7); the Volterra form of the Q characteristic solver (section 8).
+- O: tilted perturbations (section 9); the high-l projection and high-k kernels of IX and
+  VIII; the bandwidth bound of the semidirect covariance kernel; the transverse sector of
+  the E6 rearrangement at O(Sigma), which the pure-gauge test VT9 decides.
+
+Two tracked truncations follow from section 7 and are registered: AP-T14 (Taylor
+truncation of the ray remainder, indicator I_Delta, key IND-DELTA) and AP-T15 (degree of the
+smooth source factor, indicator I_src, key IND-SRC). Until the open items close, the IX and
+VIII anisotropic covariance stops at the multipole where the representation-block sum is
+affordable, and the product states that limit; this is a recorded gap against item 1 of
+this section, not a silent band limit.

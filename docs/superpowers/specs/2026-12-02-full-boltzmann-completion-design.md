@@ -103,7 +103,9 @@ signatures live (for l_grid = 64 roughly kappa delta eta <= 60, i.e. k up to a f
 per Mpc over the full history). Why: it reuses the Q background operators and needs no
 new theory. Cost if wrong: no Q covariance at high l. Alternative (optional node B2.1):
 an integral (characteristic) form in which only the l <= 2 sources and the matter sector
-are unknowns and free streaming is carried exactly along background rays.
+are unknowns and free streaming is carried exactly along background rays. (Since R162b,
+section 9, B2.1 is required: the discrete-ordinates engine covers low k and is the
+cross-check for the high-k path.)
 
 D5. Shared line of sight. Q hands the line of sight a `ModeRecord` built by quadrature
 projection of its grid fields onto spin harmonics up to `source_lmax` (exact for
@@ -295,3 +297,104 @@ in the commit where its rows pass.
 Kompaneets, Klein-Nishina and Faraday terms; massive neutrinos (unless `QUESTIONS.md` Q4
 says otherwise); perturbed ionization beyond n_e (1 + delta_b); lensing; nonlinear
 structure; GPU kernels; edits to rec_bianchi, rei_bianchi or `legacy/`; merges to `main`.
+
+## 9. Addendum R162b — user decisions of 2026-12-02 15:15 KST
+
+The user fixed six open points (contract section 14): l_max = 2500 for every product;
+SCI11-high at 1e-3 against CAMB for l <= 2000; exact mode bases for every curved family;
+high k required in every solver path; rec_bianchi and rei_bianchi own the ionization
+histories; one complete product run within 10 times the CAMB reference run. The decisions
+below extend D1-D13; where they conflict, these govern.
+
+D14. Covariance representation to l_max. The full band C_lm,l'm' (`covariance::Band`)
+stays the product for l <= l_full. Above l_full the product is the set of bipolar
+coefficients A^{LM}_{ll'} with L <= L_max, which grows linearly in l_max instead of
+cubically. The truncation in L is AP-T10, measured by I_L (share of bipolar power in the
+top two L bands); l_full and L_max follow from IND-L.
+
+D15. High-l anisotropic projection (theory gate T-HL; tasks H5.3, Q8.2). Brute-force
+quadrature over the wave direction needs of order l_max^2 directions per |k|, out of
+reach at l_max = 2500 and incompatible with PERF2. The derivation must give a projection
+that is exact in the background anisotropy and whose cost per |k| scales with the number
+of directions needed to resolve the smooth dependence of the k-frame response on the
+wave direction, not with l_max. Non-binding starting point for the research session: in
+the frame aligned with the wave vector the FLRW response has m = 0 only; an anisotropic
+background makes the k-frame response a smooth function of the direction with small
+azimuthal content |mu| <= mu_max (AP-T11) and low degree L_khat in the direction
+(AP-T12); writing the sky response as rotation matrices acting on k-frame coefficients
+turns the direction integral of the covariance into exact Wigner 3j sums; the ray
+geometry enters through the phase k.x along exact background rays, which may be factored
+into the FLRW phase and a smooth remainder whose harmonic content the same indicators
+control. The derivation must deliver the decomposition, the projection kernels that
+replace spherical Bessel functions on distorted rays, the indicators and a cost model.
+Acceptance: XHL1 (overlap l <= 64 against brute force), the FLRW limit identical to H5.1,
+calibrated I_L, I_mu, I_khat, and a PERF2 trajectory below the budget.
+
+D16. Exact mode bases (theory gates; tasks B0.1, B1.1-B1.5). Modes are labelled by the
+irreducible unitary representations of the simply connected group of each family; the
+frame derivative d of R160 D1 acts through the representation of the Lie algebra, so the
+R160 formulas carry over (they never reorder two derivatives); the covariance becomes a
+Plancherel integral over the unitary dual; the line of sight uses representation matrix
+elements along exact rays. Groups: VII0 and VI0 (unimodular semidirect products of R^2 by
+R), IX (SU(2), finite blocks), II (Heisenberg, Schrodinger representations and abelian
+characters), VIII (universal cover of SL(2, R)), class B (IV, V, VIh, VIIh:
+non-unimodular semidirect products with the modular function entering the Plancherel
+measure). Infinite-dimensional representation spaces are truncated with the indicator
+I_rep (AP-T13). B0.1 builds the framework and proves on FLRW and type I that it reproduces
+the flat symbol (SCI18); each group node adds its representations and shows the flat
+symbol approaching it as |c|/|kappa| falls (XFS1). The guard of X6.1 stays as the
+cross-check at high k.
+
+D17. Q at high k (task B2.1, required, theory gate). The discrete-ordinates engine of
+Q7 is band-limited by free streaming; B2.1 must reach every k that l_max needs, with one
+representation for the whole history (a change of representation at a time or
+visibility threshold would be an era switch, AP-F5). Non-binding candidates for the
+research session: a phase-factored grid field dJ = exp(-i Phi) g with Phi the streaming
+phase along the background characteristic; a two-component field (a collision-locked
+smooth part plus a phase-factored free-streaming part) whose split the equations
+themselves determine; the Volterra form for the l <= 2 sources and the matter sector.
+The projections the collision and gravity terms need reduce to the same Wigner and Gaunt
+sums as D15. Acceptance: XM1 against Q7 inside k_Q and against H above it, XC1 to l_max,
+PERF2.
+
+D18. Ionization exchange (tasks X3.2, X3.3). BASS writes a background history
+(`bass.background_history/v1`: eta, z, H, Sigma_ab, N_ab, A_a, the Omega of every
+species, the photon temperature, the photon anisotropy needed by the directional Sobolev
+escape, the baryon tilt) and reads an ionization table (`bass.ionization_table/v1`: x_e,
+T_b, helium fractions, provenance including the SHA-256 of the history it was computed
+from). The loop background, history, REC/REI, table, background repeats until SCI17 and
+SCI19 hold. The rec_bianchi and rei_bianchi work runs under their own plans; X3.2 writes
+the handoffs for those repositories, X3.3 waits on them (gate `external`).
+
+D19. Performance budget (PERF2; tasks X9.0, H3.2, X9.1, X9.2). The budget is a ratio to a
+CAMB run with the SCI11-high settings on the same host and thread count. Levers that
+keep the physics exact: the k-aligned frame with azimuthal truncation (H3.2), adaptive k
+sampling under error control, the high-l projection of D15, parallel scaling with fixed
+reduction order (X9.1), profiling and the cost model (X9.2). X9.0 measures the projected
+ratio at every gate from M3 on. If the projection after M4 exceeds twice the budget, the
+controller reports it and asks the user whether a GPU backend enters the scope (GPU is
+outside the current scope).
+
+D20. Mean sky to l_max (task X5.3). The observed homogeneous sky is the background
+distribution at the observer; its high-l structure (focusing in the open families) comes
+from the direction flow after the last epoch of strong scattering. The product pulls the
+brightness at a resolved epoch back through the exact characteristic map, integrates
+reionization scattering along each characteristic, and uses a family's representation
+only where its indicator shows it resolved. The `homogeneous_sky` rays stay the witness.
+
+New and changed tasks: X3.2, X3.3, X5.3, X9.0, H3.2, H5.3, Q8.2, X8.2, B0.1, B1.3, B1.4,
+B1.5, X9.2 (new); X3.1, H5.1, X9.1, B1.1, B2.1 (changed). Theory gates after R162b: H4.1,
+H5.3, H6.1, Q9.1, B0.1, B1.1-B1.5, B2.1; external gate: X3.3.
+
+D21. Theory source and gate status (15:22 KST request). Derivations live in dossier
+Volume VIII (R162; `research/r162_full_boltzmann_completion/theory/volume_VIII.tex`, mirrored
+in Dropbox `/dossier/`). Its gate table maps every theory-gated task to a section and a
+status. Open after R162b: tilted perturbations (H6.1, Q9.1); the high-l projection and the
+high-k characteristic kernels of IX and VIII (part of H5.3, Q8.2, B2.1, B1.2, B1.4); the
+bandwidth bound of the semidirect covariance kernel; the transverse sector of the E6
+rearrangement (VT9 decides). Volume VIII adds two tracked truncations, AP-T14 (I_Delta) and
+AP-T15 (I_src), and two findings that change the design: (i) the Bianchi I ray map is not
+linear in the observed direction, because the anisotropic redshift enters the coordinate
+velocity, so even type I needs the remainder expansion at high l; (ii) the exact modes of
+VI0, VIh with |h| < 1 and II are discrete along the group direction (pure point fibre
+spectra), which the flat symbol cannot represent.

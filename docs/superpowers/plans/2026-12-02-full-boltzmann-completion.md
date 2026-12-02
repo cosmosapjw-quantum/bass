@@ -31,6 +31,9 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Commits: one or more commits per task, message prefix `FBC <task id>: `. Push the working branch after each task. Implementers never dispatch subagents.
 - Results: every measured table lands in `research/r162_full_boltzmann_completion/RESULTS/` as JSON plus a short Markdown note with the exact command. Unrun checks are never reported as passed.
 - A task that owns a validation row changes that row's Status cell in `VALIDATION_MATRIX.md` from NEW to EXISTS when its test lands; no other edits to the matrix without a ruling.
+- Targets (user decisions of 2026-12-02, contract section 14): every product of both families reaches l_max = 2500 (CAMB level); SCI11-high is FIXED (1e-3 for TT, EE and normalized TE, l <= 2000, against CAMB with AccuracyBoost >= 3 and lAccuracyBoost >= 3); PERF2 is FIXED (one complete product run of either family at most 10 times the CAMB reference run on the same host and thread count); no product may be band-limited below l_max (Q reaches every k through B2.1); every curved family gets an exact mode basis (B0.1, B1.1-B1.5).
+- Ionization histories belong to rec_bianchi and rei_bianchi. BASS exports its background history and imports their tables through the X3.2 exchange; BASS never integrates an ionization history itself.
+- Theory source: derivations live in the BASS dossier (Dropbox `/dossier/`; repository copy `research/r162_full_boltzmann_completion/theory/volume_VIII.tex`), Volume VIII (R162) for the perturbation sector, exact bases, gauge, moving electrons, mean sky, characteristic form and high-l projection; Volumes I, II and VII for the homogeneous geometry, kinetic transport and observation. A theory-gated task checks the named Volume VIII section; a section marked [O] (open) there means the gate is still closed.
 
 ---
 
@@ -165,11 +168,30 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Create: `research/r162_full_boltzmann_completion/RESULTS/X3.1_ionization.md`
 
 **Interfaces:**
-- Produces: `handshake(table, background) -> Result<HandshakeReport, String>` (largest relative deviation of the table's stored H(eta) from the background over the visibility windows; FlrwControl tables pass with the control label); `compute(background) -> Result<IonizationTable, String>` when the admitted REC/REI functions allow it.
+- Produces: `handshake(table, background) -> Result<HandshakeReport, String>` (largest relative deviation of the table's stored H(eta) from the background over the visibility windows; FlrwControl tables pass with the control label). No `compute` here: rec_bianchi and rei_bianchi own the computation (user decision Q7; X3.2 defines the exchange).
 
 - [ ] Write failing tests: provenance round trip; the handshake rejects a BassBackground table whose stored H(eta) is perturbed by 1e-3; FlrwControl tables carry the label into the product; legacy tables keep their numbers bitwise.
-- [ ] Determine whether `microphysics::rec`, `microphysics::rei` or the witness chemistry (`homogeneous_sky::coupled`) can integrate x_e and T_b on a given background without editing the pinned crates. If yes, implement `compute` and test FLRW against the CAMB table of R160 (difference reported, not asserted). If no, write the gap to `X3.1_ionization.md` as a handoff to the REC/REI owner and keep FlrwControl as the labelled default.
+- [ ] Record in `X3.1_ionization.md` which background quantities the REC/REI side needs (input to X3.2) and keep FlrwControl as the labelled default until X3.3 closes.
 - [ ] Commit `FBC X3.1: ionization provenance and expansion handshake`.
+
+**Acceptance:** SCI17, REP2, SW4
+
+### Task X3.2: Ionization exchange with rec_bianchi and rei_bianchi
+
+**Milestone:** M0 · **Depends:** X3.1 · **Tier:** standard · **Reviewers:** task reviewer, scientific validator
+
+**Files:**
+- Create: `docs/schemas/bass_background_history_v1.json`, `docs/schemas/bass_ionization_table_v1.json`
+- Modify: `_rustcore/src/fullsky/ionization.rs` (export and import)
+- Create: `research/r162_full_boltzmann_completion/RESULTS/X3.2_handoff_rec_bianchi.md`, `research/r162_full_boltzmann_completion/RESULTS/X3.2_handoff_rei_bianchi.md`
+
+**Interfaces:**
+- Produces: `export_history(background, path) -> Result<String, String>` (returns the SHA-256 of the written history); `import_table(path, history_sha256) -> Result<IonizationTable, String>`.
+
+- [ ] Write failing tests: schema round trip of both files; `import_table` rejects a table whose provenance SHA-256 differs from the history it claims, or that lacks provenance, with an error naming the field (SW4); the FlrwControl path is unchanged.
+- [ ] Fields follow spec D18: the history carries eta, z, H, Sigma_ab, N_ab, A_a, the Omega of every species, the photon temperature, the photon anisotropy needed by the directional Sobolev escape and the baryon tilt; the table carries x_e, T_b, helium fractions and provenance.
+- [ ] The two handoff notes state, for the owners of rec_bianchi and rei_bianchi, the schemas, the loop of SCI17 and SCI19 and the acceptance they need to meet. BASS does not edit those repositories.
+- [ ] Commit `FBC X3.2: ionization exchange schemas and handoffs`.
 
 **Acceptance:** SCI17, REP2, SW4
 
@@ -388,6 +410,33 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 **Acceptance:** SCI14, XS1
 
+### Task X5.3: Mean sky to l_max by exact characteristics
+
+**Milestone:** M2 · **Depends:** X5.2 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator, numerical validator · **Gate:** theory (dossier VIII section 6, status D)
+
+**Files:**
+- Create: `_rustcore/src/fullsky/meansky_rays.rs`
+- Modify: `_rustcore/src/fullsky/run.rs`, `_rustcore/src/fullsky/product.rs`
+
+- [ ] Implement dossier VIII Proposition 6.1 per pixel: past characteristic, screen transport, the integral of kR - kappa D, and the gain from the nine-component rest-frame tensor M_{u,k}(s) supplied by the running family; start epoch in the opaque era with the e^{-tau} indicator; exact observer boost of X5.2 applied pointwise; spherical-harmonic transform to l_max.
+- [ ] Write failing tests: Bianchi I free streaming reproduces T(e) = T_i / chi(e) (SCI6); agreement with the H and Q mean sky for l up to their native l (XS1); pixel agreement with the `homogeneous_sky` rays witness; convergence in N_side and in the ray-grid interpolation (NUM6).
+- [ ] Commit `FBC X5.3: mean sky to l_max by exact characteristics`.
+
+**Acceptance:** XS1, SCI6, NUM6
+
+### Task X3.3: Self-consistent ionization from rec_bianchi and rei_bianchi
+
+**Milestone:** M2 · **Depends:** X3.2, X4.1 (H2.1 for tilted backgrounds) · **Tier:** standard · **Reviewers:** task reviewer, scientific validator · **Gate:** external (tables from rec_bianchi and rei_bianchi in `bass.ionization_table/v1`)
+
+**Files:**
+- Create: `scripts/fbc_ionization_loop.py`, `research/r162_full_boltzmann_completion/RESULTS/M2_ionization_loop.{json,md}`
+
+- [ ] Without tables from both external repositories, report BLOCKED (external) and keep FlrwControl as the labelled default.
+- [ ] With them: iterate background, history, REC/REI table, background until SCI17 and SCI19 hold; record the iteration count per family; FLRW against the CAMB x_e table of R160 (difference reported, not asserted).
+- [ ] Commit `FBC X3.3: self-consistent ionization loop`.
+
+**Acceptance:** SCI17, SCI19, REP2
+
 ### Task X6.2: Shared perturbation sector
 
 **Milestone:** M3 · **Depends:** X4.1 · **Tier:** most capable · **Reviewers:** task reviewer
@@ -438,15 +487,42 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 **Acceptance:** SCI7, PERF1, NUM4, SCI11
 
+### Task X9.0: PERF2 tracking from M3 on
+
+**Milestone:** M3 · **Depends:** H3.1 · **Tier:** standard · **Reviewers:** task reviewer, numerical validator
+
+**Files:**
+- Create: `scripts/fbc_perf_track.py`, `research/r162_full_boltzmann_completion/RESULTS/perf_tracking.{json,md}`
+
+- [ ] Measure the CAMB reference run once per host (SCI11-high settings, l_max = 2500, unlensed scalar C_l, same thread count as the product run).
+- [ ] At every milestone gate from M3 on, measure the cost components of the current product and project the full-run ratio with the cost model of dossier VIII section 7.4; append a row (date, commit, host, threads, projected ratio per family).
+- [ ] If the projection after M4 exceeds twice the PERF2 budget, the controller stops and asks the user whether a GPU backend enters the scope (spec D19).
+- [ ] Commit `FBC X9.0: PERF2 tracking`.
+
+**Acceptance:** PERF1, PERF2
+
+### Task H3.2: Wave-aligned frame with azimuthal truncation for H modes
+
+**Milestone:** M3 · **Depends:** H3.1, X6.1 · **Tier:** most capable · **Reviewers:** task reviewer, numerical validator, scientific validator
+
+**Files:**
+- Modify: `_rustcore/src/perturb/mode.rs`, `_rustcore/src/perturb/los.rs`
+
+- [ ] Evolve each H mode hierarchy in the frame aligned with its wave covector (the frame rotation adds exact coupling terms within each l); keep |mu| <= mu_max with indicator I_mu (dossier VIII Proposition 7.5).
+- [ ] Write failing tests: FLRW identical to H3.1 with mu = 0 only (SCI5); anisotropic Bianchi I converges in mu_max (NUM2) and calibrates I_mu (IND-MU); the cost reduction is recorded for X9.0 (PERF1).
+- [ ] Commit `FBC H3.2: wave-aligned frame with azimuthal truncation`.
+
+**Acceptance:** SCI5, NUM2, IND-MU, PERF1
+
 ### Task H4.1: E6 gauge-safe sources on an anisotropic background brightness
 
-**Milestone:** M3 · **Depends:** X6.2 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory
+**Milestone:** M3 · **Depends:** X6.2 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory (dossier VIII section 4: D; the transverse-sector bound is O and the pure-gauge test VT9 decides it)
 
 **Files:**
 - Modify: `_rustcore/src/perturb/los.rs` (source assembly), `_rustcore/src/perturb/mode.rs` (records the sources need)
-- Read: `research/r160_cloud_perturbed_lie_sky/THEORY.md` Phase 8c (E6), `research/r161_cloud_approxfree_dual/THEORY.md` T6
+- Read: dossier VIII section 4 (`research/r162_full_boltzmann_completion/theory/volume_VIII.tex`), `research/r160_cloud_perturbed_lie_sky/THEORY.md` Phase 8c (E6), `research/r161_cloud_approxfree_dual/THEORY.md` T6
 
-- [ ] Check that a written derivation of the explicit G_v for the spin-weighted variables exists (R161 T6 marks it open). If it does not, report NEEDS_CONTEXT; the controller writes `RESULTS/H4.1_to_research.md` (what is needed: G_t, G_v in the engine variables, the integrated-by-parts form of -4 (J_bg(e) - J0) Z_kk (khat.e)^2, the field redefinition) and continues with independent tasks.
+- [ ] The derivation is dossier VIII section 4 (R162): G_t and G_v of Proposition 4.2, the spin-harmonic boost kernel of Proposition 4.1, the collision covariance of Proposition 4.3 and the rearranged line of sight of Proposition 4.4 (form S_N term by term from N-frame variables; never subtract numerically). Only if a step there does not match the engine variables, report NEEDS_CONTEXT; the controller writes `RESULTS/H4.1_to_research.md` (what is needed: G_t, G_v in the engine variables, the integrated-by-parts form of -4 (J_bg(e) - J0) Z_kk (khat.e)^2, the field redefinition) and continues with independent tasks.
 - [ ] With the derivation: write failing tests: the spatial-gauge audit and the separate-universe gauge test within SCI8; FLRW unchanged within SCI11-low; the strong-shear Bianchi I response compared with a perturbative-in-Sigma calculation (recorded); XM2 after Q7.5.
 - [ ] Implement; commit `FBC H4.1: E6 gauge-safe sources`.
 
@@ -460,7 +536,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Modify: `_rustcore/src/perturb/mode.rs` (collision term), `_rustcore/src/perturb/los.rs` (source)
 - Modify: `docs/full-boltzmann-contract.json` (retire AP-T9 when the test passes)
 
-- [ ] Derive the O(beta Sigma P_bg) polarized part of D[J_bg; dv_b] by linearizing the exact polarized moving-electron kernel at v = 0.
+- [ ] Use dossier VIII Proposition 5.1: delta C_v[F] = kappa{[S, K^(k)_v] + (v.e)(1 - S)} F with the spin-harmonic kernel of Proposition 4.1 (numerically checked against the exact boosted operator there).
 - [ ] Write failing tests: FLRW bitwise unchanged (isotropic J_bg); Bianchi I: the linearized term against a finite difference of the exact kernel (Q3.1, Q5.1) at small dv within 1e-8 relative; total momentum transfer consistent with the drag (SCI4).
 - [ ] Commit `FBC H4.2: polarized moving-electron term`.
 
@@ -569,8 +645,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Create: `research/r162_full_boltzmann_completion/RESULTS/M4_flrw_cl.{json,md}`
 
 - [ ] Reproduce R161 V8 (l <= 30) within SCI11-low with the R161 command (`R160_LMAX=20 R160_KMAX=0.05 R160_KLIN=1e-3 R160_NLOG=120 R160_DK=3.6e-5`, `debug_flrw_cl`).
-- [ ] Run l_out = 60 with `R160_LOUT=60 R160_KMAX=0.1`, then extend toward the SCI11-high target (QUESTIONS Q1, Q2) with k-grid and line-of-sight settings chosen by convergence (NUM6).
-- [ ] Report the measured TT, EE, TE deviations per l band. SCI11-high carries a `question` field: it stays TBD until the user answers Q2; the controller reports, it does not set it.
+- [ ] Run l_out = 60 with `R160_LOUT=60 R160_KMAX=0.1`, then extend to l_out = 2500 (l_max, user decision Q1) with k-grid and line-of-sight settings chosen by convergence (NUM6).
+- [ ] Assert SCI11-high (FIXED: 1e-3 for TT, EE and normalized TE, l = 2-2000) against CAMB with AccuracyBoost 3 and lAccuracyBoost 3; report l = 2001-2500 per band.
 - [ ] Commit `FBC H5.1: high-l FLRW validation against CAMB`.
 
 **Acceptance:** SCI11, NUM6
@@ -615,6 +691,60 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 **Acceptance:** XC1, XNP1
 
+### Task B2.1: Q characteristic form for every k
+
+**Milestone:** M4 · **Depends:** Q7.5 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator, numerical validator · **Gate:** theory (dossier VIII section 8: D for Bianchi I and the semidirect formulation; O for IX and VIII)
+
+**Files:**
+- Create: `_rustcore/src/perturb/qintegral.rs`
+
+- [ ] Implement the Volterra integro-differential system of dossier VIII Proposition 8.1 for (delta M, Y) with one representation for the whole history (no switch at any time or opacity threshold, AP-F5); implicit collocation in s for the opaque era; Bianchi I kernels by the Bessel-Gaunt sums of Proposition 7.3 with the remainder bound (I_Delta).
+- [ ] Write failing tests: XM1 against Q7 inside k_Q and against H above it; FLRW transfer functions against H3.1; IND-DELTA calibrated.
+- [ ] Commit `FBC B2.1: Q characteristic form`.
+
+**Acceptance:** XM1, IND-DELTA
+
+### Task H5.3: High-l anisotropic covariance in H
+
+**Milestone:** M4 · **Depends:** H5.2, H3.2 · **Tier:** most capable · **Reviewers:** task reviewer, numerical validator, scientific validator · **Gate:** theory (dossier VIII section 7: D for Bianchi I and the semidirect formulation; O for IX and VIII)
+
+**Files:**
+- Create: `_rustcore/src/perturb/highl.rs`
+- Modify: `_rustcore/src/perturb/covariance.rs`, `_rustcore/src/fullsky/product.rs`
+
+- [ ] Implement dossier VIII Propositions 7.1-7.5: ray map in canonical coordinates, the split X = A n + Delta, the Bessel factor of exact argument with the Taylor remainder bound (I_Delta), the source factor (I_src), the wave-frame decomposition (I_mu, I_khat) and the bipolar assembly (I_L). Above l_full the product holds bipolar coefficients (spec D14).
+- [ ] Curved families use the guarded flat symbol here as a cross-check; their exact-basis projection arrives with B1.1-B1.5. IX and VIII stop at the multipole where the block sum is affordable and the product says so (dossier VIII section 7.6).
+- [ ] Write failing tests: XHL1 (l <= 64 against brute-force direction quadrature); FLRW identical to H5.1; small-shear Bianchi I bipolar coefficients linear in the shear (SCI5); indicator calibration (IND-L, IND-KHAT, IND-DELTA, IND-SRC); REP1.
+- [ ] Commit `FBC H5.3: high-l anisotropic covariance in H`.
+
+**Acceptance:** XHL1, SCI5, REP1, IND-L, IND-KHAT, IND-DELTA, IND-SRC
+
+### Task Q8.2: High-l covariance in Q
+
+**Milestone:** M4 · **Depends:** B2.1, H5.3, Q8.1 · **Tier:** most capable · **Reviewers:** task reviewer, numerical validator
+
+**Files:**
+- Modify: `_rustcore/src/fullsky/run.rs`, `_rustcore/src/fullsky/product.rs`
+
+- [ ] Feed the Q sources from B2.1 into the projection of H5.3; no product of Q stops below l_max.
+- [ ] Write failing tests: FLRW C_l of Q against H up to l_max (NUM6); XHL1; REP1.
+- [ ] Commit `FBC Q8.2: high-l covariance in Q`.
+
+**Acceptance:** XHL1, NUM6, REP1
+
+### Task X8.2: H-Q covariance agreement up to l_max
+
+**Milestone:** M4 · **Depends:** Q8.2, X8.1 · **Tier:** standard · **Reviewers:** task reviewer, numerical validator, scientific validator
+
+**Files:**
+- Create: `research/r162_full_boltzmann_completion/RESULTS/M4_HQ_covariance_lmax.{json,md}`
+- Modify: `_rustcore/tests/fbc_hq_covariance.rs`
+
+- [ ] Matrix: FLRW and Bianchi I up to l_max; VII0, V and IX with the guarded flat symbol up to the multipole each family reaches; XC1 = 3 x max refinement error; XNP1 at the covariance level for strong-shear Bianchi I.
+- [ ] Commit `FBC X8.2: H-Q covariance agreement up to l_max`.
+
+**Acceptance:** XC1, XNP1
+
 ### Task Q6.1: Q Mode B on IMEX
 
 **Milestone:** M5 · **Depends:** Q5.1 · **Tier:** most capable · **Reviewers:** task reviewer, numerical validator, scientific validator
@@ -629,12 +759,12 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 ### Task H6.1: Tilted perturbations in H
 
-**Milestone:** M5 · **Depends:** H2.2, H5.2 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory
+**Milestone:** M5 · **Depends:** H2.2, H5.2 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory (dossier VIII section 9: O; collision part D in section 5.2)
 
 **Files:**
 - Modify: `_rustcore/src/perturb/sector.rs`, `_rustcore/src/perturb/mode.rs`, `_rustcore/src/perturb/los.rs`
 
-- [ ] Check for a written linearization about a tilted background (generalizing R160 D3-D6). Without it, report NEEDS_CONTEXT; the controller writes `RESULTS/H6.1_to_research.md`.
+- [ ] Check dossier VIII section 9. Items (1)-(3) there are open in R162: report NEEDS_CONTEXT and the controller writes `RESULTS/H6.1_to_research.md` naming them. The moving-electron part is available (Proposition 5.2, exact in the background tilt).
 - [ ] With it: tests for constraint propagation (SCI3), superhorizon conservation in the zero-tilt limit (SCI15), FLRW continuity (SCI5).
 - [ ] Commit `FBC H6.1: tilted perturbations in H`.
 
@@ -642,71 +772,125 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 ### Task Q9.1: Tilted perturbations in Q
 
-**Milestone:** M5 · **Depends:** Q7.5, Q5.1, H6.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory
+**Milestone:** M5 · **Depends:** Q7.5, Q5.1, H6.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory (dossier VIII section 9: O)
 
 **Files:**
 - Modify: `_rustcore/src/perturb/qmode.rs`
 
-- [ ] Use the H6.1 linearization and the exact boosted kernel of Q5.1 linearized in the perturbed velocity; tests: XM1 and XC1 against H on tilted fixtures.
+- [ ] Use the H6.1 linearization and the exact boosted kernel of Q5.1 linearized in the perturbed velocity by dossier VIII Proposition 5.2; tests: XM1 and XC1 against H on tilted fixtures.
 - [ ] Commit `FBC Q9.1: tilted perturbations in Q`.
 
 **Acceptance:** XM1, XC1
 
-### Task B1.1: Exact mode basis for VII0
+### Task B0.1: Exact-basis framework
 
-**Milestone:** M5 · **Depends:** X6.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory
+**Milestone:** M5 · **Depends:** X6.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator, numerical validator · **Gate:** theory (dossier VIII sections 1 and 3, status D)
 
 **Files:**
-- Modify: `_rustcore/src/perturb/basis.rs`
+- Create: `_rustcore/src/perturb/repbasis.rs` (representation models: frame operators, fibre discretization over the causal window, sum rule, I_rep)
+- Modify: `_rustcore/src/perturb/basis.rs`, `_rustcore/src/perturb/algebra.rs`
 
-- [ ] Check for a written exact representation of d on E(2) (plane waves with the helical frame). Without it, NEEDS_CONTEXT and a to-research handoff.
-- [ ] With it: tests that VII0 labels are no longer guarded, continuity at N -> 0 (SCI5), exact eigen-relations to roundoff, and the flat symbol approaching the exact basis as |c|/|kappa| (NUM7).
-- [ ] Commit `FBC B1.1: exact mode basis for VII0`.
+- [ ] Implement the frame operators of dossier VIII Proposition 1.2 and the substitution of Proposition 1.3 for any model; the semidirect p-picture of Proposition 2.2 with M obtained from (N, A) through Lemma 2.1, not from a family switch (SW5).
+- [ ] Write failing tests: frame-operator commutators equal C^k_ij D_k to roundoff (SCI3); type I and FLRW reproduce the flat-symbol results to roundoff and pass the heat-kernel sum rule of Proposition 3.3 (SCI18); I_rep defined and reported (IND-REP).
+- [ ] Commit `FBC B0.1: exact-basis framework`.
 
-**Acceptance:** SCI3, SCI5, NUM7
+**Acceptance:** SCI3, SCI18, SW5, IND-REP
+
+### Task B1.1: Exact mode bases for VII0 and VI0
+
+**Milestone:** M5 · **Depends:** B0.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory (dossier VIII section 2.1, status D)
+
+**Files:**
+- Modify: `_rustcore/src/perturb/basis.rs`, `_rustcore/src/perturb/repbasis.rs`
+
+- [ ] Fibre operators of dossier VIII Propositions 2.2 and 2.3 for tr M = 0: VII0 (Hill operator, Floquet parameter) and VI0 (confining, pure point spectrum).
+- [ ] Write failing tests: VII0 labels no longer guarded; commutators to roundoff (SCI3); continuity at N -> 0 (SCI5); sum rule (SCI18); the flat symbol approaching the exact basis as |c|/|kappa| (XFS1, NUM7); the high-l projection of H5.3 extended to these families.
+- [ ] Commit `FBC B1.1: exact mode bases for VII0 and VI0`.
+
+**Acceptance:** SCI3, SCI5, SCI18, XFS1, NUM7
 
 ### Task B1.2: Exact mode basis for IX on SU(2)
 
-**Milestone:** M5 · **Depends:** B1.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory
+**Milestone:** M5 · **Depends:** B0.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory (dossier VIII section 2.2, status D)
 
 **Files:**
-- Modify: `_rustcore/src/perturb/basis.rs`, `_rustcore/src/perturb/algebra.rs`
+- Modify: `_rustcore/src/perturb/basis.rs`, `_rustcore/src/perturb/algebra.rs`, `_rustcore/src/perturb/repbasis.rs`
 
-- [ ] Check for the written SU(2) construction (Wigner D blocks, R161 P3, P3-C). Without it, NEEDS_CONTEXT and a to-research handoff.
-- [ ] With it: the existing test `bianchi_ix_laplacian_is_an_asymmetric_top_with_second_order_flat_defect` keeps passing; IX mode constraints within SCI3-mode for every j used; the IX low-l mask retires (NUM7).
+- [ ] Peter-Weyl blocks of dossier VIII Proposition 2.4 (frame operators -i E c J^(j), asymmetric-top Laplacian, volume 16 pi^2/(c1 c2 c3), half-integer j included).
+- [ ] Write failing tests: the existing test `bianchi_ix_laplacian_is_an_asymmetric_top_with_second_order_flat_defect` keeps passing; mode constraints within SCI3-mode for every j used (SCI3); sum rule (SCI18); XFS1; the IX low-l mask retires (NUM7). High l stops at the affordable block sum (dossier VIII section 7.6, open) and the product says so.
 - [ ] Commit `FBC B1.2: exact mode basis for IX`.
 
-**Acceptance:** SCI3, NUM7
+**Acceptance:** SCI3, SCI18, XFS1, NUM7
 
-### Task B2.1: Q integral form for unlimited k (optional)
+### Task B1.3: Exact mode basis for II (Heisenberg)
 
-**Milestone:** M5 · **Depends:** Q7.5 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** user decision Q5 and theory
+**Milestone:** M5 · **Depends:** B0.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory (dossier VIII section 2.1, status D)
 
 **Files:**
-- Create: `_rustcore/src/perturb/qintegral.rs`
+- Modify: `_rustcore/src/perturb/basis.rs`, `_rustcore/src/perturb/repbasis.rs`
 
-- [ ] Only after the user answers `QUESTIONS.md` Q5 with yes and a derivation exists: implement the characteristic (integral) form with l <= 2 sources and the matter sector as unknowns; tests: XM1 against Q7 inside k_Q and against H outside; XC1 to higher l.
-- [ ] Commit `FBC B2.1: Q integral form`.
+- [ ] Fibre operators of type II (oscillator, Landau levels |n_1 p_1|(2n+1) + p_1^2; Schrodinger representations).
+- [ ] Write failing tests: commutators (SCI3); sum rule (SCI18); flat symbol against the exact basis falls as |c|/|kappa| (XFS1); continuity at n_1 -> 0 (SCI5); the high-l projection of H5.3 extended to type II (NUM7).
+- [ ] Commit `FBC B1.3: exact mode basis for II`.
 
-**Acceptance:** XM1, XC1
+**Acceptance:** SCI3, SCI5, SCI18, XFS1, NUM7
+
+### Task B1.4: Exact mode basis for VIII
+
+**Milestone:** M5 · **Depends:** B0.1, B1.2 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory (dossier VIII section 2.3: K-type model D; Plancherel measure R with normalization fixed by the sum rule)
+
+**Files:**
+- Modify: `_rustcore/src/perturb/basis.rs`, `_rustcore/src/perturb/repbasis.rs`
+
+- [ ] K-type model of dossier VIII Proposition 2.5 (principal, complementary and discrete series of the universal cover); fix the Plancherel constants by the heat-kernel sum rule before any covariance is reported.
+- [ ] Write failing tests: commutators (SCI3); sum rule including the curvature term (SCI18); XFS1. High l stops at the affordable block sum (dossier VIII section 7.6, open) and the product says so.
+- [ ] Commit `FBC B1.4: exact mode basis for VIII`.
+
+**Acceptance:** SCI3, SCI18, XFS1
+
+### Task B1.5: Exact mode bases for IV, V, VIh and VIIh
+
+**Milestone:** M5 · **Depends:** B0.1, B1.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory (dossier VIII section 2.1, status D)
+
+**Files:**
+- Modify: `_rustcore/src/perturb/basis.rs`, `_rustcore/src/perturb/repbasis.rs`
+
+- [ ] Class-B fibre operators with the shift c_M = tr M / 2 (dossier VIII Propositions 2.2 and 2.3; continuous spectra above a^2, pure point spectrum for VIh with |h| < 1).
+- [ ] Write failing tests: commutators (SCI3); sum rule with the class-B curvature term (SCI18); XFS1; continuity at small structure constants (SCI5); the high-l projection of H5.3 extended to these families (NUM7).
+- [ ] Commit `FBC B1.5: exact mode bases for IV, V, VIh and VIIh`.
+
+**Acceptance:** SCI3, SCI5, SCI18, XFS1, NUM7
 
 ### Task X9.1: Parallel performance and deterministic reductions
 
-**Milestone:** M6 · **Depends:** X8.1 · **Tier:** standard · **Reviewers:** task reviewer, numerical validator
+**Milestone:** M6 · **Depends:** X8.2 · **Tier:** standard · **Reviewers:** task reviewer, numerical validator
 
 **Files:**
 - Modify: `_rustcore/src/perturb/covariance.rs`, `_rustcore/src/fullsky/run.rs`
 - Create: `research/r162_full_boltzmann_completion/RESULTS/M6_perf.{json,md}`
 
 - [ ] Rayon over labels with a fixed reduction order; thread-count control; a benchmark following the performance protocol of `docs/rust_first_runtime/SPEC.json` (strict single-thread and physical-12-thread strata).
-- [ ] Tests: REP1 bitwise at fixed thread count; PERF1 within its ceiling; PERF2 reported (TBD until the user answers Q8).
+- [ ] Tests: REP1 bitwise at fixed thread count; PERF1 within its ceiling; PERF2 measured against its FIXED ratio 10 (the campaign that closes any gap is X9.2).
 - [ ] Commit `FBC X9.1: parallel performance and deterministic reductions`.
 
 **Acceptance:** PERF1, PERF2, REP1
 
+### Task X9.2: Profiling campaign and cost model for PERF2
+
+**Milestone:** M6 · **Depends:** X9.1 · **Tier:** most capable · **Reviewers:** task reviewer, numerical validator
+
+**Files:**
+- Create: `research/r162_full_boltzmann_completion/RESULTS/M6_perf2.{json,md}`
+
+- [ ] Profile complete product runs; apply only levers that keep the physics exact (wave-aligned frame, adaptive k sampling under error control, the projection of H5.3, parallel scaling with fixed reduction order); record the PERF2 ratio for FLRW and every required family, untilted and tilted, against the X9.0 CAMB reference.
+- [ ] A ratio above 10 is reported as a failed row, never hidden by a physics approximation.
+- [ ] Commit `FBC X9.2: PERF2 campaign`.
+
+**Acceptance:** PERF2
+
 ### Task X10.1: Run API, coverage document and usage notes
 
-**Milestone:** M6 · **Depends:** X9.1 · **Tier:** standard · **Reviewers:** task reviewer
+**Milestone:** M6 · **Depends:** X9.2 · **Tier:** standard · **Reviewers:** task reviewer
 
 **Files:**
 - Create: `bianchi/fullsky.py`; Modify: `_rustcore/src/bindings.rs`
@@ -721,7 +905,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 ### Task X11.1: Final review, closeout and pull request
 
-**Milestone:** M6 · **Depends:** every non-optional task · **Tier:** most capable · **Reviewers:** final whole-branch review (superpowers final review and physmath-coding-harness:scientific-diff-reviewer)
+**Milestone:** M6 · **Depends:** every task that is not blocked by a theory or external gate (blocked nodes are recorded with their handoff) · **Tier:** most capable · **Reviewers:** final whole-branch review (superpowers final review and physmath-coding-harness:scientific-diff-reviewer)
 
 **Files:**
 - Create: `research/r162_full_boltzmann_completion/RESULTS/FBC_CLOSEOUT.md`

@@ -59,9 +59,20 @@ Non-negotiable:
   differ because H's truncation fails in the nonperturbative regime, H must flag the case
   or fail closed (row XNP1); Q need not match H there. A difference that survives
   refinement of both families is a defect until a derived term explains it.
-- Theory-gated tasks (H4.1 E6, H6.1, Q9.1, B1.1, B1.2, B2.1): if the derivation is not in
-  the repository, do not guess physics. Write `RESULTS/<ID>_to_research.md` as a
+- Theory-gated tasks (H4.1, X5.3, H5.3, B2.1, B0.1, B1.1-B1.5, H6.1, Q9.1): the derivations
+  are in dossier Volume VIII, `research/r162_full_boltzmann_completion/theory/volume_VIII.tex`
+  (also in Dropbox `/dossier/`), each marked D (derived), R (literature) or O (open), with a
+  gate table. Implement only what is marked D or R. For an O item (tilted perturbations;
+  IX and VIII at high l; the semidirect kernel bandwidth bound), or a step that does not
+  match the engine variables, do not guess physics: write `RESULTS/<ID>_to_research.md` as a
   to-research handoff and continue with the next task whose hard dependencies hold.
+- Targets (user decisions of 2026-12-02, contract section 14): l_max = 2500 for every
+  product of both families; SCI11-high FIXED at 1e-3 (TT, EE, normalized TE; l <= 2000;
+  CAMB AccuracyBoost >= 3, lAccuracyBoost >= 3); exact mode bases for every curved family;
+  no band-limited product (B2.1 is required); rec_bianchi and rei_bianchi own the
+  ionization history (X3.2 exchange, X3.3 external gate); PERF2 FIXED: one complete product
+  run within 10 times the CAMB reference run on the same host and threads. If the X9.0
+  projection after M4 exceeds 20, stop and ask the user about a GPU backend.
 - The witnesses (`_rustcore/src/homogeneous_sky/`, `bianchi/matter/`,
   `research/r161_cloud_approxfree_dual/scripts/p1_reference.py`) are read, not modified,
   unless a task says otherwise. Do not edit `legacy/`, rec_bianchi, rei_bianchi or their

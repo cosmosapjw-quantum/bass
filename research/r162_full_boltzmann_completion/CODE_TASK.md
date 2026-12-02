@@ -68,7 +68,8 @@ The program is done when:
 3. every validation row is EXISTS and passes at its tolerance; the only TBD keys left are
    those waiting for a user answer, each listed in the closeout;
 4. the consistency rows XB1-XB4, XS1, XM1, XC1 and XNP1 pass;
-5. SCI11-low still holds and SCI11-high is measured (and asserted if the user has set it);
+5. SCI11-low and SCI11-high (FIXED, user decision Q2) hold, and PERF2 (FIXED ratio 10) is
+   measured for every required family, untilted and tilted;
 6. the full regression and the traceability check are green, and
    `RESULTS/FBC_CLOSEOUT.md` exists.
 
@@ -90,3 +91,18 @@ editing `legacy/` or committing `project/`.
   `PLAN-H5-tilted.md`, `PLAN-H5d-boosted-quadrature.md`, `docs/Q-CONTRACT.md`.
 - Evidence: `research/r161_cloud_approxfree_dual/CODING.md` (C1-C10),
   `research/r161_cloud_approxfree_dual/RESULTS/`, `research/r160_cloud_perturbed_lie_sky/RESULTS/camb_xe_tb.txt`.
+
+
+## R162b addendum (user decisions of 2026-12-02 15:15 KST; dossier Volume VIII)
+
+Scope additions: products of both families to l_max = 2500 (mean sky by exact
+characteristics X5.3; high-l covariance H5.3, Q8.2, X8.2 with bipolar coefficients above
+l_full); the Q characteristic form for every k (B2.1, required); exact mode bases for every
+curved family (B0.1, B1.1-B1.5); the ionization exchange with rec_bianchi and rei_bianchi
+(X3.2, X3.3 with an external gate); PERF2 tracking and campaign (X9.0, X9.2); the
+wave-aligned frame for H modes (H3.2). The plan now has 57 tasks.
+
+Theory source: `theory/volume_VIII.tex` (dossier Volume VIII). Its O items stay theory gates:
+tilted perturbations, IX and VIII at high l (products stop at the affordable block sum and
+say so; QUESTIONS Q13), the semidirect kernel bandwidth bound, and the transverse sector of
+the E6 rearrangement (decided by the pure-gauge test VT9).

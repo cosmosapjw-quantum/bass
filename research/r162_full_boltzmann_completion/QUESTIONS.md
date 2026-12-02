@@ -83,3 +83,47 @@ Stay a frozen witness, or merge its features (live chemistry, massive species, f
 transport) into the canonical engines later?
 
 Ruling until answered: frozen witness; no merge in this program.
+
+## Answers of 2026-12-02 15:15 KST
+
+The user answered in one message (verbatim): "질문에 대한 답 1. \ell_max는 camb 수준
+2. 제안 수용 3. 모든 경우 4. high-k는 모든 모드에서 필수 5. rec_bianchi와 rei_bianchi 저장소
+6. camb의 10배 미만". The six items map to the questions as follows; the contract records
+them in section 14.
+
+- Q1 (multipole targets): "l_max는 camb 수준". l_max = 2500 for every product of both
+  families (CAMB `set_for_lmax(2500)`); the covariance is full-band up to l_full and
+  bipolar above (spec D14).
+- Q2 (SCI11-high): "제안 수용". The proposal is FIXED: 1e-3 for TT, EE and normalized TE,
+  l <= 2000, CAMB AccuracyBoost >= 3 and lAccuracyBoost >= 3, identical x_e and cosmology.
+- Q3 (exact bases): "모든 경우". Exact mode bases for every curved family (B0.1, B1.1-B1.5).
+- Q5 (Q at high k): "high-k는 모든 모드에서 필수". No band-limited product in any solver
+  path; B2.1 is required. Recorded interpretation: "every mode" means every path that
+  produces perturbation products (H and Q Mode A); Q Mode B carries no perturbation product
+  in this program. If the user meant Mode B as well, B2.1 extends to it.
+- Q7 (ionization): "rec_bianchi와 rei_bianchi 저장소". Those repositories own x_e and T_b;
+  BASS exports its background history and imports their tables (X3.2, X3.3).
+- Q8 (performance): "camb의 10배 미만". PERF2 is FIXED at a ratio of 10 against the CAMB
+  reference run on the same host and thread count with the SCI11-high settings.
+
+Q4, Q6, Q9, Q10 and Q11 are unanswered; their rulings stand.
+
+## Q12. Primordial operator on an anisotropic initial slice (new, R162b)
+
+Dossier VIII section 3.2: the initial field is taken with covariance
+P_zeta(-Laplacian of the initial slice). This reproduces P_zeta(k^2) in FLRW and Bianchi I,
+but it is a modelling choice: an anisotropic early phase may imprint a different operator.
+
+Ruling until answered: use P_zeta(-Laplacian(s_in)) and record the operator and the slice in
+the product provenance.
+
+## Q13. High l for IX and VIII (new, R162b)
+
+Dossier VIII section 7.6: the exact IX and VIII modes are representation blocks whose size
+grows like j^2 with j ~ l R_curv / r_*. For weakly curved models a block-by-block sum to
+l = 2500 is out of reach, and the observer-ball plane-wave dictionary that would replace it
+is not yet derived (status O).
+
+Ruling until answered: IX and VIII products stop at the multipole where the block sum is
+affordable and state that limit in the product; the guarded flat symbol stays as the
+high-l cross-check. The theory item stays open for a research round.

@@ -120,3 +120,66 @@ dependencies hold.
   decided by the user.
 - Consistency done: X4.1, X4.2, X5.1, X5.2, X7.1 and X8.1 complete with the XB, XS, XM,
   XC and XNP1 rows passing.
+
+## R162b update (user decisions of 2026-12-02 15:15 KST; dossier Volume VIII)
+
+This section supersedes the milestone table, the critical path and the gate notes above
+where they differ; `DAG.yaml` is updated accordingly and stays the machine authority.
+New nodes: X3.2, X3.3, X5.3, X9.0, H3.2, H5.3, Q8.2, X8.2, B0.1, B1.3, B1.4, B1.5, X9.2.
+Changed: B1.1 (VII0 and VI0), B1.2 (depends on B0.1), B2.1 (required, M4, theory gate),
+X9.1, X10.1 and X11.1 (dependencies). Theory references point to dossier Volume VIII
+(`theory/volume_VIII.tex`): D means derived there, O means open.
+
+```mermaid
+flowchart TD
+  X31[X3.1 ionization handshake] --> X32[X3.2 exchange schemas]
+  X32 --> X33[X3.3 ionization loop, external]
+  X41[X4.1 H-Q background matrix] --> X33
+  X52[X5.2 observer boost] --> X53[X5.3 mean sky to l_max, VIII s6 D]
+  H31[H3.1 mode cost] --> X90[X9.0 PERF2 tracking]
+  H31 --> H32[H3.2 wave-aligned frame]
+  X61[X6.1 basis and guard] --> H32
+  Q75[Q7.5 Q ModeRecord and LoS] --> B21[B2.1 Q characteristic form, VIII s8]
+  H52[H5.2 H covariance] --> H53[H5.3 high-l covariance H, VIII s7]
+  H32 --> H53
+  B21 --> Q82[Q8.2 high-l covariance Q]
+  H53 --> Q82
+  Q81[Q8.1 Q covariance] --> Q82
+  Q82 --> X82[X8.2 H-Q covariance to l_max]
+  X81[X8.1 H-Q covariance] --> X82
+  X61 --> B01[B0.1 exact-basis framework, VIII s1 s3 D]
+  B01 --> B11[B1.1 VII0 VI0, D]
+  B01 --> B12[B1.2 IX SU2, D]
+  B01 --> B13[B1.3 II, D]
+  B12 --> B14[B1.4 VIII, D and R]
+  B01 --> B14
+  B11 --> B15[B1.5 IV V VIh VIIh, D]
+  B01 --> B15
+  X82 --> X91[X9.1 parallel performance]
+  X91 --> X92[X9.2 PERF2 campaign]
+  X92 --> X101[X10.1 run API]
+  X101 --> X111[X11.1 closeout]
+  H22[H2.2 moving electrons H] --> H61[H6.1 tilted H, VIII s9 O]
+  H61 --> Q91[Q9.1 tilted Q, O]
+```
+
+| milestone | serial order | gate rows |
+|---|---|---|
+| M0 foundations | X0.1, X0.2, X0.3, X1.1, X1.2, X2.1, X3.1, X3.2 | SW1, SW2, SW3, SW4, SW7, REP2, REP3, SCI3, SCI17 |
+| M1 homogeneous parity, untilted | Q1.1, H1.1, Q2.1, H1.2, Q3.1, Q4.1, X4.1, X5.1 | as before |
+| M2 tilt, observer boost, mean sky, ionization loop | H2.1, H2.2, Q5.1, X4.2, X5.2, X5.3, X3.3 | XB4, SCI13, SCI14, XS1, SCI6, NUM6 |
+| M3 perturbation core | X6.2, X6.1, H3.1, X9.0, H3.2, H4.1, Q7.1, Q7.2, H4.2, Q7.3, Q7.4, Q7.5, X7.1 | as before |
+| M4 sky and covariance to l_max | H5.1, H5.2, Q8.1, X8.1, B2.1, H5.3, Q8.2, X8.2 | SCI11, NUM6, REP1, XC1, SCI5, XHL1, XM1 |
+| M5 extensions | Q6.1, B0.1, B1.1, B1.2, B1.3, B1.4, B1.5, H6.1, Q9.1 | SCI18, XFS1, SCI3 |
+| M6 release | X9.1, X9.2, X10.1, X11.1 | PERF1, PERF2, REP4, SW1, SW3 |
+
+Critical path (hard dependencies): X0.1, X0.2, X1.1, X1.2, X2.1, H1.1, H1.2, X4.1, X6.2,
+Q7.1, Q7.2, Q7.3, Q7.4, Q7.5, B2.1, Q8.2, X8.2, X9.1, X9.2, X10.1, X11.1.
+
+Gates after R162b. Theory gates whose derivation is now written (status D in Volume VIII):
+H4.1 (transverse sector decided by the pure-gauge test VT9), X5.3, B0.1, B1.1, B1.2, B1.3,
+B1.4 (Plancherel constants fixed by the sum rule), B1.5, and the Bianchi I and semidirect
+parts of H5.3 and B2.1. Still open (status O): tilted perturbations (H6.1, Q9.1), the
+high-l projection and the high-k characteristic kernels for IX and VIII, and the bandwidth
+bound of the semidirect covariance kernel. External gate: X3.3 waits on rec_bianchi and
+rei_bianchi. The controller records every blocked node with its handoff and continues.

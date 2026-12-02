@@ -52,7 +52,7 @@ Model tiers (always pass the model explicitly):
 ## 3. Per-task loop
 
 1. Pick the next task in execution order whose hard dependencies are complete in the
-   ledger. Skip B2.1 unless `QUESTIONS.md` Q5 is answered yes.
+   ledger. B2.1 is required since the user's answer to Q5 (R162b, section 12).
 2. Record BASE (`git rev-parse HEAD`).
 3. Extract the brief with the SDD `task-brief` script and the task ID (for example
    `X0.1`, `Q7.2`).
@@ -178,3 +178,35 @@ follows beyond the measurement).
 
 After a context loss, follow the SDD resuming reference: the ledger and `git log` are the
 record; never re-dispatch a task the ledger marks complete.
+
+## 12. R162b addendum (user decisions of 2026-12-02 15:15 KST; dossier Volume VIII)
+
+This section supersedes section 5's task list and the B2.1 rule of the per-task loop
+where they differ.
+
+Theory source. The derivations are in dossier Volume VIII
+(`theory/volume_VIII.tex`, also in Dropbox `/dossier/`). Each result is marked D (derived),
+R (literature) or O (open), and its gate table maps tasks to sections. The controller passes
+the section number to the implementer in the dispatch; the implementer reads that section
+only. A step that does not match the engine variables is a NEEDS_CONTEXT, not a guess.
+
+Theory-gated tasks and their status: H4.1 (section 4, D; transverse sector decided by the
+pure-gauge test VT9), X5.3 (section 6, D), H5.3 and B2.1 (sections 7 and 8, D for Bianchi I
+and the semidirect formulation, O for IX and VIII), B0.1 (sections 1 and 3, D), B1.1, B1.3
+and B1.5 (section 2.1, D), B1.2 (section 2.2, D), B1.4 (section 2.3, D; Plancherel constants
+fixed by the sum rule before any covariance), H6.1 and Q9.1 (section 9, O: they return
+NEEDS_CONTEXT and the controller writes the to-research handoff naming items (1)-(3) there).
+
+External gate. X3.3 waits on tables from rec_bianchi and rei_bianchi in
+`bass.ionization_table/v1`. Without them the ledger marks `BLOCKED (external)`, FlrwControl
+stays the labelled default, and the controller continues. The controller never edits those
+repositories.
+
+Performance tracking. X9.0 appends a PERF2 projection at every milestone gate from M3 on.
+If the projection after M4 exceeds 20 (twice the FIXED ratio), the controller stops and asks
+the user whether a GPU backend enters the scope (spec D19). This is a stop condition in
+addition to section 9.
+
+Targets. Every product reaches l_max = 2500; SCI11-high and PERF2 are FIXED; no product may
+be band-limited below l_max. IX and VIII stop at the affordable block sum and say so until
+the open item of Volume VIII section 7.6 closes (QUESTIONS Q13 ruling).

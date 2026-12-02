@@ -17,9 +17,9 @@ are `tests/file.py::name`.
 | SW1 | full regression green | `cargo test --release --locked` from `_rustcore`; `python -m pytest -q` | M0 baseline | structural | X0.1, X6.2, X11.1 | COMMAND |
 | SW2 | contract registry loads; schema and version pinned | `fullsky::contract::tests::fbc_contract_loads_and_matches_version`; `tests/test_fbc_contract.py::test_schema_version_status` | contract JSON | structural | X0.2 | NEW |
 | SW3 | matrix, JSON, plan and tests consistent | `python scripts/fbc_trace.py`; `tests/test_fbc_traceability.py` | this file | structural | X0.3, X11.1 | NEW |
-| SW4 | coverage enforced; unsupported cells fail closed | `fullsky::coverage::tests::fbc_coverage_matches_contract_rows`, `fullsky::coverage::tests::fbc_coverage_require_fails_closed`; fail-closed tests of X2.1, X3.1, X6.1, Q7.4 | contract section 9 | structural | X1.1, X2.1, X3.1, X6.1, Q7.4 | NEW |
-| SW5 | type dependence only through Lie data | family lint of `scripts/fbc_trace.py` | contract section 3 | structural | X0.3 | NEW |
-| SW6 | legacy and unchanged paths bit-identical | bitwise tests of Q1.1, H1.2, Q2.1, H2.1, Q5.1, Q6.1; `fbc_sector_extraction_is_bit_identical` | pre-change outputs | structural | Q1.1, H1.2, Q2.1, X6.2, H2.1, Q5.1, Q6.1 | NEW |
+| SW4 | coverage enforced; unsupported cells fail closed | `fullsky::coverage::tests::fbc_coverage_matches_contract_rows`, `fullsky::coverage::tests::fbc_coverage_require_fails_closed`; fail-closed tests of X2.1, X3.1, X6.1, Q7.4 | contract section 9 | structural | X1.1, X2.1, X3.1, X3.2, X6.1, Q7.4 | NEW |
+| SW5 | type dependence only through Lie data | family lint of `scripts/fbc_trace.py` | contract section 3 | structural | X0.3, B0.1 | NEW |
+| SW6 | legacy and unchanged paths bit-identical | bitwise tests of Q1.1, H1.2, Q2.1, H2.1, Q5.1, Q6.1; `fbc_sector_extraction_is_bit_identical` | pre-change outputs | structural | Q1.1, H1.2, Q2.1, H2.1, Q5.1, X6.2, Q6.1 | NEW |
 | SW7 | product schema and writer | `fullsky::product::tests::fbc_npy_writer_matches_numpy_golden`; `tests/test_fbc_product.py::test_npy_golden_roundtrip` | numpy NPY v1.0 | structural | X1.2, X5.1, H5.2, Q8.1, X10.1 | NEW |
 | SW8 | Python bindings equal Rust results | parity tests in `tests/test_fbc_q1_imex_binding.py` and later binding tests | Rust call | structural | Q1.1, Q3.1, Q4.1, X10.1 | NEW |
 
@@ -29,10 +29,10 @@ are `tests/file.py::name`.
 |---|---|---|---|---|---|---|
 | SCI1 | Chapman-Enskog benchmark B-P1 on every collision path | `kinetic::qevolve::tests::imex_mode_a_reproduces_chapman_enskog_where_strang_fails`, `perturb::background::tests::imex_background_reproduces_chapman_enskog`; new paths add theirs | R161 proposition 1 | SCI1 | Q1.1, Q3.1, H2.2, Q5.1, Q6.1 | EXISTS |
 | SCI2 | Q Mode A against the P1 reference | `tests/test_fbc_q1_imex_binding.py` | `research/r161_cloud_approxfree_dual/scripts/p1_reference.py` | SCI2 | Q1.1 | NEW |
-| SCI3 | constraints initially and along background and mode runs | X2.1 tests; `fbc_h_background_constraints_propagate`; ModeDiagnostics checks of Q7.2, X6.1, B1.1, B1.2, H6.1 | contract invariant I1 | SCI3-init, SCI3-bg, SCI3-mode | X2.1, H1.1, Q4.1, H2.1, X6.1, Q7.2, H6.1, B1.1, B1.2 | NEW |
-| SCI4 | conservation in collision and drag solves | grid conservation test of Q7.2; momentum test of H4.2 | exact | SCI4 | Q7.2, H4.2 | NEW |
-| SCI5 | continuity at FLRW | bipolar linearity of H5.2; B1.1; H6.1 | linear response | SCI5 | H5.2, H6.1, B1.1 | NEW |
-| SCI6 | collisionless Bianchi I against exact characteristics | rays test of X5.1 | `homogeneous_sky` `Field::Rays` | SCI6 | X5.1 | NEW |
+| SCI3 | constraints initially and along background and mode runs | X2.1 tests; `fbc_h_background_constraints_propagate`; ModeDiagnostics checks of Q7.2, X6.1, B1.1, B1.2, H6.1 | contract invariant I1 | SCI3-init, SCI3-bg, SCI3-mode | X2.1, H1.1, Q4.1, H2.1, X6.1, Q7.2, H6.1, B0.1, B1.1, B1.2, B1.3, B1.4, B1.5 | NEW |
+| SCI4 | conservation in collision and drag solves | grid conservation test of Q7.2; momentum test of H4.2 | exact | SCI4 | H4.2, Q7.2 | NEW |
+| SCI5 | continuity at FLRW | bipolar linearity of H5.2; B1.1; H6.1 | linear response | SCI5 | H3.2, H5.2, H5.3, H6.1, B1.1, B1.3, B1.5 | NEW |
+| SCI6 | collisionless Bianchi I against exact characteristics | rays test of X5.1 | `homogeneous_sky` `Field::Rays` | SCI6 | X5.1, X5.3 | NEW |
 | SCI7 | separate universe | `perturb::mode::tests::kappa_zero_mode_is_the_homogeneous_shear_response` | R161 proposition 4 | SCI7 | H3.1 | EXISTS |
 | SCI8 | spatial gauge and E6 gauge test | `perturb::mode::axial_followup_tests::finite_bi_pure_spatial_gauge_kinetic_cancellation`; H4.1 tests | R160 erratum E6 | SCI8 | H4.1 | EXISTS |
 | SCI9 | rotation covariance | `perturb::los::tests::rotation_by_one_ray_pixel_rotates_every_response`; rotated fixtures of X4.1 | R160 V11 | SCI9 | X4.1 | EXISTS |
@@ -43,19 +43,21 @@ are `tests/file.py::name`.
 | SCI14 | exact observer boost | `perturb::los::tests::small_boost_matches_first_order_aberration` (first order); tests of X5.2, H5.2 | Challinor and van Leeuwen 2002 | SCI14 | X5.2, H5.2 | EXISTS |
 | SCI15 | superhorizon conservation | `perturb::mode::tests::flrw_superhorizon_curvature_is_conserved_and_constraints_hold`; Q7.2 analogue | analytic | SCI15 | Q7.2, H6.1 | EXISTS |
 | SCI16 | line-of-sight closure against direct evolution | Q7.5 tests for Q and H | direct evolution on exact rays | SCI16 | Q7.5 | NEW |
-| SCI17 | ionization expansion handshake | X3.1 tests | background H(eta) | SCI17 | X3.1 | NEW |
+| SCI17 | ionization expansion handshake | X3.1 tests | background H(eta) | SCI17 | X3.1, X3.2, X3.3 | NEW |
+| SCI18 | exact bases reduce to the flat-symbol results in FLRW and type I; Plancherel and heat-kernel sum rules | B0.1 and B1.x tests (dossier VIII Proposition 3.3) | flat symbol; (4 pi eps)^(-3/2)(1 + R eps/6) | SCI18 | B0.1, B1.1, B1.2, B1.3, B1.4, B1.5 | NEW |
+| SCI19 | ionization self-consistency loop converged | X3.3 | previous iterate | SCI19 | X3.3 | NEW |
 
 ## Numerical
 
 | ID | check | method / test | reference | key | owner | status |
 |---|---|---|---|---|---|---|
 | NUM1 | IMEX order, slow-rate exactness, error control | `ode::imex::tests::imex_pairs_reach_their_classical_order`, `ode::imex::tests::imex_slow_rate_is_exact_for_every_stiffness`, `ode::imex::tests::error_control_tracks_tolerance_in_a_stiff_problem` | Kennedy-Carpenter; Ascher-Ruuth-Spiteri | NUM1 | X0.1 | EXISTS |
-| NUM2 | H lmax convergence and closure effect | H1.1 matrix; `fbc_h_closure_effect_vanishes_with_lmax`; X7.1 | refinement | NUM2 | H1.1, H1.2, X7.1 | NEW |
+| NUM2 | H lmax convergence and closure effect | H1.1 matrix; `fbc_h_closure_effect_vanishes_with_lmax`; X7.1 | refinement | NUM2 | H1.1, H1.2, H3.2, X7.1 | NEW |
 | NUM3 | Q angular and radial convergence; no split error | tests of Q2.1, Q7.1, X7.1, Q6.1 | refinement; Q-CONTRACT section 4 | NUM3 | Q2.1, Q7.1, X7.1, Q6.1 | NEW |
 | NUM4 | tolerance independence | H3.1 | rtol refinement | NUM4 | H3.1 | NEW |
 | NUM5 | stiffness sweep without a regime switch | Q7.2 | continuity in nu_0 | NUM5 | Q7.2 | NEW |
-| NUM6 | covariance quadrature convergence | H5.1, H5.2, Q8.1 | refinement | NUM6 | H5.1, H5.2, Q8.1 | NEW |
-| NUM7 | indicator calibration | H1.1, X4.1, X6.1, Q7.4, B1.1, B1.2 | measured errors | NUM7 | H1.1, X4.1, X6.1, Q7.4, B1.1, B1.2 | NEW |
+| NUM6 | covariance quadrature convergence | H5.1, H5.2, Q8.1 | refinement | NUM6 | X5.3, H5.1, H5.2, Q8.1, Q8.2 | NEW |
+| NUM7 | indicator calibration | H1.1, X4.1, X6.1, Q7.4, B1.1, B1.2 | measured errors | NUM7 | H1.1, X4.1, X6.1, Q7.4, B1.1, B1.2, B1.3, B1.5 | NEW |
 | NUM8 | initial-time independence | X7.1 | eta_ini moved one e-fold | NUM8 | X7.1 | NEW |
 
 ## Cross-family
@@ -67,23 +69,40 @@ are `tests/file.py::name`.
 | XB3 | H against Q, all families untilted, species and polarization | `fbc_hq_background_matrix_fast` | each other | XB3 | X4.1 | NEW |
 | XB4 | H against Q, tilted backgrounds | X4.2 tests | each other | XB4 | X4.2 | NEW |
 | XB5 | Q against the rays witness | X5.1 test | `homogeneous_sky` `Field::Rays` | XB5 | X5.1 | NEW |
-| XS1 | mean-sky a_lm, H against Q | tests of X5.1, X5.2 | each other | XS1 | X5.1, X5.2 | NEW |
-| XM1 | per-mode sources, H against Q | X7.1 (values recorded in Q7.x) | each other | XM1 | H4.2, Q7.2, Q7.3, Q7.5, X7.1, Q9.1, B2.1 | NEW |
+| XS1 | mean-sky a_lm, H against Q | tests of X5.1, X5.2 | each other | XS1 | X5.1, X5.2, X5.3 | NEW |
+| XM1 | per-mode sources, H against Q | X7.1 (values recorded in Q7.x) | each other | XM1 | H4.2, Q7.2, Q7.3, Q7.5, X7.1, B2.1, Q9.1 | NEW |
 | XM2 | E6 oracle: Q direct evolution against H line of sight | Q7.5 with H4.1 | Q direct evolution | XM2 | H4.1, Q7.5 | NEW |
-| XC1 | covariance, H against Q, l <= l_Q | X8.1 | each other | XC1 | X8.1, Q9.1, B2.1 | NEW |
-| XNP1 | nonperturbative regime: where H departs from Q, H flags or fails closed | X4.1, X4.2, X7.1, X8.1 | Q | structural | X4.1, X4.2, X7.1, X8.1 | NEW |
+| XC1 | covariance, H against Q, up to l_max | X8.1, X8.2 | each other | XC1 | X8.1, X8.2, Q9.1 | NEW |
+| XNP1 | nonperturbative regime: where H departs from Q, H flags or fails closed | X4.1, X4.2, X7.1, X8.1 | Q | structural | X4.1, X4.2, X7.1, X8.1, X8.2 | NEW |
+| XFS1 | exact basis against the guarded flat symbol at high k, difference falling as abs(c)/abs(kappa) | B1.x tests (dossier VIII Proposition 2.6) | flat symbol | XFS1 | B1.1, B1.2, B1.3, B1.4, B1.5 | NEW |
+| XHL1 | high-l projection against brute-force direction quadrature, l <= 64 | H5.3, Q8.2 (dossier VIII section 7) | quadrature | XHL1 | H5.3, Q8.2 | NEW |
 
 ## Reproducibility, performance, indicators
 
 | ID | check | method / test | reference | key | owner | status |
 |---|---|---|---|---|---|---|
-| REP1 | determinism at fixed thread count | tests of H5.2, Q8.1, X9.1 | repeated run | REP1 | H5.2, Q8.1, X9.1 | NEW |
-| REP2 | provenance in every product | tests of X1.2, X3.1 | `product.json` | structural | X1.2, X3.1 | NEW |
+| REP1 | determinism at fixed thread count | tests of H5.2, Q8.1, X9.1 | repeated run | REP1 | H5.2, Q8.1, H5.3, Q8.2, X9.1 | NEW |
+| REP2 | provenance in every product | tests of X1.2, X3.1 | `product.json` | structural | X1.2, X3.1, X3.2, X3.3 | NEW |
 | REP3 | environment receipt | `RESULTS/M0_baseline.json` | none | structural | X0.1 | COMMAND |
 | REP4 | every RESULTS file names its command; closeout | X10.1 test; X11.1 | none | structural | X10.1, X11.1 | NEW |
-| PERF1 | mode cost against legacy Strang at equal accuracy | H3.1, X9.1 | R161 C9 | PERF1 | H3.1, X9.1 | NEW |
-| PERF2 | wall time of one anisotropic covariance run | X9.1 | `docs/rust_first_runtime/SPEC.json` protocol | PERF2 | X9.1 | NEW |
+| PERF1 | mode cost against legacy Strang at equal accuracy | H3.1, X9.1 | R161 C9 | PERF1 | H3.1, X9.0, H3.2, X9.1 | NEW |
+| PERF2 | complete product run of either family over the CAMB reference run (FIXED ratio 10) | X9.0, X9.1, X9.2 | CAMB with SCI11-high settings, same host and threads | PERF2 | X9.0, X9.1, X9.2 | NEW |
 | IND-H | H truncation threshold | H1.1, X4.1 | NUM7 | IND-H | H1.1, X4.1 | NEW |
 | IND-Q | Q band-limit threshold | Q7.4 | NUM7 | IND-Q | Q7.4 | NEW |
 | IND-FS | flat-symbol guard factor | X6.1 | R160 E7 data | IND-FS | X6.1 | NEW |
 | IND-MASK | covariance mask threshold | X6.1, H5.2 | FLRW share | IND-MASK | X6.1, H5.2 | NEW |
+| IND-L | bipolar truncation threshold | H5.3 | L refinement | IND-L | H5.3 | NEW |
+| IND-MU | azimuthal (wave-frame) truncation threshold | H3.2, H5.3 | mu refinement | IND-MU | H3.2 | NEW |
+| IND-KHAT | wave-direction degree threshold | H5.3 | degree refinement | IND-KHAT | H5.3 | NEW |
+| IND-REP | representation-space truncation threshold | B0.1 | basis refinement | IND-REP | B0.1 | NEW |
+| IND-DELTA | ray-remainder expansion threshold (Taylor bound) | H5.3, B2.1 (dossier VIII Proposition 7.3) | Q refinement | IND-DELTA | B2.1, H5.3 | NEW |
+| IND-SRC | source-factor degree threshold | H5.3 | degree refinement | IND-SRC | H5.3 | NEW |
+
+
+## R162b addendum (user decisions of 2026-12-02 15:15 KST; dossier Volume VIII)
+
+Rows SCI18, SCI19, XFS1, XHL1, IND-L, IND-MU, IND-KHAT, IND-REP, IND-DELTA and IND-SRC are new;
+their keys are TBD in the contract JSON unless stated there. SCI11-high and PERF2 are FIXED
+(contract section 14). Owner cells were recomputed from the acceptance lines of the updated
+plan (57 tasks). The derivations behind SCI18, XFS1, XHL1 and the new indicators are in
+`theory/volume_VIII.tex`.
