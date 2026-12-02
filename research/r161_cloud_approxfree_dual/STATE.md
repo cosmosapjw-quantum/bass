@@ -74,3 +74,4 @@ visibility caps.
 | T0 | heads, cleanup, branch | T1 commit |
 | T1 | research contract | T1 commit |
 | T2 | evidence acquisition (E1-E10, conflicts X1-X5, gaps G1-G4) | T2 commit |
+| T3 | claim audit A1-A11; P1 part 1 (Chapman-Enskog viscosity, shear law, benchmark B-P1) | T3 commit |
