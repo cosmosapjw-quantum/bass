@@ -80,3 +80,4 @@ visibility caps.
 | T6 | Strang transfer (z/2)coth(z/2); IMEX transfer = 1; R3 withdrawn; P2 map; E6 mechanism; E7 scale | T6 commit |
 | T7 | verification design VT1-VT9 | T7 commit |
 | T8 | decision gate: promote ARK3(2)4L[2]SA IMEX, P1, Strang transfer; hold E6, P2 claim | T8 commit |
+| T9 | propositions 1-4; P3 part 1: Bianchi IX Laplacian = asymmetric top, flat-symbol variance defect 3/(4j(j+1)) | T9 commit |

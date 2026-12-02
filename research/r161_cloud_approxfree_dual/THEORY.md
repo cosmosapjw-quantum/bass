@@ -743,3 +743,92 @@ Separate dimensions, no aggregate score.
 | H14 E7 guard | V-E7 | crude bound | VT8 | over-restrictive cut | PROMOTE (guard), refine with P3 |
 | P1 Chapman-Enskog isotropization | T3, T4 | D + T to 2e-6 | fixture | none found | PROMOTE |
 | Strang transfer theorem (V-S1) | D + T | exact closed form | - | none found | PROMOTE |
+
+## T9 · Formalization of the promoted results and P3 part 1
+
+### Proposition 1 (Chapman-Enskog isotropization; D, T)
+
+Let a class A, non-tilted Bianchi background with vanishing Codazzi flux carry
+photons that scatter on cold electrons at rest in the frame with rate
+nu(eta) per e-fold, nu >> max(1, |Sigma|, |N|, |d ln nu/d eta|), with data on
+the collisional slow manifold. Then, to first order in 1/nu and to all orders
+in Sigma,
+
+  J = J0 [1 - (4/(f_2 nu)) Sigma_ab n^a n^b],   E_2 = (sqrt(6)/4) T_2,
+  Pi^gamma_ab = -(8/5) (Omega_gamma/(f_2 nu)) Sigma_ab,
+  d ln(a^4 rho_gamma)/d eta = (16/5) Sigma^2/(f_2 nu),
+
+f_2 = 3/4 (polarized Thomson), 9/10 (unpolarized), 1 (isotropic scattering).
+Proof: T3 (transport of an isotropic brightness is the exact quadrupole
+-4 J0 Sigma_nn; inversion of the collision block). Numerical confirmation to
+2e-6: T4.
+
+### Proposition 2 (Strang transfer function; D, T)
+
+For the relaxation pair v' = -sigma u, u' = sigma v - lambda u with constant
+coefficients, the Strang map with exact half-step collisions and exact
+transport has the slow rate mu_S = mu R_S(lambda h) + O(sigma^4),
+R_S(z) = (z/2) coth(z/2). Proof: V-S1. Corollary: an exact-collision Strang
+integrator of a kinetic equation reproduces a Chapman-Enskog transport
+coefficient only for lambda h << 1; for lambda h >> 1 it replaces the
+relaxation time by h/2.
+
+### Proposition 3 (slaved fixed point of IMEX stages; D, T)
+
+Let an IMEX Runge-Kutta pair (A^E, b^E; A^I, b^I) satisfy sum b^E = sum b^I = 1
+and equal abscissae c^E = c^I. Apply it to the same pair with the coupling
+explicit and the relaxation implicit, from u_n = u* = sigma v/lambda. To
+O(sigma^2), every stage value equals u* and u_{n+1} = u*, and
+v_{n+1} = v_n (1 - h sigma^2/lambda); the slow rate is exact at O(sigma^2) for
+every z = lambda h, R(z) = 1.
+Proof: with V_j = v + O(sigma^2) and U_j = u* for j < i, stage i reads
+U_i (1 + z a^I_ii) = u* + h sigma v c^E_i - z u* (c^I_i - a^I_ii)
+= u* (1 + z a^I_ii) + z u* (c^E_i - c^I_i); the last term vanishes. The update
+gives u_{n+1} = u* + h sigma v - z u* = u* and the stated v_{n+1}.
+ARS(2,2,2), ARS(4,4,3) and ARK3(2)4L[2]SA all have c^E = c^I (V-S2 check:
+R = 1 to 1e-5 for z <= 1e3). For non-autonomous coefficients the remaining
+error is the ordinary truncation error of the pair (T6 table), not a
+transport-coefficient defect.
+
+### Proposition 4 (separate universe, class A; D, test pending)
+
+At kappa = 0 the R160 perturbation system equals the linearization, at fixed
+synchronous proper time, of the homogeneous class A Einstein-Boltzmann system
+with respect to its initial data within the same group; its pure-gauge
+directions are the symmetric parts of the derivations of the Lie algebra and
+the time shift; the map of V-P2 relates the variables. Status: structural
+argument; VT7 decides.
+
+### P3 part 1 · Bianchi IX harmonics as an asymmetric top (D, T)
+
+On Bianchi IX the spatial sections are SU(2) and the left-invariant frame
+fields X_a act on the Wigner functions D^j_{m m'} through the right-regular
+representation, X_a ~ -i J_a on the m' index, with [J_a, J_b] = i eps_abc J_c
+(structure constants normalized to n = 1). For a diagonal left-invariant
+metric with scale factors a_a, the scalar Laplacian in the spin-j block is
+
+  Delta_j = -sum_a J_a^2 / a_a^2,
+
+the Hamiltonian of a quantum asymmetric rigid rotor with moments of inertia
+a_a^2/2. The flat symbol replaces J_a by a commuting vector kappa_a with
+|kappa|^2 = j(j+1), i.e. it is the classical rotor. Exact result: with
+w_a = 1/a_a^2 and E = sum_a w_a J_a^2,
+
+  tr_j E / (2j+1) = (j(j+1)/3) sum_a w_a                     (flat: identical),
+  Var_j(E) / Var_flat(E) = 1 - 3 / (4 j (j+1))               (any w_a),
+
+where Var_flat is the variance of sum_a w_a kappa_a^2 for kappa uniform on the
+sphere of radius sqrt(j(j+1)). Proof: tr J_a^4/(2j+1) = s(3s-1)/15 and, for
+a != b, tr J_a^2 J_b^2/(2j+1) = s(2s+1)/30 with s = j(j+1), against the
+classical s^2/5 and s^2/15; the difference of second moments is
+-(s/30)(3 sum w^2 - (sum w)^2) while Var_flat = (2 s^2/45)(3 sum w^2 -
+(sum w)^2). Numerical diagonalization confirms -3/4 for j = 1 ... 64,
+half-integer j, and three anisotropies (scripted check in this phase's log).
+
+Consequence for E7: spectral (trace) quantities of the scalar problem carry a
+flat-symbol defect of second order, (3/4)(|c|/kappa)^2 with j ~ kappa/|c|,
+whereas mode-level quantities carry the first-order defect seen in R160
+(V-E7). Conjecture P3-C: covariance-level CMB quantities, which are traces
+over modes, inherit the second-order defect; this requires the same analysis
+for the kinetic operator (streaming along n couples the spin-j block to the
+direction sphere), which is the next step of P3.
