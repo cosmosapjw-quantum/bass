@@ -26,3 +26,7 @@ At e=0 the pure redshift has g=1, at μ=0 g=e^(−e), at μ=1 g=e^(2e); the resp
 ## R7 · measure redshift moments with independent angular quadrature
 
 See redshift_check.py and REDSHIFT.json. Centered amplitudes ±2e−4 distinguish the odd slope and even remainder on 128 Gauss directions. The exact photon-number identity ⟨g³⟩=det(D)^−1/2=1 follows by radial integration of exp(−pᵀDp); D=diag(e²ᵉ,e²ᵉ,e⁻⁴ᵉ). Quadrature tests it up to |e|=.2. The second-order term in g⁴ has coefficients (8/5,40/7,864/35).
+
+## R8 · classify what the boundary and node checks can establish
+
+The determinant identity and finite-amplitude coefficients are derived and quadrature-checked. Primary-source evidence covers anisotropic null redshift and transport. Original parent and polarized receiver require C-stage measurements. Fixed source mesh yields only a paired local increment, and an unresolved general temporal gauge forbids an anisotropic C_l admission. Independent cross-lane comparator will bind finite-BI transport and hierarchy to common IC and same observer.
