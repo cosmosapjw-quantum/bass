@@ -119,3 +119,132 @@ checked; P2 and P3 are at least formulated with a stated check.
 
 Push to the round branch after every phase (granted in the request). No force
 push, no merge into `main`, no hook bypass, no modification of REC/REI.
+
+## T2 · Evidence acquisition
+
+Sources were read at abstract or table level on 2026-12-02 through web search
+and fetch. Audit status per item: I (imported, abstract or table level), A
+(recalled, to be verified by a test), T (verified here).
+
+### Source map
+
+E1. H. Sletmoen, SymBoltz.jl, arXiv:2509.24740 (v3, Feb 2026). The solver
+avoids the approximation schemes CLASS-type codes use to remove stiffness
+(tight coupling, ultrarelativistic fluid, radiation streaming, non-cold dark
+matter fluid, Saha); implicit solvers integrate the full stiff equations at
+all times; performance stays comparable through high-order implicit methods;
+agreement with established codes is quoted at 0.1% for standard precision.
+The paper credits PyCosmo with the first full-stiff implicit integration.
+Status I. Role: design target. BASS does not adopt symbolic Jacobians; it
+uses the known structure of the stiff part instead (T4).
+
+E2. L. Pareschi, G. Russo, J. Sci. Comput. (2005), arXiv:1009.2757. Strang
+splitting applied to hyperbolic systems with relaxation reduces to first order
+when the problem becomes stiff; IMEX Runge-Kutta schemes with an L-stable DIRK
+implicit part are asymptotic preserving in the zero-relaxation limit. Status
+I. The R160 measurement V4' (violation ratio 4 for 4x substeps) is consistent
+with the first-order statement (T, R160).
+
+E3. S. Boscarino, L. Pareschi, G. Russo, SIAM J. Sci. Comput. (2013),
+arXiv:1110.4375. ARS(2,2,2) and ARS(4,4,3) are globally stiffly accurate
+(last rows of both tableaux equal their weights) and satisfy the additional
+diffusion-limit conditions. Status I.
+
+E4. J. Hu, R. Shu, arXiv:2306.08742 (2023). For linear hyperbolic relaxation
+systems, type CK, implicitly stiffly accurate IMEX-RK schemes that admit a
+matrix M with their conditions (M1), (M2) are uniformly stable and uniformly
+accurate: the error bound holds for every relaxation parameter, without order
+reduction, given consistent initial data. ARS(2,2,2) and ARS(4,4,3) are
+uniformly second order; ARS(4,4,3) is not uniformly third order in the
+intermediate regime; their BHR(5,5,3)* variant is uniformly third order.
+Status I.
+
+E5. C. A. Kennedy, M. H. Carpenter, Appl. Numer. Math. 44 (2003) 139,
+ARK3(2)4L[2]SA. Coefficients taken from the SUNDIALS/ARKODE Butcher-table
+appendix (ARKODE_ARK324L2SA_ERK_4_2_3 and _DIRK_4_2_3): c = (0,
+1767732205903/2027836641118, 3/5, 1), diagonal gamma =
+1767732205903/4055673282236, shared weights b and embedding b-tilde. Status I
+(table). From the tables (D): the implicit part is stiffly accurate (its last
+row equals b) but the explicit last row differs from b, so the pair is not
+globally stiffly accurate, and the first implicit column is nonzero
+(a_21 = gamma), i.e. type CK-ESDIRK with an explicit first stage that still
+receives an implicit increment in later stages.
+
+E6. U. Ascher, S. Ruuth, R. Spiteri, Appl. Numer. Math. 25 (1997) 151.
+ARS(2,2,2): gamma = 1 - sqrt(2)/2, delta = 1 - 1/(2 gamma) (I via E4).
+ARS(4,4,3) coefficients are recalled (A): implicit c = (0, 1/2, 2/3, 1/2, 1)
+with rows (0), (0,1/2), (0,1/6,1/2), (0,-1/2,1/2,1/2), (0,3/2,-3/2,1/2,1/2);
+explicit rows (1/2), (11/18,1/18), (5/6,-5/6,1/2), (1/4,7/4,3/4,-7/4); both
+weight vectors equal the last rows. A hand check of the classical order
+conditions to third order passes for both tableaux (D); coupling conditions
+and the convergence order are left to the C2 unit test.
+
+E7. Photon viscosity. Hu and Sugiyama, astro-ph/9510117, and the 1996 review
+astro-ph/9511130: Kaiser (1983) showed the quadrupole generation factor
+f_2 = 9/10 from the angular dependence of Thomson scattering and f_2 = 3/4
+with polarization; the tight-coupled quadrupole is Theta_2 =
+tau'^{-1} f_2^{-1} (2/3) k Theta_1 in their conventions. The damping
+coefficient is 8/9 without and 16/15 with polarization (Weinberg 1971, Kaiser
+1983, as quoted in arXiv:2505.22242). Bertschinger, astro-ph/0202215: the
+slaved photon shear is tau_c (16/45) u_gamma. Status I; P1 rederives the
+coefficient in BASS conventions. The local Q dual tests use the unpolarized
+factor 0.9 deliberately.
+
+E8. Bianchi I perturbation theory. T. S. Pereira, C. Pitrou, J.-P. Uzan,
+JCAP 0709 (2007) 006: gauge-invariant (generalised Bardeen) variables on a
+Bianchi I background with a decomposition relative to the wave vector and its
+time dependence. A. E. Gumrukcuoglu, C. R. Contaldi, M. Peloso, JCAP 0711
+(2007) 005: axisymmetric Bianchi I with removal of gauge and non-dynamical
+modes. Status I. Role: E6 and P2.
+
+E9. R. W. Scholtens, M. Seri, H. Waalkens, R. van de Weygaert,
+arXiv:2604.19706 (part II of a series; part I arXiv:2408.04938). Linear
+perturbations of general Bianchi models in a symmetry-adapted frame, 1+3
+language, Newtonian gauge, fluids only; no kinetic matter and no mode
+decomposition on non-abelian groups; computations specialise to Bianchi I.
+Status I. Role: confirms gaps G2 and G3; offers a Newtonian-gauge comparison
+point for E6.
+
+E10. Separate universe. L. Dai, E. Pajer, F. Schmidt, JCAP 1510 (2015) 059:
+the separate-universe picture holds on scales larger than the sound horizons
+of all components and relates to the synchronous-comoving gauge. W. Hu,
+A. Joyce, arXiv:1612.02454: the local expansion and curvature match a
+separate universe when the lapse perturbation vanishes (synchronous
+observers). Anisotropic (tidal) separate universes: A. S. Schmidt et al.,
+arXiv:1803.03274; S. Masaki, T. Nishimichi, M. Takada, arXiv:2003.10052;
+K. Akitsu, Y. Li, T. Okumura, arXiv:2011.06584. A long tidal mode is absorbed
+in an anisotropic (Bianchi I type) local expansion. Status I. Role: P2, S5.
+
+### Lineages
+
+L1 (stiff kinetic integration): Strang with exact relaxation (E2, first
+order when stiff) -> IMEX-RK, AP (E2, E3) -> uniform accuracy for linear
+relaxation (E4) -> cosmology: implicit full-stiff integration (E1, PyCosmo).
+L2 (photon viscosity): Weinberg 1971 -> Kaiser 1983 polarization factor ->
+tight-coupling expansions in Boltzmann codes (E7).
+L3 (anisotropic perturbations): Bianchi I gauge-invariant theory (E8) ->
+general-Bianchi Newtonian gauge, fluids (E9); kinetic matter on non-abelian
+groups absent.
+L4 (separate universe): isotropic synchronous-comoving matching (E10) ->
+tidal separate universe as Bianchi I (E10).
+
+### Conflict matrix
+
+| id | tension | resolution or test |
+|---|---|---|
+| X1 | Strang is formally second order; E2 and V4' show first order when stiff | regime dependence; derived in T6, measured in C1 |
+| X2 | Q dual tests use f_2 = 0.9 (unpolarized); H uses polarized Thomson (f_2 = 3/4) | not a contradiction; comparisons must fix one collision model (S4) |
+| X3 | ARS(4,4,3) is classically third order but only uniformly second order (E4) | step control must not assume third order in the intermediate regime |
+| X4 | ARK3(2)4L[2]SA is a standard stiff integrator (E5), yet it is not globally stiffly accurate | slow-mode amplification factor computed in T6 decides |
+| X5 | separate universe limited to super-sound-horizon scales (E10) | S5 test uses the exact k = 0 limit plus O(k^2) scaling, not finite k |
+
+### Gaps
+
+G1: no published analysis of IMEX schemes for the polarized Thomson block of
+an expanding anisotropic background (derived in T6).
+G2: no separate-universe statement for class A Bianchi backgrounds with a
+collisional radiation hierarchy (P2).
+G3: no harmonic analysis of the kinetic CMB problem on SU(2) quantifying the
+flat-symbol error (P3); E9 explicitly leaves wavemodes open.
+G4: the ARS(4,4,3) tableau is recalled, not fetched; the C2 order test is the
+verification.

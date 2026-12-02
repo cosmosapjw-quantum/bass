@@ -73,3 +73,4 @@ visibility caps.
 |---|---|---|
 | T0 | heads, cleanup, branch | T1 commit |
 | T1 | research contract | T1 commit |
+| T2 | evidence acquisition (E1-E10, conflicts X1-X5, gaps G1-G4) | T2 commit |
