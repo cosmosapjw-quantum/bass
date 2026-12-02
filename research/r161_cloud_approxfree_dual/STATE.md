@@ -79,3 +79,4 @@ visibility caps.
 | T5 | adversarial review R1-R9 with fixed-step scheme table; P2 formulated | T5 commit |
 | T6 | Strang transfer (z/2)coth(z/2); IMEX transfer = 1; R3 withdrawn; P2 map; E6 mechanism; E7 scale | T6 commit |
 | T7 | verification design VT1-VT9 | T7 commit |
+| T8 | decision gate: promote ARK3(2)4L[2]SA IMEX, P1, Strang transfer; hold E6, P2 claim | T8 commit |

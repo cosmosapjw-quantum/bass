@@ -722,3 +722,24 @@ Global regression gate for every coding phase: the full `cargo test` suite of
 the R160 validation tests V1-V12 that exercise the changed paths keep their
 tolerances.
 
+## T8 · Decision gate
+
+Separate dimensions, no aggregate score.
+
+| candidate | evidence | validity | testability | risk | decision |
+|---|---|---|---|---|---|
+| H1' ARK3(2)4L[2]SA IMEX, implicit Thomson, embedded error control, all three paths | T5 table, V-S2 | AP, R = 1, third order | VT1-VT4, VT6 | the drag block with time-dependent R is outside the measured model | PROMOTE |
+| ARS(2,2,2) as fallback and control | T5, V-S2 | AP, uniform second order (E4) | VT1-VT3 | larger truncation constant | PROMOTE (control) |
+| ARS(4,4,3) | recalled tableau | classical third order only if VT1 passes | VT1 | unverified coefficients | HOLD |
+| H2 exponential RK | none measured | plausible | - | complexity | HOLD |
+| H3 fully implicit with Jacobian | E1 | valid but dense Jacobians for Q | - | cost | REJECT for this round |
+| H4 Strang + Richardson, H5 Strang + tight-coupling correction | V-S1, contract | H4 invalid (no order to extrapolate), H5 violates the contract | - | - | REJECT |
+| H6 implicit streaming after recombination | none | plausible | - | phase error under L-stable damping | HOLD |
+| H7a/b error control | E5 tables | embedded weights exist for ARK; step doubling for ARS | VT4 | stiff-regime validity of the embedded estimate | PROMOTE (embedded for ARK, doubling for ARS) |
+| H8 H-Q homogeneous fixture | T5-R2, R7 | requires an unpolarized option in H | VT5 | shared defect, broken by B-P1 | PROMOTE |
+| H9 separate-universe bridge, P2 map | V-P2 | structural at kappa = 0 | VT7 | engine projection at kappa = 0 may divide by kappa | PROMOTE (test), P2 claim HOLD until VT7 |
+| H10 inhomogeneous Q | - | Q is homogeneous | - | - | REJECT |
+| H11/H13 E6 rearrangement | V-E6 mechanism | explicit G_v not derived | VT9 | large derivation | HOLD (mechanism recorded) |
+| H14 E7 guard | V-E7 | crude bound | VT8 | over-restrictive cut | PROMOTE (guard), refine with P3 |
+| P1 Chapman-Enskog isotropization | T3, T4 | D + T to 2e-6 | fixture | none found | PROMOTE |
+| Strang transfer theorem (V-S1) | D + T | exact closed form | - | none found | PROMOTE |
