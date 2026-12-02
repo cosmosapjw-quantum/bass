@@ -1,0 +1,74 @@
+# FBC (Full Boltzmann Completion) DAG, R162, 2026-12-02.
+# One node per plan task (docs/superpowers/plans/2026-12-02-full-boltzmann-completion.md).
+# lane: X shared, H hierarchy decomposition, Q direction grid without decomposition, B exact bases.
+# depends: hard prerequisites. soft_depends: work may start; the named upgrade waits for them.
+# gate: none | theory (stop with NEEDS_CONTEXT and a to-research handoff when the derivation is missing)
+#       | user:<question id> (needs the user's answer in QUESTIONS.md).
+# tier: cheap | standard | most_capable (implementer model tier; see SUBAGENT_PROTOCOL.md).
+# reviewers: task (spec + quality, always), sci (scientific validator), num (numerical validator).
+schema: bass.fbc_dag/v1
+base_commit: 53f77b5d
+contract: docs/full-boltzmann-contract.json
+milestones:
+  M0: {title: foundations, gate_rows: [SW1, SW2, SW3, SW4, SW7, REP2, REP3, SCI3]}
+  M1: {title: homogeneous parity untilted, gate_rows: [XB1, XB2, XB3, XB5, XS1, SCI1, SCI2, SCI6, SCI9, SCI10, NUM2, NUM3, NUM7, XNP1]}
+  M2: {title: tilt and observer boost, gate_rows: [XB4, SCI13, SCI14, XS1]}
+  M3: {title: perturbation core in both families, gate_rows: [XM1, XM2, SCI7, SCI8, SCI12, SCI15, SCI16, NUM4, NUM5, NUM8]}
+  M4: {title: sky and covariance, gate_rows: [SCI11, NUM6, REP1, XC1, SCI5]}
+  M5: {title: extensions (Mode B, tilted perturbations, exact bases), gate_rows: per node}
+  M6: {title: performance, API, closeout, gate_rows: [PERF1, PERF2, REP4, SW1, SW3]}
+nodes:
+  - {id: X0.1, milestone: M0, lane: X, title: baseline receipt, depends: [], gate: none, tier: standard, reviewers: [task], acceptance: [SW1, REP3, NUM1]}
+  - {id: X0.2, milestone: M0, lane: X, title: contract registry loaders, depends: [X0.1], gate: none, tier: standard, reviewers: [task], acceptance: [SW2]}
+  - {id: X0.3, milestone: M0, lane: X, title: traceability check and family lint, depends: [X0.2], gate: none, tier: standard, reviewers: [task], acceptance: [SW3, SW5]}
+  - {id: X1.1, milestone: M0, lane: X, title: coverage table with fail-closed checks, depends: [X0.2], gate: none, tier: standard, reviewers: [task], acceptance: [SW4]}
+  - {id: X1.2, milestone: M0, lane: X, title: problem, product and run skeleton, depends: [X1.1], gate: none, tier: standard, reviewers: [task], acceptance: [SW7, REP2]}
+  - {id: X2.1, milestone: M0, lane: X, title: shared constraint-satisfying initial data, depends: [X1.2], gate: none, tier: most_capable, reviewers: [task, sci], acceptance: [SCI3, SW4]}
+  - {id: X3.1, milestone: M0, lane: X, title: ionization provenance and expansion handshake, depends: [X2.1], gate: none, tier: standard, reviewers: [task, sci], acceptance: [SCI17, REP2, SW4]}
+  - {id: Q1.1, milestone: M1, lane: Q, title: Q Mode A IMEX in Python, depends: [X0.2], gate: none, tier: standard, reviewers: [task, num], acceptance: [SW8, SW6, SCI1, SCI2]}
+  - {id: H1.1, milestone: M1, lane: H, title: H background matrix and truncation indicator, depends: [X2.1], gate: none, tier: standard, reviewers: [task, num], acceptance: [SCI3, NUM2, NUM7, IND-H]}
+  - {id: H1.2, milestone: M1, lane: H, title: H closure policy on non-FLRW backgrounds, depends: [H1.1], gate: none, tier: standard, reviewers: [task, num], acceptance: [NUM2, SW6]}
+  - {id: Q2.1, milestone: M1, lane: Q, title: residual-curvature transport in the explicit right-hand side, depends: [Q1.1], gate: none, tier: most_capable, reviewers: [task, num, sci], acceptance: [XB2, NUM3, SW6]}
+  - {id: Q3.1, milestone: M1, lane: Q, title: polarized Q Mode A on IMEX, depends: [Q2.1], gate: none, tier: most_capable, reviewers: [task, sci], acceptance: [SCI1, SCI10, SW8]}
+  - {id: Q4.1, milestone: M1, lane: Q, title: Q species in Rust, depends: [Q3.1], gate: none, tier: most_capable, reviewers: [task, sci], acceptance: [SCI3, SW8]}
+  - {id: X4.1, milestone: M1, lane: X, title: H-Q background matrix untilted, depends: [H1.2, Q4.1], gate: none, tier: standard, reviewers: [task, num, sci], acceptance: [XB1, XB2, XB3, XNP1, NUM7, SCI9, IND-H]}
+  - {id: X5.1, milestone: M1, lane: X, title: mean sky in both families, depends: [X4.1], gate: none, tier: standard, reviewers: [task, sci], acceptance: [XS1, XB5, SCI6, SCI10, SW7]}
+  - {id: H2.1, milestone: M2, lane: H, title: tilted fluids and Codazzi balance, depends: [X4.1], gate: none, tier: most_capable, reviewers: [task, sci], acceptance: [SCI13, SCI3, SW6]}
+  - {id: H2.2, milestone: M2, lane: H, title: moving-electron Thomson in the H hierarchy, depends: [H2.1], gate: none, tier: most_capable, reviewers: [task, sci, num], acceptance: [SCI13, SCI1]}
+  - {id: Q5.1, milestone: M2, lane: Q, title: Q moving electrons on IMEX, depends: [Q4.1, H2.1], gate: none, tier: most_capable, reviewers: [task, sci], acceptance: [SCI13, SCI1, SW6]}
+  - {id: X4.2, milestone: M2, lane: X, title: H-Q background matrix tilted, depends: [H2.2, Q5.1], gate: none, tier: standard, reviewers: [task, num], acceptance: [XB4, XNP1]}
+  - {id: X5.2, milestone: M2, lane: X, title: exact observer boost of the mean sky, depends: [X5.1], gate: none, tier: standard, reviewers: [task, sci], acceptance: [SCI14, XS1]}
+  - {id: X6.2, milestone: M3, lane: X, title: shared perturbation sector (bit-identical extraction), depends: [X4.1], gate: none, tier: most_capable, reviewers: [task], acceptance: [SW6, SW1]}
+  - {id: X6.1, milestone: M3, lane: X, title: mode basis and guard enforcement, depends: [X6.2], gate: none, tier: standard, reviewers: [task, num], acceptance: [SW4, NUM7, SCI3, IND-FS, IND-MASK]}
+  - {id: H3.1, milestone: M3, lane: H, title: mode cost and cubic background interpolation, depends: [X6.2], gate: none, tier: standard, reviewers: [task, num], acceptance: [SCI7, PERF1, NUM4, SCI11]}
+  - {id: H4.1, milestone: M3, lane: H, title: E6 gauge-safe sources, depends: [X6.2], gate: theory, tier: most_capable, reviewers: [task, sci], acceptance: [SCI8, SCI11, XM2]}
+  - {id: H4.2, milestone: M3, lane: H, title: polarized moving-electron term on an anisotropic background, depends: [H4.1, Q3.1], gate: none, tier: most_capable, reviewers: [task, sci], acceptance: [SCI4, XM1]}
+  - {id: Q7.1, milestone: M3, lane: Q, title: Q-perturbation transport, depends: [X6.2, Q3.1], gate: none, tier: most_capable, reviewers: [task, sci, num], acceptance: [SCI12, NUM3]}
+  - {id: Q7.2, milestone: M3, lane: Q, title: gravity, matter and Thomson in the Q-perturbation engine, depends: [Q7.1, X6.1], gate: none, tier: most_capable, reviewers: [task, sci, num], acceptance: [SCI15, SCI3, SCI4, NUM5, XM1]}
+  - {id: Q7.3, milestone: M3, lane: Q, title: polarization and neutrinos in the Q-perturbation engine, depends: [Q7.2], gate: none, tier: most_capable, reviewers: [task, sci], acceptance: [SCI10, XM1]}
+  - {id: Q7.4, milestone: M3, lane: Q, title: band-limit filter, indicator and k-domain, depends: [Q7.3], gate: none, tier: standard, reviewers: [task, num], acceptance: [NUM7, SW4, IND-Q]}
+  - {id: Q7.5, milestone: M3, lane: Q, title: Q ModeRecord, line of sight and direct evolution, depends: [Q7.4], soft_depends: [H4.1], gate: none, tier: most_capable, reviewers: [task, sci], acceptance: [SCI16, XM1, XM2]}
+  - {id: X7.1, milestone: M3, lane: X, title: H-Q mode agreement matrix, depends: [Q7.5, H3.1], gate: none, tier: standard, reviewers: [task, num, sci], acceptance: [XM1, XNP1, NUM2, NUM3, NUM8]}
+  - {id: H5.1, milestone: M4, lane: H, title: high-l FLRW validation against CAMB, depends: [H3.1], gate: none, tier: standard, reviewers: [task, num], acceptance: [SCI11, NUM6]}
+  - {id: H5.2, milestone: M4, lane: H, title: anisotropic covariance product in H, depends: [X6.1, H5.1], soft_depends: [H4.1, H4.2], gate: none, tier: most_capable, reviewers: [task, num, sci], acceptance: [NUM6, REP1, SCI5, SCI14, SW7, IND-MASK]}
+  - {id: Q8.1, milestone: M4, lane: Q, title: Q covariance product, depends: [Q7.5, H5.2], gate: none, tier: standard, reviewers: [task, num], acceptance: [NUM6, SW7, REP1]}
+  - {id: X8.1, milestone: M4, lane: X, title: H-Q covariance agreement, depends: [Q8.1], gate: none, tier: standard, reviewers: [task, num, sci], acceptance: [XC1, XNP1]}
+  - {id: Q6.1, milestone: M5, lane: Q, title: Q Mode B on IMEX, depends: [Q5.1], gate: none, tier: most_capable, reviewers: [task, num, sci], acceptance: [SCI1, NUM3, SW6]}
+  - {id: H6.1, milestone: M5, lane: H, title: tilted perturbations in H, depends: [H2.2, H5.2], gate: theory, tier: most_capable, reviewers: [task, sci], acceptance: [SCI3, SCI15, SCI5]}
+  - {id: Q9.1, milestone: M5, lane: Q, title: tilted perturbations in Q, depends: [Q7.5, Q5.1, H6.1], gate: theory, tier: most_capable, reviewers: [task, sci], acceptance: [XM1, XC1]}
+  - {id: B1.1, milestone: M5, lane: B, title: exact mode basis for VII0, depends: [X6.1], gate: theory, tier: most_capable, reviewers: [task, sci], acceptance: [SCI3, SCI5, NUM7]}
+  - {id: B1.2, milestone: M5, lane: B, title: exact mode basis for IX on SU(2), depends: [B1.1], gate: theory, tier: most_capable, reviewers: [task, sci], acceptance: [SCI3, NUM7]}
+  - {id: B2.1, milestone: M5, lane: B, title: Q integral form for unlimited k, depends: [Q7.5], gate: "user:Q5 and theory", optional: true, tier: most_capable, reviewers: [task, sci], acceptance: [XM1, XC1]}
+  - {id: X9.1, milestone: M6, lane: X, title: parallel performance and deterministic reductions, depends: [X8.1], gate: none, tier: standard, reviewers: [task, num], acceptance: [PERF1, PERF2, REP1]}
+  - {id: X10.1, milestone: M6, lane: X, title: run API, coverage document and usage notes, depends: [X9.1], gate: none, tier: standard, reviewers: [task], acceptance: [SW7, SW8, REP4]}
+  - {id: X11.1, milestone: M6, lane: X, title: final review, closeout and pull request, depends: [X10.1, X0.3, X3.1, X4.2, X5.2, X7.1, Q6.1], soft_depends: [H6.1, Q9.1, B1.1, B1.2, B2.1], gate: none, tier: most_capable, reviewers: [final], acceptance: [SW1, SW3, REP4]}
+execution_order:
+  # Serial order for subagent-driven development (one implementer at a time), interleaving H and Q.
+  M0: [X0.1, X0.2, X0.3, X1.1, X1.2, X2.1, X3.1]
+  M1: [Q1.1, H1.1, Q2.1, H1.2, Q3.1, Q4.1, X4.1, X5.1]
+  M2: [H2.1, H2.2, Q5.1, X4.2, X5.2]
+  M3: [X6.2, X6.1, H3.1, H4.1, Q7.1, Q7.2, H4.2, Q7.3, Q7.4, Q7.5, X7.1]
+  M4: [H5.1, H5.2, Q8.1, X8.1]
+  M5: [Q6.1, B1.1, B1.2, H6.1, Q9.1, B2.1]
+  M6: [X9.1, X10.1, X11.1]
+critical_path: [X0.1, X0.2, X1.1, X1.2, X2.1, H1.1, H1.2, X4.1, X6.2, X6.1, Q7.2, Q7.3, Q7.4, Q7.5, Q8.1, X8.1, X9.1, X10.1, X11.1]

@@ -1,0 +1,85 @@
+# FBC open questions for the user
+
+Each question carries the ruling the local agent follows until the user answers. An
+answer is written under the question with a date; the controller then updates the
+contract (if a key depends on it) through the approval path of contract section 0.
+
+## Q1. Multipole targets
+
+How far in l must the products go: the anisotropic covariance C_lm,l'm' (and the bipolar
+L), and the isotropic C_l?
+
+Ruling until answered: H5.1 runs l_out = 60 (R161 handoff settings), then extends by
+convergence; the anisotropic covariance targets l_out = 60 with L <= 4. Products report
+their l range.
+
+## Q2. Agreement with CAMB (SCI11-high)
+
+What tolerance and which CAMB accuracy settings define the FLRW acceptance at high l?
+
+Proposal: 1e-3 for TT and EE, 1e-3 for TE normalized by sqrt(TT EE), l <= 2000, CAMB
+`AccuracyBoost >= 3` and `lAccuracyBoost >= 3`, identical x_e table and cosmology.
+Ruling until answered: measure and report; SCI11-high stays TBD.
+
+## Q3. Exact mode bases
+
+Which curved families get an exact mode basis instead of the guarded flat symbol?
+
+Ruling until answered: VII0 (B1.1) and IX (B1.2), both theory-gated; all other curved
+families stay GUARDED with masks. Candidate additions: V (an earlier BASS line reported
+full-mode coverage for FLRW, I, V and IX), II, VI0, VIII, class B.
+
+## Q4. Massive neutrinos
+
+Are massive neutrinos part of "complete"? The witness `homogeneous_sky` carries massive
+species; the canonical engines do not.
+
+Ruling until answered: out of scope.
+
+## Q5. Q at high k
+
+Is a band-limited Q (k <= k_Q, l <= l_Q, set by the direction grid) acceptable as "Q
+complete", or must Q reach every l through the integral (characteristic) form of B2.1?
+
+Ruling until answered: band-limited Q; B2.1 is skipped.
+
+## Q6. Mode B
+
+Is the spectral Mode B part of the deliverable products, or a witness?
+
+Ruling until answered: Q6.1 puts Mode B on IMEX; products use Mode A.
+
+## Q7. Ionization history on the Bianchi background
+
+Who produces x_e and T_b for a given Bianchi background: BASS assembling the admitted
+REC/REI functions, or rec_bianchi and rei_bianchi exporting tables for a supplied H(eta)?
+
+Ruling until answered: X3.1 tries the BASS-side assembly without editing the pinned
+crates; otherwise FLRW tables stay labelled controls and X3.1 writes a handoff.
+
+## Q8. Performance budget (PERF2)
+
+What wall time is acceptable for one anisotropic covariance run on the reference host
+(12 physical cores)?
+
+Ruling until answered: measure and report; PERF2 stays TBD.
+
+## Q9. Pull request target
+
+Draft PR from `agent/fbc/full-boltzmann-completion-<date>` into
+`research/r162-full-boltzmann-dag-20261202`, or into another integration branch?
+
+Ruling until answered: the R162 docs branch; never `main`.
+
+## Q10. Legacy Strang paths
+
+Keep the Strang paths as permanent controls, or retire them after M6?
+
+Ruling until answered: keep, bit-identical, never default.
+
+## Q11. The `homogeneous_sky` witness
+
+Stay a frozen witness, or merge its features (live chemistry, massive species, frequency
+transport) into the canonical engines later?
+
+Ruling until answered: frozen witness; no merge in this program.

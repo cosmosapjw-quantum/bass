@@ -1,0 +1,180 @@
+# FBC subagent-driven development protocol
+
+This protocol adapts superpowers:subagent-driven-development (SDD) to the Full Boltzmann
+Completion program. The SDD skill and its reference files stay authoritative for the
+mechanics (briefs, review packages, fix loop, caps, final review); this file adds the
+project roles, gates and stop conditions. Read it once at setup and again after any
+interruption.
+
+## 1. Roles
+
+| role | who | owns | never |
+|---|---|---|---|
+| user | Jiwon | answers `QUESTIONS.md`, approves boundary items (contract section 12) | — |
+| controller | the local main session, most capable model | ledger, dispatches, rulings, milestone gates, pushes, PR text, to-research handoffs | writes production code or tests itself (bookkeeping files excepted) |
+| implementer | one fresh subagent per task, tier from `DAG.yaml` | code, tests, RESULTS files and commits of its task | dispatches subagents, edits files outside the brief's list without saying so in its report |
+| task reviewer | superpowers task reviewer, standard tier at least | spec compliance and code quality verdicts | edits files |
+| scientific validator | `physmath-coding-harness:scientific-validator` | dimensions, signs, normalization, symmetry, conservation, limits, regime of validity against the contract | edits files |
+| numerical validator | `physmath-coding-harness:numerical-validator` | convergence, tolerance and stiffness sweeps, stability, reproducibility | edits files |
+| final reviewer | most capable model: superpowers final review plus `physmath-coding-harness:scientific-diff-reviewer` | whole-branch review before X11.1 closes | edits files |
+
+If the validator agent types are not installed locally, the controller dispatches a
+general-purpose reviewer with the validator's checklist (section 9) and records the
+substitution as a ruling.
+
+Model tiers (always pass the model explicitly):
+
+| tier | used for | Claude Code model |
+|---|---|---|
+| cheap | single-file mechanical fix rounds; transcription tasks | haiku, or the local Qwen route if the user's harness provides one |
+| standard | integration tasks, task reviews, numerical validation of standard tasks | sonnet |
+| most_capable | physics and numerics design tasks, scientific validation of most_capable tasks, fix-loop escalation, final review | opus |
+
+## 2. Setup (once)
+
+1. Fetch `research/r162-full-boltzmann-dag-20261202` from `origin`
+   (`https://github.com/cosmosapjw-quantum/bass`). Create the working worktree with
+   superpowers:using-git-worktrees on a new branch
+   `agent/fbc/full-boltzmann-completion-<YYYYMMDD>` from that head. Make sure
+   `rust/bass_integrated` is in the checkout.
+2. Run the SDD workspace script on
+   `docs/superpowers/plans/2026-12-02-full-boltzmann-completion.md`; create the ledger
+   `progress.md` with its identity line.
+3. Read once: `HANDOFF_PROMPT.md`, `CODE_TASK.md`, `docs/FULL-BOLTZMANN-CONTRACT.md`,
+   `docs/full-boltzmann-contract.json`, the spec, the plan, `DAG.yaml`,
+   `VALIDATION_MATRIX.md`, `QUESTIONS.md`, this file.
+4. Run the SDD pre-flight conflict scan; put its table and rulings in the ledger. Known
+   tensions to rule on explicitly: (a) the SDD default is serial implementers, the DAG has
+   parallel lanes; serial order from `DAG.yaml` governs; (b) theory-gated nodes; (c) TBD
+   tolerances; (d) the shared sector (X6.2) touches H code that later H tasks also touch.
+5. Create one todo per task in `DAG.yaml` execution order.
+
+## 3. Per-task loop
+
+1. Pick the next task in execution order whose hard dependencies are complete in the
+   ledger. Skip B2.1 unless `QUESTIONS.md` Q5 is answered yes.
+2. Record BASE (`git rev-parse HEAD`).
+3. Extract the brief with the SDD `task-brief` script and the task ID (for example
+   `X0.1`, `Q7.2`).
+4. Dispatch the implementer with: one line on where the task sits (milestone, lane);
+   the brief path ("read this first — it is your requirements, with the exact values to
+   use verbatim"); the path of a file holding the plan's Global Constraints block
+   verbatim; interfaces and rulings from earlier tasks (from the ledger, not pasted
+   history); the report path; the explicit model.
+5. Handle the report as SDD prescribes. A theory-gated task returning NEEDS_CONTEXT goes
+   to section 5.
+6. Build the review package with the SDD `review-package` script from BASE to HEAD.
+7. Dispatch the task reviewer with the brief, the report, the package and the Global
+   Constraints block verbatim.
+8. If `DAG.yaml` lists `sci` or `num` for the task, dispatch those validators with the
+   same three paths, the contract paths and the task's validation rows. They may run any
+   test or diagnostic they need.
+9. Fix loop per SDD (re-read its fix-loop reference before every round): resume the
+   implementer, scoped re-review, caps, escalation tier.
+10. Complete: ledger line `Task <ID>: complete (commits <base7>..<head7>, ...)`; confirm
+    the matrix status cells the task owns now read EXISTS; push the branch; mark the todo.
+
+A task is complete only when: the task reviewer reports spec compliance and approves
+quality; every validator verdict is PASS, or CONCERN with a ruling; each acceptance row
+passes, or its gated test exists with the `FBC TBD <key>` marker and the ruling names the
+measurement that will set the key; the full regression is green or the ledger documents
+an unrelated pre-existing failure.
+
+## 4. Rulings and contract edits
+
+- Ledger format: `Ruling: <what you decided> — <why> — <what it costs if wrong>`.
+- Allowed by ruling: TBD to PROVISIONAL with an evidence path; PROVISIONAL value changes
+  with evidence; dependency additions named in the plan (for example `serde_json`,
+  `sha2`); implementation choices the plan marks as a ruling; coverage upgrades with
+  passing rows in the same commit; retiring a tracked approximation whose replacement
+  test passes (AP-T9 after H4.2).
+- Each contract edit: bump the JSON patch version, append one line to section 13 of
+  `docs/FULL-BOLTZMANN-CONTRACT.md` (append only), name the evidence file.
+- Not allowed by ruling (stop and ask): FIXED values, conventions, the forbidden list,
+  downgrading a SUPPORTED row, the approval boundary, keys that carry a `question` field.
+
+## 5. Theory gates and to-research handoffs
+
+Tasks H4.1, H6.1, Q9.1, B1.1, B1.2 and B2.1 need derivations. When the derivation is not
+in the repository:
+
+1. The implementer returns NEEDS_CONTEXT without writing physics guesses.
+2. The controller writes `RESULTS/<ID>_to_research.md`: the exact quantity needed, the
+   equations and code that exist (file and section), the waiting tests and rows, what a
+   derivation must state to be implementable, and the follow-up questions. Facts,
+   interpretations and inferences are labelled.
+3. The ledger marks the node `BLOCKED (theory)`; the controller continues with the next
+   node whose hard dependencies hold.
+4. When the derivation lands (the user brings it from a research session), the node
+   resumes from its brief.
+
+## 6. Milestone gates
+
+At the end of each milestone of `DAG.yaml`:
+
+1. Full regression (SW1) and, from X0.3 on, `python scripts/fbc_trace.py` (SW3).
+2. Run the milestone's gate rows, including ignored diagnostics; record the commands.
+3. Write `RESULTS/M<n>_gate.md` and `RESULTS/M<n>_gate.json`: rows run, verdicts, numbers
+   against tolerances, rulings of the milestone, coverage changes, blocked nodes,
+   handoffs written, unrun checks listed as unrun.
+4. Push; update the draft PR body with the milestone section.
+5. Clean up: `git worktree prune`; remove temporary binaries and scratch directories the
+   program created outside the repository; keep the SDD workspace until the final review
+   is clean; never delete files the program did not create.
+
+## 7. Stop conditions
+
+Stop and ask the user only for:
+
+- an irreversible or destructive operation (history rewrite, branch deletion, force push);
+- a security-sensitive action;
+- an outside-the-worktree side effect that needs consent: merging into `main` or an
+  integration branch, pushing to a branch other than the agent branch, publishing,
+  changing the pinned REC/REI revisions or editing those repositories;
+- a contract change that needs approval (contract section 0) or deleting or weakening an
+  existing test;
+- a plan so broken that every path forward is a guess.
+
+Everything else is a ruling in the ledger.
+
+## 8. Commits, pushes and the pull request
+
+- Implementers commit with the prefix `FBC <task id>: `. Hooks are never bypassed.
+- The controller pushes the agent branch after every completed task; never with
+  `--force`.
+- One draft PR from the agent branch into `research/r162-full-boltzmann-dag-20261202`
+  (not `main`), opened after M0, updated at every milestone gate. Merging is the user's
+  decision.
+
+## 9. Review checklist (task reviewer and validators, in addition to the SDD templates)
+
+- No forbidden approximation (AP-F1 to AP-F9): look for thresholds on nu, k tau, tau' or
+  the visibility that change equations, regime flags, fluid closures of kinetic species,
+  expansions in the background velocity.
+- No per-family branch in physics code; type dependence only through Lie data.
+- Every asserted number comes from the contract JSON, except exact identities and
+  roundoff bounds written in the brief.
+- Fail-closed paths return informative errors; no silent fallback (`unwrap_or` with a
+  physics default, swallowed `Err`, clamping that hides a failure).
+- Legacy and unchanged paths bit-identical where the brief says so.
+- RESULTS files carry `command`, `git_sha`, `date`, `host`, `seconds`.
+- Coverage rows change only together with passing rows.
+- Scientific validator: units and normalization (Hubble-normalized variables, e-fold
+  time, nu per e-fold), signs (POL_SIGN, sqrt(6) sign, COMMUTATOR rotation), symmetry
+  (rotation covariance, parity), conservation (number, energy, momentum with drag),
+  limits (FLRW, collisionless, stiff, v -> 0, k -> 0), regime of validity (indicators).
+- Numerical validator: observed orders against expected (time 3 for ARK3(2)4L[2]SA,
+  spectral in angle, at least 6 radial), tolerance independence, stiffness sweep
+  continuity, step statistics, run-to-run determinism.
+
+## 10. Evidence discipline
+
+Unrun means not passed. Long runs go to the background with logs under `RESULTS/logs/`
+and are checked before any claim. Milestone notes and the closeout separate facts
+(measured, with command), interpretations (what the numbers mean) and inferences (what
+follows beyond the measurement).
+
+## 11. Resuming
+
+After a context loss, follow the SDD resuming reference: the ledger and `git log` are the
+record; never re-dispatch a task the ledger marks complete.
