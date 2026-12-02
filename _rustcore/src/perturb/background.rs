@@ -186,10 +186,32 @@ pub struct BackgroundSettings {
     pub step: f64,
     /// Integrate until this redshift (default slightly past today).
     pub z_end: f64,
-    /// Strang substeps per storage step. The split leaves a photon quadrupole of
-    /// order Sigma h during tight coupling (an artificial viscosity of first order
-    /// in the substep), so the substep sets the shear-damping error (test V4').
+    /// Strang substeps per storage step (legacy path, `collisions.imex = None`).
+    /// The split leaves a photon quadrupole of order Sigma h during tight coupling
+    /// (an artificial viscosity h/2, R161 Proposition 2), so the substep sets the
+    /// shear-damping error (test V4').
     pub substeps: usize,
+    /// Collision integrator and Thomson model (R161).
+    pub collisions: Collisions,
+}
+
+/// Collision treatment of the background radiation (R161 C4).
+#[derive(Clone, Debug)]
+pub struct Collisions {
+    /// `Some((rtol, atol))`: adaptive IMEX (ARK3(2)4L[2]SA, implicit Thomson,
+    /// explicit geometry and streaming) between storage points; `None`: legacy
+    /// exact-collision Strang with `substeps`.
+    pub imex: Option<(f64, f64)>,
+    /// Polarized Thomson (T2, E2 block) or unpolarized (T2 at 0.9 nu, E and B damped).
+    pub polarized: bool,
+    /// Test hook: replace the Thomson rate per e-fold by nu0 exp(slope eta).
+    pub rate_law: Option<(f64, f64)>,
+}
+
+impl Default for Collisions {
+    fn default() -> Self {
+        Collisions { imex: Some((1e-8, 1e-12)), polarized: true, rate_law: None }
+    }
 }
 
 /// One stored background point.
@@ -357,6 +379,34 @@ struct State {
 }
 
 impl State {
+    fn pack(&self) -> Vec<f64> {
+        let mut v = Vec::with_capacity(31 + 2 * (self.jg.len() + 1) * self.jn.len());
+        for t in [&self.sigma, &self.n] {
+            v.extend(t.iter().flatten());
+        }
+        v.extend_from_slice(&self.a);
+        v.push(self.ln_h);
+        v.extend(self.m.iter().flatten());
+        for c in self.jg.iter().flatten().chain(self.jn.iter()) {
+            v.push(c.re);
+            v.push(c.im);
+        }
+        v
+    }
+
+    fn unpack(&self, v: &[f64]) -> State {
+        let t3 = |o: usize| -> T3 { std::array::from_fn(|i| std::array::from_fn(|j| v[o + 3 * i + j])) };
+        let mut k = 31;
+        let mut cplx = || {
+            let c = C64::new(v[k], v[k + 1]);
+            k += 2;
+            c
+        };
+        let jg = self.jg.iter().map(|s| s.iter().map(|_| cplx()).collect()).collect();
+        let jn = self.jn.iter().map(|_| cplx()).collect();
+        State { sigma: t3(0), n: t3(9), a: [v[18], v[19], v[20]], ln_h: v[21], m: t3(22), jg, jn }
+    }
+
     fn axpy(&self, h: f64, d: &State) -> State {
         let t = |x: &T3, y: &T3| -> T3 { std::array::from_fn(|i| std::array::from_fn(|j| x[i][j] + h * y[i][j])) };
         State {
@@ -375,6 +425,57 @@ struct Sources {
     omega_b: f64,
     omega_c: f64,
     omega_l: f64,
+}
+
+/// Background radiation and geometry as an IMEX problem (R161 C4): explicit
+/// geometry, streaming and neutrinos; implicit rest-electron Thomson on the
+/// photon slots with the rate taken at the stage time and stage H.
+struct BgImex<'a, F: Fn(f64, f64) -> f64> {
+    bg: &'a Background,
+    src: &'a Sources,
+    mt: &'a MomentTables,
+    template: State,
+    rate: F,
+    polarized: bool,
+}
+
+impl<F: Fn(f64, f64) -> f64> crate::ode::imex::ImexRhs for BgImex<'_, F> {
+    fn dim(&self) -> usize {
+        self.template.pack().len()
+    }
+    fn explicit(&mut self, t: f64, y: &[f64], out: &mut [f64]) -> Result<(), String> {
+        let st = self.template.unpack(y);
+        out.copy_from_slice(&self.bg.rhs(&st, t, self.src, self.mt).pack());
+        Ok(())
+    }
+    fn implicit(&mut self, t: f64, y: &[f64], out: &mut [f64]) -> Result<(), String> {
+        let st = self.template.unpack(y);
+        let nu = (self.rate)(t, st.ln_h);
+        let mut g = st.jg.clone();
+        Background::thomson_generator(self.bg.settings.lmax, &st.jg, self.polarized, &mut g);
+        let mut d = st.clone();
+        d.sigma = [[0.0; 3]; 3];
+        d.n = [[0.0; 3]; 3];
+        d.a = [0.0; 3];
+        d.ln_h = 0.0;
+        d.m = [[0.0; 3]; 3];
+        d.jg = g.into_iter().map(|s| s.into_iter().map(|c| c * nu).collect()).collect();
+        d.jn.iter_mut().for_each(|c| *c = C64::new(0.0, 0.0));
+        out.copy_from_slice(&d.pack());
+        Ok(())
+    }
+    fn solve_implicit(&mut self, t: f64, c: f64, y: &mut [f64]) -> Result<(), String> {
+        let mut st = self.template.unpack(y);
+        let nu = (self.rate)(t, st.ln_h);
+        Background::thomson_resolvent(self.bg.settings.lmax, &mut st.jg, c * nu, self.polarized);
+        y.copy_from_slice(&st.pack());
+        Ok(())
+    }
+    fn project(&mut self, t: f64, y: &mut [f64]) {
+        let mut st = self.template.unpack(y);
+        self.bg.project_gauss(&mut st, t, self.src, self.mt);
+        y.copy_from_slice(&st.pack());
+    }
 }
 
 impl Background {
@@ -455,7 +556,92 @@ impl Background {
 
     /// Exact rest-electron Thomson relaxation over optical depth `dt` (THEORY (D5.1)).
     pub fn thomson(lmax: usize, j: &mut [Vec<C64>], dt: f64, keep_dipole: bool) {
+        Self::thomson_model(lmax, j, dt, keep_dipole, true);
+    }
+
+    /// Unpolarized Thomson: T2 relaxes at 0.9, E and B (no source) at 1, per optical depth.
+    fn thomson_unpolarized(lmax: usize, j: &mut [Vec<C64>], dt: f64) {
+        let decay = (-dt).exp();
+        for l in 1..=lmax {
+            for m in -(l as i64)..=(l as i64) {
+                let i = index(l, m);
+                j[0][i] *= if l == 2 { (-0.9 * dt).exp() } else { decay };
+                for slot in j.iter_mut().skip(1) {
+                    slot[i] *= decay;
+                }
+            }
+        }
+    }
+
+    /// Thomson generator per unit rate (R161 C4), the implicit part of the IMEX step.
+    fn thomson_generator(lmax: usize, j: &[Vec<C64>], polarized: bool, out: &mut [Vec<C64>]) {
+        let s6 = 6.0f64.sqrt();
+        let sg = POL_SIGN;
+        for slot in out.iter_mut() {
+            slot.iter_mut().for_each(|c| *c = C64::new(0.0, 0.0));
+        }
+        for l in 1..=lmax {
+            for m in -(l as i64)..=(l as i64) {
+                let i = index(l, m);
+                if l == 2 && polarized {
+                    let (t, p, n_) = (j[0][i], j[1][i], j[2][i]);
+                    let e = -(p + n_) * 0.5;
+                    let b = (p - n_) * C64::new(0.0, 0.5);
+                    let dt_ = t * (-0.9) + e * (-0.1 * sg * s6);
+                    let de = t * (-0.1 * sg * s6) + e * (-0.4);
+                    let db = -b;
+                    out[0][i] = dt_;
+                    out[1][i] = -de - C64::new(0.0, 1.0) * db;
+                    out[2][i] = -de + C64::new(0.0, 1.0) * db;
+                    continue;
+                }
+                let rate0 = if l == 2 { 0.9 } else { 1.0 };
+                out[0][i] = -j[0][i] * rate0;
+                for (o, s_) in out.iter_mut().zip(j).skip(1) {
+                    o[i] = -s_[i];
+                }
+            }
+        }
+    }
+
+    /// Solve x - c G x = r for the Thomson generator G (closed form per block).
+    fn thomson_resolvent(lmax: usize, j: &mut [Vec<C64>], c: f64, polarized: bool) {
+        let s6 = 6.0f64.sqrt();
+        let sg = POL_SIGN;
+        let inv = 1.0 / (1.0 + c);
+        for l in 1..=lmax {
+            for m in -(l as i64)..=(l as i64) {
+                let i = index(l, m);
+                if l == 2 && polarized {
+                    let (t, p, n_) = (j[0][i], j[1][i], j[2][i]);
+                    let e = -(p + n_) * 0.5;
+                    let b = (p - n_) * C64::new(0.0, 0.5);
+                    // [[1 + 0.9c, 0.1 sg sqrt6 c], [0.1 sg sqrt6 c, 1 + 0.4c]] (T, E) = (t, e)
+                    let (a11, a12, a22) = (1.0 + 0.9 * c, 0.1 * sg * s6 * c, 1.0 + 0.4 * c);
+                    let det = a11 * a22 - a12 * a12;
+                    let tn = (t * a22 - e * a12) / det;
+                    let en = (e * a11 - t * a12) / det;
+                    let bn = b * inv;
+                    j[0][i] = tn;
+                    j[1][i] = -en - C64::new(0.0, 1.0) * bn;
+                    j[2][i] = -en + C64::new(0.0, 1.0) * bn;
+                    continue;
+                }
+                let r0 = if l == 2 { 1.0 / (1.0 + 0.9 * c) } else { inv };
+                j[0][i] *= r0;
+                for slot in j.iter_mut().skip(1) {
+                    slot[i] *= inv;
+                }
+            }
+        }
+    }
+
+    fn thomson_model(lmax: usize, j: &mut [Vec<C64>], dt: f64, keep_dipole: bool, polarized: bool) {
         if dt <= 0.0 {
+            return;
+        }
+        if !polarized {
+            Self::thomson_unpolarized(lmax, j, dt);
             return;
         }
         let decay = (-dt).exp();
@@ -575,6 +761,18 @@ impl Background {
             let n_e = xe * n_h0 * (one_z * (-eta).exp()).powi(3);
             (n_e * SIGMA_T * C_LIGHT / (h_ini_s * ln_h.exp()), xe)
         };
+        let rate_law = bg.settings.collisions.rate_law;
+        let thomson_rate = move |eta: f64, ln_h: f64| -> (f64, f64) {
+            let (r, xe) = thomson_rate(eta, ln_h);
+            match rate_law {
+                Some((nu0, slope)) => (nu0 * (slope * eta).exp(), xe),
+                None => (r, xe),
+            }
+        };
+        let polarized = bg.settings.collisions.polarized;
+        let imex_tol = bg.settings.collisions.imex;
+        let tableau = crate::ode::imex::Tableau::ark324();
+        let mut h_imex = 0.0;
         let mut prev_rate = thomson_rate(0.0, 0.0).0;
         for step in 0..=steps {
             let eta = step as f64 * h;
@@ -629,6 +827,15 @@ impl Background {
             if step == steps {
                 break;
             }
+            if let Some((rtol, atol)) = imex_tol {
+                // R161: adaptive IMEX between storage points, no regime switch.
+                let ctrl = crate::ode::imex::Control { rtol, atol, h_init: 1e-3 * h, h_max: h, ..Default::default() };
+                let mut prob = BgImex { bg: &bg, src: &src, mt: &mt, template: state.clone(), rate: |e: f64, l: f64| thomson_rate(e, l).0, polarized };
+                let mut y_vec = state.pack();
+                crate::ode::imex::integrate(&mut prob, &tableau, &ctrl, eta, eta + h, &mut y_vec, &mut h_imex)
+                    .map_err(|e| format!("background IMEX failed near eta = {eta}: {e}"))?;
+                state = state.unpack(&y_vec);
+            } else {
             // Strang substeps: Thomson half step, RK4 free step, Thomson half step.
             let nsub = bg.settings.substeps.max(1);
             let hs = h / nsub as f64;
@@ -636,7 +843,7 @@ impl Background {
                 let es = eta + j as f64 * hs;
                 let (qs, _, _) = bg.kinematics(&state, es, &src, &mt);
                 let (r1, _) = thomson_rate(es + 0.25 * hs, state.ln_h - (1.0 + qs) * 0.25 * hs);
-                Self::thomson(bg.settings.lmax, &mut state.jg, 0.5 * hs * r1, false);
+                Self::thomson_model(bg.settings.lmax, &mut state.jg, 0.5 * hs * r1, false, polarized);
                 let k1 = bg.rhs(&state, es, &src, &mt);
                 let k2 = bg.rhs(&state.axpy(0.5 * hs, &k1), es + 0.5 * hs, &src, &mt);
                 let k3 = bg.rhs(&state.axpy(0.5 * hs, &k2), es + 0.5 * hs, &src, &mt);
@@ -648,7 +855,8 @@ impl Background {
                 state = next;
                 bg.project_gauss(&mut state, es + hs, &src, &mt);
                 let (r2, _) = thomson_rate(es + 0.75 * hs, state.ln_h + (1.0 + qs) * 0.25 * hs);
-                Self::thomson(bg.settings.lmax, &mut state.jg, 0.5 * hs * r2, false);
+                Self::thomson_model(bg.settings.lmax, &mut state.jg, 0.5 * hs * r2, false, polarized);
+            }
             }
             // Baryon temperature: dy/deta = Gamma (1 - y) - y with frozen Gamma.
             let gam = compton;
@@ -711,7 +919,7 @@ pub(crate) mod tests {
     fn flrw_background_reproduces_the_friedmann_rate() {
         let cos = flat_cosmology();
         let bg = Background::build(
-            BackgroundSettings { cosmology: cos.clone(), lie: InitialLie::default(), lmax: 4, step: 0.005, z_end: -0.02, substeps: 4 },
+            BackgroundSettings { cosmology: cos.clone(), lie: InitialLie::default(), lmax: 4, step: 0.005, z_end: -0.02, substeps: 4, collisions: Default::default() },
             &toy_ionization(),
         )
         .unwrap();
@@ -733,6 +941,71 @@ pub(crate) mod tests {
         assert!(((bg.h_ini_s * p0.ln_h.exp()) / h0 - 1.0).abs() < 1e-3);
         // Conformal time today vs the integral of dz/H.
         assert!(bg.max_dipole < 1e-14);
+    }
+
+    /// R161 VT3 (H side): benchmark B-P1 on the background driver. Axisymmetric
+    /// Bianchi I with photons only (negligible matter, no neutrinos), Thomson rate
+    /// nu0 exp(-eta) through the test hook. Returns (V, V_CE).
+    pub fn bp1_h(nu0: f64, polarized: bool, imex: Option<(f64, f64)>, step: f64) -> (f64, f64) {
+        let mut cos = flat_cosmology();
+        cos.omega_b = 1e-12;
+        cos.omega_c = 1e-12;
+        cos.omega_lambda = 0.0;
+        cos.n_eff = 0.0;
+        cos.z_ini = 1e6;
+        let s0 = 0.02;
+        let shear = [[s0, 0.0, 0.0], [0.0, s0, 0.0], [0.0, 0.0, -2.0 * s0]];
+        let z_end = (1.0 + cos.z_ini) * (-3.0f64).exp() - 1.0;
+        let settings = BackgroundSettings {
+            cosmology: cos,
+            lie: InitialLie { shear, n: [[0.0; 3]; 3], a: [0.0; 3] },
+            lmax: 8,
+            step,
+            z_end,
+            substeps: 1,
+            collisions: Collisions { imex, polarized, rate_law: Some((nu0, -1.0)) },
+        };
+        let bg = Background::build(settings, &toy_ionization()).unwrap();
+        let pts: Vec<&BgPoint> = bg.points.iter().filter(|p| p.eta <= 3.0 + 1e-9).collect();
+        let (mut i_s2, mut i_on) = (0.0, 0.0);
+        for w in pts.windows(2) {
+            let d = w[1].eta - w[0].eta;
+            let s = |p: &BgPoint| -0.5 * p.sigma[2][2];
+            i_s2 += 0.5 * d * (s(w[0]).powi(2) + s(w[1]).powi(2));
+            i_on += 0.5 * d * (w[0].omega_gamma / w[0].tau_rate + w[1].omega_gamma / w[1].tau_rate);
+        }
+        let last = pts.last().unwrap();
+        let v = (-0.5 * last.sigma[2][2] / s0).ln() + last.eta - i_s2;
+        let f2 = if polarized { 0.75 } else { 0.9 };
+        (v, -(8.0 / (5.0 * f2)) * i_on)
+    }
+
+    /// R161 VT3, H side: the adaptive IMEX background reproduces the
+    /// Chapman-Enskog shear damping (polarized f_2 = 3/4) and the independent
+    /// Legendre reference (`scripts/p1_reference.py reference`, polarized
+    /// nu0 = 1e2: V = -4.227823e-1); the legacy Strang path at h = 0.01 carries
+    /// the numerical viscosity h/2 (ratio near 6).
+    #[test]
+    fn imex_background_reproduces_chapman_enskog() {
+        let (v, vce) = bp1_h(1e4, true, Some((1e-9, 1e-13)), 0.01);
+        assert!((v / vce - 1.0).abs() < 1e-4, "IMEX ratio {}", v / vce);
+        let (v2, _) = bp1_h(1e2, true, Some((1e-9, 1e-13)), 0.01);
+        assert!((v2 / -4.227823e-1 - 1.0).abs() < 2e-6, "nu0=1e2: V = {v2:.8e}");
+        let (vs, vces) = bp1_h(1e4, true, None, 0.01);
+        assert!(vs / vces > 4.0, "Strang ratio {}", vs / vces);
+    }
+
+    #[test]
+    #[ignore]
+    fn debug_bp1_h() {
+        for nu0 in [1e2, 1e4] {
+            for pol in [true, false] {
+                for imex in [Some((1e-9, 1e-13)), None] {
+                    let (v, vce) = bp1_h(nu0, pol, imex, 0.01);
+                    eprintln!("nu0={nu0:.0e} pol={pol} imex={}: V={v:.7e} V_CE={vce:.7e} ratio={:.6}", imex.is_some(), v / vce);
+                }
+            }
+        }
     }
 
     #[test]
@@ -765,7 +1038,7 @@ pub(crate) mod tests {
         let shear = [[0.02, 0.0, 0.0], [0.0, -0.005, 0.0], [0.0, 0.0, -0.015]];
         let violation = |substeps: usize| {
             let bg = Background::build(
-                BackgroundSettings { cosmology: cos.clone(), lie: InitialLie { shear, n: [[0.0; 3]; 3], a: [0.0; 3] }, lmax: 4, step: 0.005, z_end: 3e4 - 1.0, substeps },
+                BackgroundSettings { cosmology: cos.clone(), lie: InitialLie { shear, n: [[0.0; 3]; 3], a: [0.0; 3] }, lmax: 4, step: 0.005, z_end: 3e4 - 1.0, substeps, collisions: Collisions { imex: None, ..Default::default() } },
                 &toy_ionization(),
             )
             .unwrap();
@@ -787,7 +1060,7 @@ pub(crate) mod tests {
         cos.z_ini = 1e5;
         cos.omega_lambda = 0.6861356918615494;
         let shear = [[0.6, 0.0, 0.0], [0.0, -0.3, 0.0], [0.0, 0.0, -0.3]];
-        let bg = Background::build(BackgroundSettings { cosmology: cos.clone(), lie: InitialLie { shear, n: [[0.0; 3]; 3], a: [0.0; 3] }, lmax: 16, step: 0.005, z_end: -0.02, substeps: 4 }, &toy_ionization()).unwrap();
+        let bg = Background::build(BackgroundSettings { cosmology: cos.clone(), lie: InitialLie { shear, n: [[0.0; 3]; 3], a: [0.0; 3] }, lmax: 16, step: 0.005, z_end: -0.02, substeps: 4, collisions: Default::default() }, &toy_ionization()).unwrap();
         for p in bg.points.iter().step_by(200) {
             let z = (1.0 + cos.z_ini) * (-p.eta).exp() - 1.0;
             let j = &p.jg[0];

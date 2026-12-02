@@ -913,7 +913,7 @@ mod tests {
         // Put today on the storage grid.
         cos.z_ini = ((((1.0 + cos.z_ini) as f64).ln() / step).round() * step).exp() - 1.0;
         let lmax_bg = env("R160_LMAX", 8.0) as usize;
-        let bg = Background::build(BackgroundSettings { cosmology: cos, lie: InitialLie::default(), lmax: lmax_bg, step, z_end: -0.02, substeps: 4 }, &ion).unwrap();
+        let bg = Background::build(BackgroundSettings { cosmology: cos, lie: InitialLie::default(), lmax: lmax_bg, step, z_end: -0.02, substeps: 4, collisions: Default::default() }, &ion).unwrap();
         let eng = Engine::new(&bg, ModeSettings { cfl: env("R160_CFL", 0.25), ibp: env("R160_IBP", 1.0) > 0.5, ..Default::default() }).unwrap();
         let lout = env("R160_LOUT", 30.0) as usize;
         let los = LineOfSight::new(&bg, SkySettings { lmax: lout, remainder_lmax: env("R160_LH", 2.0) as usize, ray_lmax: env("R160_LG", 4.0) as usize, dq_max: env("R160_DQ", 0.2), ..Default::default() }).unwrap();
@@ -967,7 +967,7 @@ mod tests {
     fn toy_background(lie: crate::perturb::background::InitialLie, lmax: usize) -> Background {
         use crate::perturb::background::tests::{flat_cosmology, toy_ionization};
         use crate::perturb::background::BackgroundSettings;
-        Background::build(BackgroundSettings { cosmology: flat_cosmology(), lie, lmax, step: 0.005, z_end: -0.02, substeps: 4 }, &toy_ionization()).unwrap()
+        Background::build(BackgroundSettings { cosmology: flat_cosmology(), lie, lmax, step: 0.005, z_end: -0.02, substeps: 4, collisions: Default::default() }, &toy_ionization()).unwrap()
     }
 
     /// V11: an active rotation of the whole configuration about z by one ray-grid

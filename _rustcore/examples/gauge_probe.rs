@@ -30,6 +30,7 @@ fn main() -> Result<(), String> {
             step,
             z_end: -0.02,
             substeps: 4,
+            collisions: Default::default(),
         },
         &ion,
     )?;

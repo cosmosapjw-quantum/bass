@@ -750,7 +750,7 @@ mod tests {
 
     fn flrw(lmax: usize) -> Background {
         Background::build(
-            BackgroundSettings { cosmology: flat_cosmology(), lie: InitialLie::default(), lmax, step: 0.005, z_end: -0.02, substeps: 4 },
+            BackgroundSettings { cosmology: flat_cosmology(), lie: InitialLie::default(), lmax, step: 0.005, z_end: -0.02, substeps: 4, collisions: Default::default() },
             &toy_ionization(),
         )
         .unwrap()
@@ -836,7 +836,7 @@ mod tests {
         cos.omega_lambda = std::env::var("R160_OL").ok().and_then(|v| v.parse().ok()).unwrap_or(0.6861356918615494);
         let lmax: usize = std::env::var("R160_LMAX").ok().and_then(|v| v.parse().ok()).unwrap_or(8);
         let step: f64 = std::env::var("R160_STEP").ok().and_then(|v| v.parse().ok()).unwrap_or(0.005);
-        let bg = Background::build(BackgroundSettings { cosmology: cos, lie: InitialLie::default(), lmax, step, z_end: -0.02, substeps: 4 }, &ion).unwrap();
+        let bg = Background::build(BackgroundSettings { cosmology: cos, lie: InitialLie::default(), lmax, step, z_end: -0.02, substeps: 4, collisions: Default::default() }, &ion).unwrap();
         let set = ModeSettings {
             cfl: std::env::var("R160_CFL").ok().and_then(|v| v.parse().ok()).unwrap_or(0.25),
             dmax: std::env::var("R160_DMAX").ok().and_then(|v| v.parse().ok()).unwrap_or(0.04),
@@ -1021,7 +1021,7 @@ mod axial_followup_tests {
     fn finite_bi_pure_spatial_gauge_kinetic_cancellation() {
         let mut cos=flat_cosmology();cos.z_ini=2000.;
         let ion=IonizationTable::new(vec![[0.,0.,0.],[2000.,0.,0.]],false).unwrap();
-        let bg=Background::build(BackgroundSettings{cosmology:cos,lie:InitialLie{shear:[[-0.15,0.,0.],[0.,-0.15,0.],[0.,0.,0.30]],..Default::default()},lmax:8,step:0.005,z_end:100.,substeps:4},&ion).unwrap();
+        let bg=Background::build(BackgroundSettings{cosmology:cos,lie:InitialLie{shear:[[-0.15,0.,0.],[0.,-0.15,0.],[0.,0.,0.30]],..Default::default()},lmax:8,step:0.005,z_end:100.,substeps:4,collisions:Default::default()},&ion).unwrap();
         let eng=Engine::new(&bg,ModeSettings{source_lmax:8,ibp:false,closure:false,..Default::default()}).unwrap();
         let q=0.001*bg.kappa_per_mpc;let k=[0.36*q,-0.48*q,0.8*q];let xi=[0.4/q,0.7/q,-0.2/q];
         let r=eng.spatial_gauge_audit(&k,&xi,bg.points.len()/2).unwrap();
@@ -1033,7 +1033,7 @@ mod axial_followup_tests {
     fn curved_symbol_guard_rejects_domain_without_dropping_modes() {
         let mut cos=flat_cosmology();cos.z_ini=2000.;
         let ion=IonizationTable::new(vec![[0.,0.,0.],[2000.,0.,0.]],false).unwrap();
-        let bg=Background::build(BackgroundSettings{cosmology:cos,lie:InitialLie{n:[[1e-4,0.,0.],[0.,1e-4,0.],[0.,0.,1e-4]],..Default::default()},lmax:4,step:0.005,z_end:100.,substeps:4},&ion).unwrap();
+        let bg=Background::build(BackgroundSettings{cosmology:cos,lie:InitialLie{n:[[1e-4,0.,0.],[0.,1e-4,0.],[0.,0.,1e-4]],..Default::default()},lmax:4,step:0.005,z_end:100.,substeps:4,collisions:Default::default()},&ion).unwrap();
         let eng=Engine::new(&bg,ModeSettings::default()).unwrap();
         let k=[1e-6,2e-6,3e-6];let last=bg.points.len()-1;
         let r=eng.flat_symbol_ratio(&k,last).unwrap();

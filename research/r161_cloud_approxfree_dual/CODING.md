@@ -145,3 +145,41 @@ Tests (`cargo test --release --locked --lib kinetic::qevolve`, 10 passed,
 asserts |V/V_CE - 1| < 1e-4 at nu_0 = 1e4, a Strang ratio above 5, and the
 seven-digit agreement with the reference at nu_0 = 1e2. The controller now
 rejects a step with a non-finite error norm instead of propagating it.
+
+## C4 · H background on the IMEX integrator (`perturb/background.rs`)
+
+`BackgroundSettings` gains `collisions: Collisions { imex, polarized,
+rate_law }`. Default: adaptive IMEX with (rtol, atol) = (1e-8, 1e-12),
+polarized Thomson, physical rate. Between two storage points the state is
+packed (geometry, ln H, frame, photon and neutrino harmonics) and advanced by
+`ode::imex::integrate`; explicit part: the existing `Background::rhs`
+(geometry, Lie streaming, neutrinos); implicit part: the Thomson generator on
+the photon slots with closed-form resolvent (2 x 2 (T2, E2) block, B and other
+multipoles damped; unpolarized option: T2 at 0.9). The Gauss projection runs
+after every accepted step through the `project` hook. `imex = None` keeps the
+legacy Strang path (`thomson_model` now honours the polarization flag there
+too). `rate_law = Some((nu0, slope))` is a test hook for the benchmark. All 13
+construction sites in `src/perturb` and the examples set
+`collisions: Default::default()`; the V4' test pins the legacy path because it
+documents the Strang defect.
+
+B-P1 through the H background (photons only, lmax 8, storage step 0.01,
+`debug_bp1_h`):
+
+| Thomson | path | nu_0 = 1e2: V | V/V_CE | nu_0 = 1e4: V/V_CE |
+|---|---|---|---|---|
+| polarized | IMEX | -4.2278228e-1 | 1.038384 | 0.999992 |
+| polarized | Strang, h = 0.01 | -4.2399071e-1 | 1.041352 | 5.983 |
+| unpolarized | IMEX | -3.4697343e-1 | 1.022631 | 0.999994 |
+| unpolarized | Strang, h = 0.01 | -3.4817475e-1 | 1.026171 | 7.107 |
+
+Cross-checks: polarized IMEX equals the independent reference (-4.227823e-1)
+and unpolarized IMEX equals both the reference and the Q IMEX value of C3
+(-3.469734e-1) to seven digits. The unpolarized Strang ratio 7.106966 at
+nu_0 = 1e4 is identical in H and Q: the two solver families shared the same
+numerical viscosity, as anticipated in T5-R2.
+
+Tests: `imex_background_reproduces_chapman_enskog` (|V/V_CE - 1| < 1e-4 at
+nu_0 = 1e4, agreement with the reference to 2e-6 at nu_0 = 1e2, Strang ratio
+above 4). Full suite: 42 suites, 354 passed, 0 failed, 6 ignored (the two new
+ignored tests are the B-P1 diagnostics); library tests 4.8 s.

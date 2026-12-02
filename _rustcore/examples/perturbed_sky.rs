@@ -145,7 +145,7 @@ fn main() -> Result<(), Error> {
         return Err("--control flrw|none".into());
     }
     let t_all = std::time::Instant::now();
-    let bg = Background::build(BackgroundSettings { cosmology: cos.clone(), lie: lie.clone(), lmax: bg_lmax, step, z_end: -0.02, substeps: 4 }, &ion)?;
+    let bg = Background::build(BackgroundSettings { cosmology: cos.clone(), lie: lie.clone(), lmax: bg_lmax, step, z_end: -0.02, substeps: 4, collisions: Default::default() }, &ion)?;
     let eng = Engine::new(&bg, mset.clone())?;
     let los = LineOfSight::new(&bg, sky.clone())?;
     // E7: the flat-symbol approximation is not a curved-space harmonic
@@ -184,7 +184,7 @@ fn main() -> Result<(), Error> {
     )?;
     // FLRW reference (control variate) on the same cosmology and ionization history.
     let reference = if control == "flrw" {
-        let bgf = Background::build(BackgroundSettings { cosmology: cos.clone(), lie: InitialLie::default(), lmax: bg_lmax, step, z_end: -0.02, substeps: 4 }, &ion)?;
+        let bgf = Background::build(BackgroundSettings { cosmology: cos.clone(), lie: InitialLie::default(), lmax: bg_lmax, step, z_end: -0.02, substeps: 4, collisions: Default::default() }, &ion)?;
         Some(bgf)
     } else {
         None
