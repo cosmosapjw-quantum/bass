@@ -18,3 +18,7 @@ Execute the recovered source on the workstation at one state, three disjoint par
 ## C5 · implement full spin LOS and calibrated parent receiver
 
 Implemented LineOfSight::direct_stokes and ::local_stokes using all three input helicities, observer screen, sparse history interpolation and exact affine oscillatory moments; run_to_with_state returns the endpoint and history on identical accepted steps. Executable spin_endpoint exercises the physical path plus independent controls. parent_select.py and parent_graph.py consume exact archived source and reconstruct both calibrated complete graphs. rec_graph_history drives the real vendored REC owner for either graph with identical optical and matter history preparation. Source compiler and unchanged rate model remain pinned.
+
+## C6 · run native baseline and polarized boundary controls
+
+Fresh base suite returned 224 passed/4 ignored and exit zero. New release build completed under locked offline dependencies. FLRW analytic pure-L4 polarized boundary recovered T,E,B with maximum relative error 1.42e−15. Independent L2 legacy Cartesian tensor receiver agreed ≤1.82e−14 across channels in FLRW and ≤3.52e−15 in a nondiagonal Bianchi I geometry at two spacings. The example explicitly rejects IBP-subtracted records. Controls use two raw knots for direct sparse interpolation; legacy cubic IBP interpolation uses three. Commands and output in CONTROL_FLRW.csv and final reproduction notes.
