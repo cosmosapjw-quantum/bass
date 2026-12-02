@@ -698,3 +698,27 @@ The ratio residual/(|N|/kappa) is 0.9 (VII_h) and 0.3 (IX), consistent with a
 first-order error |c|/kappa of the dropped commutator. A fail-closed guard
 |c|/kappa_min <= eps_E7 with eps_E7 = 1e-3 requires kappa_min >= 1e3 |c|; P3
 must replace this crude bound by the exact SU(2) spectrum.
+
+## T7 · Verification design
+
+Each survivor gets the smallest test that can kill it. Tolerances not fixed by
+a derivation are marked as design choices (DC) and may be tightened, not
+loosened, after C1 baselines.
+
+| id | survivor | test | pass | kill | ambiguity |
+|---|---|---|---|---|---|
+| VT1 | IMEX tableaux (ARK3(2)4L[2]SA, ARS(2,2,2), ARS(4,4,3)) | classical convergence on a non-stiff nonlinear ODE with known solution, h halved 5 times | observed order 3, 2, 3 within 0.2; embedded ARK order 2 | order deficit (tableau error) | pre-asymptotic noise: repeat on a second ODE |
+| VT2 | asymptotic preservation | autonomous relaxation model, z = lambda h = 1e-2 ... 1e8 | slow-rate ratio R(z) within 1e-6 of 1 where resolvable; no growth | R departs from 1 or blows up | precision floor at large z (report the floor) |
+| VT3 | Chapman-Enskog in both families (B-P1) | axisymmetric Bianchi I, photons only, nu = nu_0 e^-eta, nu_0 = 1e4, polarized and unpolarized | V/V_CE within 1e-3 (DC) at rtol 1e-8; the old Strang path off by more than a factor 2 at its default step | IMEX path off by more than 1e-2 | Q angular resolution floor: refine grid |
+| VT4 | error control | B-P1 and a mode at tolerances 1e-4 ... 1e-8 | true error within a factor 10 of the tolerance scale; step counts monotone | error insensitive to tolerance | stiff transients at start: well-prepared data |
+| VT5 | H versus Q (homogeneous) | common model: Bianchi I axisymmetric s_0 = 0.05 and 0.25; nu_0 = 0, 2, 1e3, 1e5 | (Sigma_zz, ln H, Omega, Pi_zz) agree within max(1e-6, 2|H_L - H_{L+2}|) and the difference decreases with L | no decrease with L in the stiff cases | strong shear where H_L itself does not converge: report as H truncation, not failure |
+| VT6 | IMEX in perturbation modes | single high-kappa mode (kappa_rec ~ 40) through recombination; low-l FLRW spectra | transfer function within 1e-4 (DC) of a fine fixed-step reference; Strang at default dmax shows the predicted overdamping; FLRW C_l at l <= 30 unchanged within 0.1% | IMEX differs from the fine reference above 1e-3 | reference not converged: halve its step |
+| VT7 | separate universe (P2) | kappa = 0 mode with custom data against a symmetric finite difference of two homogeneous runs at equal proper time; kappa = 1e-3, 1e-2 | invariants agree within 1e-6 relative at kappa = 0; departure slope 2 +- 0.2 in kappa | mismatch at kappa = 0 after the map | the finite-difference error dominates: use Richardson in epsilon |
+| VT8 | E7 guard | VII_h and IX modes with kappa < 1e3 |c| | refused with an error; Bianchi I unaffected | guard silent | none |
+| VT9 | E6 rearranged sources (only if implemented) | add a synchronous pure-gauge solution | line-of-sight result unchanged within 1e-6 | changes | not implemented this round: recorded as open |
+
+Global regression gate for every coding phase: the full `cargo test` suite of
+`_rustcore` (R160 recorded 41 suites, 344 passed, 4 ignored) stays green, and
+the R160 validation tests V1-V12 that exercise the changed paths keep their
+tolerances.
+
