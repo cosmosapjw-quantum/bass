@@ -118,6 +118,59 @@ def planck_state(sph, n_p=64, lnq_min=-6.0, lnq_max=4.0, T_of=None, **kw):  # no
     return st
 
 
+def planck_on_gauss_surface(sph, omega0, lnH, **state_options):
+    """Isotropic Planck data with the specified discrete energy and geometry.
+
+    The constructor fits the temperature on the actual log-q grid. It preserves
+    blackbody occupancy at each represented momentum. Units are those of the Q
+    state, with rho=3 H^2 Omega and dimensionless q and temperature.
+    """
+    if not np.isfinite(omega0) or omega0 <= 0 or not np.isfinite(lnH):
+        raise ValueError("positive finite Omega and finite log H required")
+    st = ModeBState(sph, lnH=lnH, **state_options)
+    if st.n_p < 2 or not st.lnq_min < st.lnq_max:
+        raise ValueError("ordered radial domain with at least two points required")
+    logq = st.ln_q()
+    weights = np.full(st.n_p, st.dlnq())
+    weights[[0,-1]] *= .5
+    log_weights = 4*logq + np.log(weights)
+    log_solid_angle = np.log(S.nodes(sph)[1].sum())
+    target = np.log(3.) + np.log(omega0) + 2*lnH
+
+    def spectrum(log_temperature):
+        logx = logq - log_temperature
+        x = np.exp(np.clip(logx,-35.,700.))
+        return np.where(logx < -35., -logx, -x-np.log(-np.expm1(-x)))
+
+    def log_energy(log_temperature):
+        return log_solid_angle + np.logaddexp.reduce(log_weights+spectrum(log_temperature))
+
+    # rho is monotone in T. The endpoints cover the Wien and Rayleigh-Jeans
+    # regimes; the continuum estimate centers the bracket on ordinary grids.
+    estimate = (target-log_solid_angle-np.log(np.pi**4/15))/4
+    low = min(logq[0]-40., estimate-40.)
+    high = max(logq[-1]+40., estimate+40.)
+    while log_energy(high) < target:
+        high += high-low
+        if not np.isfinite(high):
+            raise ValueError("unrepresentable Planck temperature")
+    if log_energy(low) > target:
+        raise ValueError("unrepresentable Planck energy on the radial grid")
+    for _ in range(100):
+        mid = (low+high)/2
+        if mid == low or mid == high:
+            break
+        if log_energy(mid) < target:
+            low = mid
+        else:
+            high = mid
+    log_temperature = (low+high)/2
+    if abs(log_energy(log_temperature)-target) > 2e-12*max(1.,abs(target)):
+        raise ArithmeticError("discrete blackbody normalization did not converge")
+    st.lnf = np.tile(spectrum(log_temperature), int(sph.n))
+    return st
+
+
 def evolve(st: ModeBState, dtau, nsteps, nu=0.0, kernel="thomson",
            k_theta=6, k_phi=6, sub=2, keep_every=0, sched=None):
     """★ Rust 전-루프 (Mode B).  PyO3 진입 1회.

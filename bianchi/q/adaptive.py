@@ -27,13 +27,14 @@ class _StepRates:
 
 
 def evolve(state, tau_span, initial_step, *, atol=1e-8, rtol=1e-6, nu=0.,
-           kernel="thomson", schedule=None, max_trials=10000, v_b=None):
+           kernel="thomson", schedule=None, max_trials=10000, max_step=None, v_b=None, backward_path_damping=False):
     """Advance a QState or ModeBState using native Strang/RK4 trials.
 
     tau is the project's e-fold time, and nu is dimensionless per e-fold.
     A RateSchedule keeps its absolute time origin and model-frame H normalization.
-    Backward spans retain the native solver's positive collision optical depth
-    per |dtau|. A model posed as a dissipative initial-value problem evolves forward.
+    Set backward_path_damping=True only for a backward path diagnostic that
+    accumulates positive optical depth per |dtau|. The inverse dissipative
+    initial-value problem requires a different collision evolution.
     """
     start, end = map(float, tau_span)
     if not all(np.isfinite(x) for x in (start,end,initial_step,atol,rtol,nu)):
@@ -45,6 +46,16 @@ def evolve(state, tau_span, initial_step, *, atol=1e-8, rtol=1e-6, nu=0.,
         raise TypeError("native QState or ModeBState required")
     if schedule is not None and nu != 0:
         raise ValueError("supply a schedule or a constant collision rate")
+    if end < start and (nu > 0. or schedule is not None) and not backward_path_damping:
+        raise ValueError("backward collision evolution needs explicit backward_path_damping=True")
+    if max_step is None:
+        max_step = np.inf
+    elif not np.isfinite(max_step) or max_step <= 0:
+        raise ValueError("max_step must be positive and finite")
+    if v_b is not None:
+        v_b = np.asarray(v_b, dtype=float)
+        if v_b.shape != (3,) or not np.all(np.isfinite(v_b)) or np.linalg.norm(v_b) >= 1:
+            raise ValueError("electron velocity must be a finite subluminal three-vector")
     advance = modeb.evolve if spectral else fast.evolve
     kwargs = dict(nu=nu, kernel=kernel)
     current = copy(state)
@@ -58,7 +69,7 @@ def evolve(state, tau_span, initial_step, *, atol=1e-8, rtol=1e-6, nu=0.,
         current = state.unpack(state.pack())
         kwargs["v_b"] = v_b
     t = start
-    step = np.copysign(initial_step, end-start)
+    step = np.copysign(min(max_step,initial_step), end-start)
     accepted = rejected = 0
     while t != end:
         if accepted+rejected >= max_trials:
@@ -80,5 +91,5 @@ def evolve(state, tau_span, initial_step, *, atol=1e-8, rtol=1e-6, nu=0.,
         else:
             rejected += 1
         factor = .25 if not np.isfinite(err) else np.clip(.85/max(err,1e-30)**(1/3),.25,2.)
-        step *= factor
+        step = np.copysign(min(max_step, abs(step)*factor), step)
     return current, {"accepted":accepted, "rejected":rejected}

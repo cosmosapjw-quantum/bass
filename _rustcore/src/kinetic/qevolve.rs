@@ -544,7 +544,10 @@ pub fn collide_mode_b(
         }
         let o = cm::collide_exact_log(&lw, &slice, &eprime, nu_dt, active);
         for i in 0..m_ang {
-            b[i * np_ + j] = o[i];
+            // Interpolate only the physical collision increment on the return
+            // trip. A pure coordinate round trip would otherwise alter f even
+            // as the collision optical depth tends to zero at fixed grid.
+            b[i * np_ + j] = o[i] - slice[i];
         }
     }
     // 4. 되돌리기
@@ -557,7 +560,7 @@ pub fn collide_mode_b(
             for a in 0..k_rad {
                 v += w[a] * extend_lnf(row, &p, j as i64 + off[a], tail);
             }
-            out[i * np_ + j] = v;
+            out[i * np_ + j] = lnf[i * np_ + j] + v;
         }
     }
     out

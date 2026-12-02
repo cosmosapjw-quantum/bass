@@ -123,18 +123,18 @@ class Model:
     def build(self):
         """Mode A 면 QState, Mode B 면 ModeBState — 둘 다 같은 Rust 전-루프로 간다."""
         sph = self.grid.build()
-        if self.grid.n_p:
-            from bianchi.q.modeb import planck_state
-            return planck_state(sph, n_p=self.grid.n_p,
-                                lnq_min=self.grid.lnq_min,
-                                lnq_max=self.grid.lnq_max,
-                                Sigma=self.sigma, N=self.n, A=self.a,
-                                lnH=self.lnH)
         st0 = QC.QState(sph, self.sigma, self.n, self.a, self.lnH)
         K, _ = st0.curvature()
         Om0 = 1.0 - float(np.trace(np.asarray(self.sigma) @ np.asarray(self.sigma)) / 6.0) - K
         if Om0 <= 0:
             raise ValueError(f"Gauss 면 위 Ω₀ = {Om0:.4g} ≤ 0 — 초기자료 불가")
+        if self.grid.n_p:
+            from bianchi.q.modeb import planck_on_gauss_surface
+            return planck_on_gauss_surface(
+                sph, Om0, self.lnH, n_p=self.grid.n_p,
+                lnq_min=self.grid.lnq_min, lnq_max=self.grid.lnq_max,
+                Sigma=self.sigma, N=self.n, A=self.a,
+            )
         return QC.on_gauss_surface(sph, self.sigma, self.n, self.a, Om0, self.lnH)
 
     def summary(self):
@@ -186,3 +186,17 @@ def run(model: Model, events=(), keep_every=0, fast=True):
                         kernel=model.collision.kernel, events=events,
                         keep_every=keep_every, v_b=model.collision.v_b,
                         sched=sched)
+
+
+def run_adaptive(model: Model, initial_step, *, atol=1e-8, rtol=1e-6,
+                 max_trials=10000, max_step=None, backward_path_damping=False):
+    """Evolve the model-built Q state with state-controlled native trial steps."""
+    from bianchi.q import adaptive
+    schedule = model.schedule()
+    return adaptive.evolve(
+        model.build(), model.tau_span, initial_step,
+        atol=atol, rtol=rtol, schedule=schedule, max_trials=max_trials, max_step=max_step,
+        nu=model.collision.nu if schedule is None else 0.,
+        kernel=model.collision.kernel, v_b=model.collision.v_b,
+        backward_path_damping=backward_path_damping,
+    )

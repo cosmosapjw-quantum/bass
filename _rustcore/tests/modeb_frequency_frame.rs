@@ -123,3 +123,23 @@ fn einstein_planck_collision_evolution() {
         }
     }
 }
+
+#[test]
+fn tiny_optical_depth_preserves_finite_momentum_occupation() {
+    let grid = SphereGrid::new(12, 16);
+    let mut state = planck(&grid, 0.18, 48);
+    state.m = [0.8, 0., 0., 0., 1.01, 0., 0., 0., 1.12];
+    let before = state.lg.clone();
+    state.collide(&grid, 1e-14, Kernel::Thomson);
+    let p = state.rad.as_ref().unwrap().p();
+    let error = state
+        .lg
+        .iter()
+        .zip(&before)
+        .enumerate()
+        .filter(|(i, _)| (0.01..3.0).contains(&p[i % p.len()]))
+        .map(|(_, (a, b))| (a - b).abs())
+        .fold(0.0, f64::max);
+    println!("tiny_optical_depth_max_logf_error {error:e}");
+    assert!(error < 1e-12);
+}
