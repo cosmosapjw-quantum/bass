@@ -1,4 +1,4 @@
-# FULL-BOLTZMANN-CONTRACT v1.1 — completing the H and Q solver families
+# FULL-BOLTZMANN-CONTRACT v1.2 — completing the H and Q solver families
 
 Status: `HANDOFF_DRAFT_NOT_IMPLEMENTED` · date 2026-12-02 · base commit `53f77b5d`
 (branch `research/r161-cloud-approxfree-dual-20261202`) · round R162 (cloud, documents only).
@@ -49,7 +49,9 @@ section 7 hold for every cell that both families support.
 Q's perturbation and covariance products are band-limited (k <= k_Q, l <= l_Q) by the
 direction-grid resolution unless the optional integral-form node B2.1 lands
 (`QUESTIONS.md` Q5). H carries the products above l_Q. (Superseded by section 14:
-every product of both families reaches l_max = 2500, and B2.1 is required.)
+every product of both families reaches l_max = 2500, and B2.1 is required.) (Section 15
+replaces the fixed l_max = 2500 by the run's declared, adaptive l_target; B2.1 stays
+required.)
 
 ## 2. Solver families and owners
 
@@ -281,6 +283,9 @@ Pushing the working branch and opening or updating a draft PR are allowed
   SCI11-high and PERF2 FIXED, exact bases for every curved family, Q high k required,
   ionization owned by rec_bianchi and rei_bianchi; AP-T10 to AP-T13; rows SCI18, SCI19,
   XFS1, XHL1, IND-L, IND-MU, IND-KHAT, IND-REP.
+- v1.2 (2026-12-02, R164): user decision of 20:40 KST (section 15): the multipole range
+  is adaptive with no hard-coded bound (`targets.l_max` null, `targets.multipole_policy`);
+  PERF2 and SCI11-high keep their values at matched l_target; keys IND-HQ and IND-GOAL.
 
 ## 14. User decisions of 2026-12-02 15:15 KST (R162b)
 
@@ -291,10 +296,12 @@ the contract and need approval to change.
    `set_for_lmax(2500)`), for the mean sky, the isotropic C_l and the anisotropic
    covariance of both families. Above l_full the anisotropic covariance is delivered as
    bipolar coefficients A^{LM}_{ll'} with L <= L_max (AP-T10); l_full and L_max follow from
-   the indicator I_L.
+   the indicator I_L. (Superseded by section 15: no fixed l_max; each run declares an
+   adaptive l_target.)
 2. FLRW acceptance (Q2): SCI11-high is FIXED at 1e-3 for TT, EE and the normalized TE,
    l = 2-2000, against CAMB with AccuracyBoost >= 3 and lAccuracyBoost >= 3, identical x_e
-   table and cosmology; l = 2001-2500 is measured and reported.
+   table and cosmology; l = 2001-2500 is measured and reported (section 15: l = 2001 to
+   the run's l_target).
 3. Mode bases (Q3): every curved family gets an exact mode basis (II, VI0, VII0, VIII, IX,
    IV, V, VIh, VIIh). The covariance becomes a Plancherel integral over the unitary dual of
    the group; infinite-dimensional representation spaces are truncated with the indicator
@@ -310,14 +317,16 @@ the contract and need approval to change.
    ionization history itself. This program does not edit those repositories; changing
    their pinned revisions in `_rustcore/Cargo.toml` still needs approval.
 6. Performance (Q8): PERF2 is FIXED. One complete product run of either family (background,
-   mean sky, covariance to l_max) takes at most 10 times the CAMB reference run on the same
+   mean sky, covariance to l_max; section 15: to l_target, against CAMB at the same
+   l_target) takes at most 10 times the CAMB reference run on the same
    host with the same thread count and the SCI11-high accuracy settings, for FLRW and every
    required family, untilted and tilted. No physics approximation may be introduced to meet
    it (AP-F9); representation truncations with indicators (AP-T10 to AP-T13) are allowed.
    Tracking starts at M3 (task X9.0).
 
 Effects on section 1: Q is no longer band-limited; the definition of complete includes
-l_max = 2500 for every product, exact bases for every curved family and PERF2.
+l_max = 2500 for every product, exact bases for every curved family and PERF2. (Section 15:
+the run's declared l_target for every product.)
 
 ### 14.1 Theory source after the 15:22 KST request (R162b)
 
@@ -345,4 +354,49 @@ truncation of the ray remainder, indicator I_Delta, key IND-DELTA) and AP-T15 (d
 smooth source factor, indicator I_src, key IND-SRC). Until the open items close, the IX and
 VIII anisotropic covariance stops at the multipole where the representation-block sum is
 affordable, and the product states that limit; this is a recorded gap against item 1 of
-this section, not a silent band limit.
+this section, not a silent band limit. (R164: dossier Volume X gives, for IX, the
+single-rank multipole projection and the banded covariance with 6j coefficients for the
+radial part and two-sided Berezin-Lieb bounds for SCI18; for V and VII_h with n2 = n3, the
+bandwidth of the fibre covariance; for VIII, a correction of the compact-quotient statement
+and an analytic-symbol bandwidth argument without a numerical check.)
+
+## 15. User decision of 2026-12-02 20:40 KST (R164): adaptive multipole range
+
+At 19:06 KST the user decided for the nonlinear route that the multipole order is set
+adaptively from the difference with the direction-grid solver and that no hard-coded
+bound on l is imposed ("\ell은 해당 solver와의 차이를 보면서 adaptive하게 추후 결정하기로
+바꿀게. 우선은 \ell에 hardcoded 제약범위를 걸지 말아줘."). Asked whether the same should hold
+here, the user answered at 20:40 KST (verbatim): "그곳도 adaptive로 바꾸어줘." This
+decision replaces item 1 of section 14 and needs approval to change.
+
+1. No hard-coded bound. The output multipole l_target of every product, the hierarchy
+   order L_max of H, the direction resolution N_dir of Q and the bipolar degree have no
+   upper limit in code, configuration or tests. `targets.l_max` is null and
+   `targets.multipole_policy` holds the rule.
+2. Declared target. Each run declares l_target as a run parameter. The product reports,
+   per sector and multipole, the indicators that support it and masks multipoles whose
+   indicators fail (as for IND-MASK); a mask is a reported gap, not a band limit.
+3. Hierarchy order. L_max of H is raised while I_HQ > IND-HQ (difference with converged Q
+   over the quantities that reach observables, dossier IX eq. 16.1), I_L > IND-H, or
+   I_goal > IND-GOAL (adjoint-weighted truncation defect of the declared outputs, dossier
+   X eq. 4.2), and lowered with hysteresis when all fall below their thresholds by a
+   declared factor. L_max may vary in time and by block.
+4. Acceptance. Halving every step, cell size and direction spacing and raising L_max
+   changes the declared outputs by less than the matching cross tolerance.
+5. What I_HQ does not certify. I_HQ sees the errors in which H and Q differ. Errors that
+   both share (sources, ionization tables, background, gauge) are covered by SCI11 against
+   CAMB, the conservation laws and the gauge-invariance tests (dossier X section 4.3, the
+   kernel criterion of FRG Theorem XVI.3).
+6. CAMB comparisons. SCI11-high keeps its FIXED value for l = 2-2000; from 2001 to l_target
+   the comparison is measured and reported. The CAMB reference run of PERF2 uses
+   `set_for_lmax(l_target)` with the product's own l_target. 2500 remains a reference
+   setting, not a cap.
+7. Budget. Memory and wall-time estimates are checked before allocation. A run that would
+   exceed its declared budget stops and reports; it may not lower l_target, L_max or the
+   resolution to fit.
+8. Keys and rows. IND-HQ and IND-GOAL are new TBD keys; IND-H, IND-Q and IND-L keep their
+   roles. Dossier IX row VN14 and dossier X row VN21 test the rule.
+
+Effects on sections 1 and 14: "every product reaches l_max = 2500" reads "every product
+reaches the run's declared l_target"; PERF2 and SCI11-high keep their values, compared at
+the same l_target.

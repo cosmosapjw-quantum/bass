@@ -95,7 +95,8 @@ editing `legacy/` or committing `project/`.
 
 ## R162b addendum (user decisions of 2026-12-02 15:15 KST; dossier Volume VIII)
 
-Scope additions: products of both families to l_max = 2500 (mean sky by exact
+Scope additions: products of both families to the run's declared l_target (contract
+section 15, R164: adaptive, no hard-coded bound; formerly l_max = 2500) (mean sky by exact
 characteristics X5.3; high-l covariance H5.3, Q8.2, X8.2 with bipolar coefficients above
 l_full); the Q characteristic form for every k (B2.1, required); exact mode bases for every
 curved family (B0.1, B1.1-B1.5); the ionization exchange with rec_bianchi and rei_bianchi
@@ -106,3 +107,12 @@ Theory source: `theory/volume_VIII.tex` (dossier Volume VIII). Its O items stay 
 tilted perturbations, IX and VIII at high l (products stop at the affordable block sum and
 say so; QUESTIONS Q13), the semidirect kernel bandwidth bound, and the transverse sector of
 the E6 rearrangement (decided by the pure-gauge test VT9).
+
+## R164 addendum (user decision of 2026-12-02 20:40 KST)
+
+The multipole range is adaptive (contract section 15): no hard-coded bound on l_target,
+L_max, N_dir or the bipolar degree; L_max follows I_HQ (key IND-HQ), I_L (IND-H) and the
+goal-oriented indicator I_goal (IND-GOAL, dossier Volume X Section 4.3); acceptance by the
+doubling test; resource budgets fail closed before allocation. In DAG titles "to l_max"
+means "to the run's declared l_target". Dossier Volume X (R164) adds the generalized-harmonic
+form of the photon and polarization hierarchy and the IX, VIII and class B routes.

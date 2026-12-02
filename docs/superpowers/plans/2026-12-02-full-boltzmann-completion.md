@@ -31,7 +31,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Commits: one or more commits per task, message prefix `FBC <task id>: `. Push the working branch after each task. Implementers never dispatch subagents.
 - Results: every measured table lands in `research/r162_full_boltzmann_completion/RESULTS/` as JSON plus a short Markdown note with the exact command. Unrun checks are never reported as passed.
 - A task that owns a validation row changes that row's Status cell in `VALIDATION_MATRIX.md` from NEW to EXISTS when its test lands; no other edits to the matrix without a ruling.
-- Targets (user decisions of 2026-12-02, contract section 14): every product of both families reaches l_max = 2500 (CAMB level); SCI11-high is FIXED (1e-3 for TT, EE and normalized TE, l <= 2000, against CAMB with AccuracyBoost >= 3 and lAccuracyBoost >= 3); PERF2 is FIXED (one complete product run of either family at most 10 times the CAMB reference run on the same host and thread count); no product may be band-limited below l_max (Q reaches every k through B2.1); every curved family gets an exact mode basis (B0.1, B1.1-B1.5).
+- Targets (user decisions of 2026-12-02, contract sections 14 and 15): every product of both families reaches the run's declared l_target (adaptive, no hard-coded bound, section 15; formerly l_max = 2500, CAMB level); SCI11-high is FIXED (1e-3 for TT, EE and normalized TE, l <= 2000, against CAMB with AccuracyBoost >= 3 and lAccuracyBoost >= 3); PERF2 is FIXED (one complete product run of either family at most 10 times the CAMB reference run on the same host and thread count); no product may be band-limited below l_max (Q reaches every k through B2.1); every curved family gets an exact mode basis (B0.1, B1.1-B1.5).
 - Ionization histories belong to rec_bianchi and rei_bianchi. BASS exports its background history and imports their tables through the X3.2 exchange; BASS never integrates an ionization history itself.
 - Theory source: derivations live in the BASS dossier (Dropbox `/dossier/`; repository copy `research/r162_full_boltzmann_completion/theory/volume_VIII.tex`), Volume VIII (R162) for the perturbation sector, exact bases, gauge, moving electrons, mean sky, characteristic form and high-l projection; Volumes I, II and VII for the homogeneous geometry, kinetic transport and observation. A theory-gated task checks the named Volume VIII section; a section marked [O] (open) there means the gate is still closed.
 
@@ -494,7 +494,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 **Files:**
 - Create: `scripts/fbc_perf_track.py`, `research/r162_full_boltzmann_completion/RESULTS/perf_tracking.{json,md}`
 
-- [ ] Measure the CAMB reference run once per host (SCI11-high settings, l_max = 2500, unlensed scalar C_l, same thread count as the product run).
+- [ ] Measure the CAMB reference run once per host (SCI11-high settings, CAMB set_for_lmax at the product run's l_target, unlensed scalar C_l, same thread count as the product run).
 - [ ] At every milestone gate from M3 on, measure the cost components of the current product and project the full-run ratio with the cost model of dossier VIII section 7.4; append a row (date, commit, host, threads, projected ratio per family).
 - [ ] If the projection after M4 exceeds twice the PERF2 budget, the controller stops and asks the user whether a GPU backend enters the scope (spec D19).
 - [ ] Commit `FBC X9.0: PERF2 tracking`.
@@ -645,8 +645,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Create: `research/r162_full_boltzmann_completion/RESULTS/M4_flrw_cl.{json,md}`
 
 - [ ] Reproduce R161 V8 (l <= 30) within SCI11-low with the R161 command (`R160_LMAX=20 R160_KMAX=0.05 R160_KLIN=1e-3 R160_NLOG=120 R160_DK=3.6e-5`, `debug_flrw_cl`).
-- [ ] Run l_out = 60 with `R160_LOUT=60 R160_KMAX=0.1`, then extend to l_out = 2500 (l_max, user decision Q1) with k-grid and line-of-sight settings chosen by convergence (NUM6).
-- [ ] Assert SCI11-high (FIXED: 1e-3 for TT, EE and normalized TE, l = 2-2000) against CAMB with AccuracyBoost 3 and lAccuracyBoost 3; report l = 2001-2500 per band.
+- [ ] Run l_out = 60 with `R160_LOUT=60 R160_KMAX=0.1`, then extend to the declared l_target (contract section 15; 2500 as the reference setting) with k-grid and line-of-sight settings chosen by convergence (NUM6).
+- [ ] Assert SCI11-high (FIXED: 1e-3 for TT, EE and normalized TE, l = 2-2000) against CAMB with AccuracyBoost 3 and lAccuracyBoost 3; report l = 2001 to l_target per band.
 - [ ] Commit `FBC H5.1: high-l FLRW validation against CAMB`.
 
 **Acceptance:** SCI11, NUM6

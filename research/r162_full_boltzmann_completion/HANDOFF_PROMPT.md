@@ -66,8 +66,9 @@ Non-negotiable:
   IX and VIII at high l; the semidirect kernel bandwidth bound), or a step that does not
   match the engine variables, do not guess physics: write `RESULTS/<ID>_to_research.md` as a
   to-research handoff and continue with the next task whose hard dependencies hold.
-- Targets (user decisions of 2026-12-02, contract section 14): l_max = 2500 for every
-  product of both families; SCI11-high FIXED at 1e-3 (TT, EE, normalized TE; l <= 2000;
+- Targets (user decisions of 2026-12-02, contract sections 14 and 15): the run's declared
+  l_target for every product of both families (adaptive, no hard-coded bound, section 15;
+  formerly l_max = 2500; keys IND-HQ and IND-GOAL); SCI11-high FIXED at 1e-3 (TT, EE, normalized TE; l <= 2000;
   CAMB AccuracyBoost >= 3, lAccuracyBoost >= 3); exact mode bases for every curved family;
   no band-limited product (B2.1 is required); rec_bianchi and rei_bianchi own the
   ionization history (X3.2 exchange, X3.3 external gate); PERF2 FIXED: one complete product

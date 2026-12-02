@@ -207,6 +207,7 @@ If the projection after M4 exceeds 20 (twice the FIXED ratio), the controller st
 the user whether a GPU backend enters the scope (spec D19). This is a stop condition in
 addition to section 9.
 
-Targets. Every product reaches l_max = 2500; SCI11-high and PERF2 are FIXED; no product may
-be band-limited below l_max. IX and VIII stop at the affordable block sum and say so until
+Targets. Every product reaches the run's declared l_target (contract section 15: adaptive, no
+hard-coded bound; formerly l_max = 2500); SCI11-high and PERF2 are FIXED; no product may
+be band-limited below l_target. IX and VIII stop at the affordable block sum and say so until
 the open item of Volume VIII section 7.6 closes (QUESTIONS Q13 ruling).

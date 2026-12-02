@@ -50,7 +50,9 @@ perturbations), B1.1 and B1.2 (exact bases), B2.1 (optional Q integral form, nee
 
 ## R162b update (2026-12-02, after the user's answers and the 15:22 KST request)
 
-User decisions (QUESTIONS.md, contract section 14): l_max = 2500 for every product;
+User decisions (QUESTIONS.md, contract section 14): l_max = 2500 for every product
+(superseded on 2026-12-02 20:40 KST by contract section 15: adaptive l_target, no
+hard-coded bound);
 SCI11-high and PERF2 FIXED; exact bases for every curved family; no band-limited product
 (B2.1 required); rec_bianchi and rei_bianchi own ionization. Derivations requested at
 15:22 KST are in `theory/volume_VIII.tex` (dossier Volume VIII; the PDF is built with

@@ -127,3 +127,22 @@ is not yet derived (status O).
 Ruling until answered: IX and VIII products stop at the multipole where the block sum is
 affordable and state that limit in the product; the guarded flat symbol stays as the
 high-l cross-check. The theory item stays open for a research round.
+
+## Q1b. Multipole range of the Full Boltzmann contract (R164, answered)
+
+After the 19:06 KST decision for the nonlinear route (adaptive order, no hard-coded bound on
+l), the research session asked whether the Full Boltzmann contract should follow. The user
+answered on 2026-12-02 at 20:40 KST (verbatim): "그곳도 adaptive로 바꾸어줘." Effect: contract
+v1.2, section 15. l_max = 2500 of Q1 is replaced by the run's declared l_target with no
+hard-coded bound; L_max follows I_HQ, I_L and I_goal; PERF2 and SCI11-high are compared at
+the same l_target; budgets fail closed. New keys IND-HQ and IND-GOAL (TBD).
+
+## Q13 note (R164)
+
+Dossier Volume X gives, for IX, the single-rank multipole projection and the banded
+covariance with 6j coefficients for the radial part of the ray map, plus two-sided
+Berezin-Lieb bounds for the SCI18 sum rule; for the semidirect families of types V and
+VII_h with n2 = n3, the bandwidth of the fibre covariance (rate pi/(2|a|)); for VIII, a
+correction (compact quotients inside the VIII group exist) and an analytic-symbol bandwidth
+argument without a numerical check. The Q13 ruling stays in force for VIII and for the
+anisotropic ray remainder until the implementation tasks measure them.

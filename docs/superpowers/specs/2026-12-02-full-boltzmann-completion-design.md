@@ -300,7 +300,8 @@ structure; GPU kernels; edits to rec_bianchi, rei_bianchi or `legacy/`; merges t
 
 ## 9. Addendum R162b — user decisions of 2026-12-02 15:15 KST
 
-The user fixed six open points (contract section 14): l_max = 2500 for every product;
+The user fixed six open points (contract section 14): l_max = 2500 for every product
+(superseded by contract section 15: adaptive l_target, no hard-coded bound);
 SCI11-high at 1e-3 against CAMB for l <= 2000; exact mode bases for every curved family;
 high k required in every solver path; rec_bianchi and rei_bianchi own the ionization
 histories; one complete product run within 10 times the CAMB reference run. The decisions
@@ -314,7 +315,7 @@ top two L bands); l_full and L_max follow from IND-L.
 
 D15. High-l anisotropic projection (theory gate T-HL; tasks H5.3, Q8.2). Brute-force
 quadrature over the wave direction needs of order l_max^2 directions per |k|, out of
-reach at l_max = 2500 and incompatible with PERF2. The derivation must give a projection
+reach at multipoles of a few thousand and incompatible with PERF2. The derivation must give a projection
 that is exact in the background anisotropy and whose cost per |k| scales with the number
 of directions needed to resolve the smooth dependence of the k-frame response on the
 wave direction, not with l_max. Non-binding starting point for the research session: in
@@ -398,3 +399,16 @@ linear in the observed direction, because the anisotropic redshift enters the co
 velocity, so even type I needs the remainder expansion at high l; (ii) the exact modes of
 VI0, VIh with |h| < 1 and II are discrete along the group direction (pure point fibre
 spectra), which the flat symbol cannot represent.
+
+## 10. Addendum R164 — adaptive multipole range (contract section 15)
+
+D21. Adaptive multipole range. The user decided on 2026-12-02 at 20:40 KST that the
+multipole range of this program is adaptive, as for the nonlinear route. No code,
+configuration or test may hard-code an upper bound on l_target, L_max, N_dir or the bipolar
+degree. Each run declares l_target; L_max follows I_HQ (IND-HQ), I_L (IND-H) and the
+goal-oriented indicator I_goal (IND-GOAL); the declared outputs pass the doubling test;
+budgets fail closed before allocation. I_goal is the adjoint-weighted truncation defect of
+dossier Volume X Proposition 4.2: the line-of-sight weight, propagated back through the
+truncated hierarchy, contracted with the coupling of the omitted ranks. I_HQ cannot see
+errors that H and Q share; SCI11, the conservation laws and gauge invariance cover those.
+Validation rows ADP1 to ADP4.

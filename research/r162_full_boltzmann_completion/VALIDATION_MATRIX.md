@@ -106,3 +106,12 @@ their keys are TBD in the contract JSON unless stated there. SCI11-high and PERF
 (contract section 14). Owner cells were recomputed from the acceptance lines of the updated
 plan (57 tasks). The derivations behind SCI18, XFS1, XHL1 and the new indicators are in
 `theory/volume_VIII.tex`.
+
+## R164 addendum (contract section 15: adaptive multipole range)
+
+| ID | check | owner test or command | reference | key | tasks | status |
+|---|---|---|---|---|---|---|
+| ADP1 | no hard-coded bound on l_target, L_max, N_dir or the bipolar degree | structural search of code, configuration and tests for literal multipole caps | contract section 15 item 1 | structural | X0.3 | NEW |
+| ADP2 | L_max rule: I_HQ, I_L and I_goal decrease as L_max rises; the rule stops at the declared thresholds | calibration matrix on FLRW, Bianchi I strong shear, VII0, IX | dossier IX VN14, dossier X VN21 | IND-HQ, IND-GOAL | H1.2, X7.1 | NEW |
+| ADP3 | doubling test of the declared outputs | refinement of steps, cells, directions and L_max | contract section 15 item 4 | matching cross tolerance | X8.2 | NEW |
+| ADP4 | budget fails closed before allocation | run with a budget below the estimate | contract section 15 item 7 | structural | X0.2 | NEW |
