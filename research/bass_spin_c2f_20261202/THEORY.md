@@ -22,3 +22,7 @@ Let Z_s=(s_tr·eθ+i s_tr·eφ)^2 with s_tr the transported real screen axis, E1
 ## R6 · audit parity and finite geometry checks
 
 At e=0 the pure redshift has g=1, at μ=0 g=e^(−e), at μ=1 g=e^(2e); the respective e² coefficients are 1/2 and 2. The polarized boundary is zero for an isotropic unpolarized distribution but vital for polarized input. A π rotation multiplies either spin-2 field by 1. Under χ→χ+π/2 a screen component reverses sign. Photon directions at the observer are antipodal to the sky pixel; reusing the same helicity without exchange violates the mean_sky convention. Use an independently written tensor or projector check, and a collision-free constant-phase null; sign convention must survive a nonzero transport angle.
+
+## R7 · measure redshift moments with independent angular quadrature
+
+See redshift_check.py and REDSHIFT.json. Centered amplitudes ±2e−4 distinguish the odd slope and even remainder on 128 Gauss directions. The exact photon-number identity ⟨g³⟩=det(D)^−1/2=1 follows by radial integration of exp(−pᵀDp); D=diag(e²ᵉ,e²ᵉ,e⁻⁴ᵉ). Quadrature tests it up to |e|=.2. The second-order term in g⁴ has coefficients (8/5,40/7,864/35).
