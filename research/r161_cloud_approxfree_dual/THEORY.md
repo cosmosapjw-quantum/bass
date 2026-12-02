@@ -450,3 +450,120 @@ E7 (S7).
 
 P1 closed at D+T level. P2 (separate-universe theorem) starts in T5 and must
 deliver the homogeneous-parameter map that H9 needs. P3 starts after P2.
+
+## T5 · Adversarial review and P2 formulation
+
+### Evidence produced for the review (T)
+
+`scripts/p1_reference.py schemes` runs the B-P1 model (polarized Thomson,
+s_0 = 0.02, Delta eta = 3) with fixed steps for four integrator classes and
+compares the viscous diagnostic V with the Radau reference of T4. Relative
+error of V (V itself is O(1/nu)); RESULTS/t6_schemes.json:
+
+| scheme | nu_0 | h = 0.1 | 0.05 | 0.025 | 0.0125 |
+|---|---|---|---|---|---|
+| Strang, exact collision + RK4 | 1e2 | -2.2e-1 | -6.5e-2 | -1.7e-2 | -4.5e-3 |
+| | 1e3 | -5.2 | -2.2 | -8.5e-1 | -3.0e-1 |
+| | 1e4 | -6.0e1 | -2.9e1 | -1.4e1 | -6.4 |
+| ARS(2,2,2) | 1e2 | 5.2e-3 | 1.1e-3 | 2.5e-4 | 5.6e-5 |
+| | 1e3 | 8.3e-2 | 1.6e-2 | 2.9e-3 | 5.0e-4 |
+| | 1e4 | 1.2 | 2.8e-1 | 6.2e-2 | 1.3e-2 |
+| ARS(4,4,3) (recalled tableau) | 1e2 | -2.9e-5 | -7.4e-5 | -2.1e-5 | -3.6e-6 |
+| | 1e3 | -3.4e-3 | -1.0e-3 | -4.1e-4 | -1.4e-4 |
+| | 1e4 | -4.5e-2 | -4.6e-3 | -5.9e-4 | -2.2e-4 |
+| ARK3(2)4L[2]SA (Kennedy-Carpenter) | 1e2 | 7.2e-4 | 1.4e-4 | 2.3e-5 | 3.4e-6 |
+| | 1e3 | 2.0e-3 | 2.1e-4 | 4.2e-5 | 9.1e-6 |
+| | 1e4 | 3.7e-2 | 3.3e-3 | 2.9e-4 | 2.7e-5 |
+
+### Findings
+
+R1 (Strang, confirms A1 in BASS form). For nu_0 >= 1e3 the error halves with
+h: first order. Its size is set by nu h, not by the physics: at nu_0 = 1e4 and
+h = 0.1 the Strang value V = -0.249 equals (8/5)(h/2) Delta eta = 0.24, i.e.
+the step replaces the physical relaxation time 1/(f_2 nu) by h/2 (derived in
+T6). Every BASS evolution path that advances collisions this way inherits a
+numerical viscosity of this size in tight coupling.
+
+R2 (shared-defect risk for B2). The local dual tests compare H and Q at
+nu = 2, where Strang is accurate. Both families use exact-collision Strang, so
+in the stiff regime they would agree with each other while both carry the
+h/2 viscosity (at nu_0 = 1e4, h = 0.0125 the viscous effect is overestimated
+by a factor 7.4). Agreement between H and Q is therefore not evidence of
+correctness there; B-P1 breaks the tie and is mandatory in every
+consistency test.
+
+R3 (ARS(2,2,2) demoted). Second order in h at every nu, as E4 states for the
+absolute error, but the relative error of the viscous term grows roughly
+linearly with nu (1.3e-2 at nu_0 = 1e4, h = 0.0125). Mechanism (D): the
+implicit part has stage order 1; in the stiff limit its final stage slaves the
+quadrupole to the source at t_n + h/(2 gamma) = t_n + 1.71 h instead of
+t_n + h, so the viscous term carries a relative O(h) defect that a uniform
+O(h^2) absolute bound tolerates because the term itself is O(1/nu). Kept as a
+control.
+
+R4 (ARS(4,4,3) held). Irregular convergence, about order 1.5 at nu_0 = 1e3,
+consistent with E4 (not uniformly third order) and with the unverified
+recalled tableau (A4). Kept as a control until the C2 classical-order test.
+
+R5 (ARK3(2)4L[2]SA promoted to front-runner, H1'). The pair is not globally
+stiffly accurate (A5), which suggested a stiff defect. The table shows the
+opposite: the smallest error in every regime, roughly third order, and only
+about a factor 3 growth per decade of nu. Mechanism (D): the update differs
+from the stiffly accurate last stage by h sum_j (b_j - a^E_{4j}) S_j, and
+sum_j (b_j - a^E_{4j}) = 0, so the fast-variable excursion is O(h^2 S'), not
+O(h S); the ESDIRK part has stage order 2 (a_21 = a_22 = gamma), so stage
+quadrupoles are slaved at the right times to O(h^2). The embedded weights
+b-tilde supply an error estimate at no extra cost. Open: its behaviour for
+nu_0 >= 1e5, for non-well-prepared data, and of the embedded estimate in the
+stiff regime (T6, C2).
+
+R6 (H2 held). The Thomson generator is nu(eta) C with a fixed matrix C, so
+its propagator exp(C int nu) is exact and commuting; the drag block with
+time-dependent R(eta) is not. Given R5 the additional complexity is not
+needed now.
+
+R7 (H8 needs a model switch). Q Mode A scatters unpolarized; H is polarized.
+H needs an unpolarized Thomson option (or Q its polarized kernel) before a
+like-for-like comparison.
+
+R8 (H9 pitfalls). The background solvers use their own ln a as clock; the
+perturbation engine uses the unperturbed ln a with synchronous proper time.
+J = a^4 I uses the background a in the engine and the perturbed a in a
+perturbed homogeneous run. The orthonormal frames differ by a rotation.
+Comparisons must be made at equal proper time, with one normalization of J,
+and in frame-invariant quantities (eigenvalues or traces of Sigma, Omega,
+H, the brightness multipole powers sum_m |a_lm|^2).
+
+R9 (E6 framing). R160 already identified the remedy as a field redefinition
+of dJ that removes the displacement and strain of the CDM-comoving frame
+acting on J_bg, plus integration by parts of the remaining kappa^2 term. The
+local "mixed time/observer gauge" is the same idea stated as a gauge
+transformation. A Newtonian-type gauge alone is not enough: at O(Sigma)
+scalar, vector and tensor sectors mix, so the residual freedom may not reach
+a zero-shear slicing.
+
+### P2 · separate-universe theorem, formulation (D, statement only)
+
+Setting: class A group G with constant structure constants n^{ij} in a
+left-invariant basis X_i; orthonormal background frame e_a = E_a^i(t) X_i;
+synchronous gauge with the background frame, spatial metric
+delta_ab + gamma_ab in that frame; matter: CDM, baryons, photons with
+polarized Thomson, free-streaming neutrinos, all non-tilted in the background.
+
+Claim P2. (i) At kappa = 0 the R160 perturbation system for
+(gamma, Z, delta_c, delta_b, v_b, dJ) is the linearization, at fixed proper
+time, of the homogeneous class A Einstein-Boltzmann system with respect to
+its initial data inside the same group: delta(left-invariant metric),
+delta(extrinsic curvature), delta(densities) and delta(homogeneous
+brightness). (ii) The k = 0 solution space splits into physical homogeneous
+deformations and the k = 0 limits of residual synchronous gauge modes: the
+time shift (proportional to the background flow) and the automorphisms of the
+Lie algebra acting on the frame (all of GL(3) for type I, smaller for the
+other types; isotropic rescaling is physical whenever N != 0, where it changes
+the normalized curvature). (iii) For kappa -> 0 the departure of
+frame-invariant scalars from the homogeneous derivative is O(kappa^2) for
+class A, where the flat symbol has no A term.
+
+T6 will derive the explicit variable map, check (ii) by counting the
+automorphism dimension per type, and identify which engine quantities must be
+recomputed from gamma (the frame components N_ab change with the metric).
