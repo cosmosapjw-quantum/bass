@@ -567,3 +567,134 @@ class A, where the flat symbol has no A term.
 T6 will derive the explicit variable map, check (ii) by counting the
 automorphism dimension per type, and identify which engine quantities must be
 recomputed from gamma (the frame components N_ab change with the metric).
+
+## T6 · Physics and mathematics validation
+
+### V-S1 · Strang transfer function (D, T)
+
+Model: slow v and fast u with v' = -sigma u, u' = sigma v - lambda u, the
+exact slow rate mu = -sigma^2/lambda + O(sigma^4/lambda^3) (Chapman-Enskog).
+One Strang step (exact half collisions e^{-lambda h/2}, exact transport) has,
+at O(sigma^2) and on its slow fixed point
+u* = e^{-lambda h/2} sigma v h/(1 - e^{-lambda h}),
+
+  Delta v / v = -sigma^2 h^2 (1/2) coth(lambda h / 2),
+
+so the scheme's slow rate is mu_S = mu R_S(z), z = lambda h, with
+
+  R_S(z) = (z/2) coth(z/2) = 1 + z^2/12 + ...   (z -> 0),   ~ z/2   (z -> oo).
+
+Strang therefore replaces the relaxation time 1/lambda by (h/2) coth(z/2):
+second order when z << 1, and the numerical viscosity h/2 when z >> 1. A
+numerical eigenvalue computation of the one-step map at sigma h = 1e-3
+reproduces R_S to 1e-5 for z = 0.01 ... 1e3 (z = 1e4, 1e5 are limited by the
+1e-16 resolution of a rate of order sigma^2/lambda). In B-P1 the prediction
+V -> -(8/5)(h/2) Delta eta = -0.24, -0.12, -0.06, -0.03 for h = 0.1 ... 0.0125
+matches the measured Strang values -0.249, -0.122, -0.061, -0.030 at
+nu_0 = 1e4. This is the BASS form of A1: every exact-collision Strang path
+(H background, H modes, Q) has the transfer function R_S.
+
+### V-S2 · IMEX transfer function and correction to T5-R3 (D, T, N)
+
+The same eigenvalue computation for ARS(2,2,2), ARS(4,4,3) and
+ARK3(2)4L[2]SA gives R(z) = 1 to 1e-5 for z = 0.01 ... 1e3 in the autonomous
+model: all three reproduce the Chapman-Enskog slow rate at O(sigma^2) for any
+nu h. The differences in the T5 table therefore do not come from the viscous
+coupling. Absolute errors |V - V_ref| at h = 0.0125:
+
+| scheme | nu_0 = 1e2 | 1e3 | 1e4 |
+|---|---|---|---|
+| Strang | 1.9e-3 | 1.2e-2 | 2.6e-2 |
+| ARS(2,2,2) | 2.4e-5 | 2.0e-5 | 5.4e-5 |
+| ARS(4,4,3) | 1.5e-6 | 5.6e-6 | 9.1e-7 |
+| ARK3(2)4L[2]SA | 1.4e-6 | 3.7e-7 | 1.1e-7 |
+
+ARS(2,2,2) has an absolute error independent of nu_0 and of the size of the
+explicit second-order truncation error of the e-fold decay s ~ e^-eta
+(7.9e-5 over three e-folds for y' = -y at h = 0.0125): uniform second order,
+exactly as E4 states. Its relative error grows with nu_0 only because V ~ 1/nu
+shrinks. The stage-order mechanism proposed in T5-R3 was an inference and is
+withdrawn (N). Consequence: all three IMEX schemes are asymptotic preserving
+with the correct viscous transfer; the choice between them is about truncation
+constants and error estimation, where ARK3(2)4L[2]SA leads (third order,
+embedded estimate, smallest constants).
+
+### V-P2 · separate-universe map (D)
+
+The engine builds the perturbed commutation functions dc~(gamma, d)
+(`perturb::algebra::perturbed_commutators`) from the background c and the
+frame strain gamma, and the linear Ricci from (dc~, dGamma) with
+d = i kappa + A. For class A, A = 0, so at kappa = 0 every derivative term
+drops and what remains is the change of the frame components of the
+structure constants under e~_a = (delta_ab - gamma_ab/2) e_b: the linearized
+homogeneous curvature. Hence P2(i) holds structurally; the test of C7 checks
+it numerically. The map to a perturbed homogeneous solution at equal proper
+time t, for Fermi-propagated frames (de_a/dt = -K_ab e_b):
+
+- metric: gamma_ab = E_a^i delta h_ij E_b^j, so delta ln a = tr(gamma)/6;
+- extrinsic curvature in the perturbed frame: K~ = K + (1/2) d gamma/dt,
+  i.e. delta K~_ab = H Z_ab (the engine's Z with gamma' = 2Z);
+- expansion and shear: delta H/H = tr Z/3,
+  delta Sigma = Z^TF - Sigma tr Z/3,
+  delta tr(Sigma^2) = 2 tr(Sigma Z) - (2/3) tr(Sigma^2) tr Z;
+- densities: delta_i = delta rho_i/rho_i at fixed t,
+  delta Omega_i/Omega_i = delta_i - (2/3) tr Z;
+- brightness: the engine perturbs a_bg^4 I, so from a perturbed run
+  dJ = J_pert (a_bg/a_pert)^4 - J_bg at equal t and equal frame direction;
+  frame rotations drop out of the multipole powers C_l = sum_m |a_lm|^2 at
+  first order (delta C_l = 2 Re a^dagger (i theta.L) a = 0);
+- clock: both homogeneous solvers integrate t = int d eta/H from the common
+  initial instant; the perturbed run starts at eta_pert = eta + tr(gamma)/6.
+
+Gauge content at kappa = 0 (P2(ii)): constant frame strains gamma = L + L^T
+with L a derivation of the Lie algebra are pure gauge. dim der(g) = 9 (type I,
+all six symmetric strains are gauge), 6 (II), 4 (VI_0, VII_0), 3 (VIII, IX,
+all inner; their symmetric parts vanish for IX, so every homogeneous strain of
+IX is physical: the isotropic strain is the closed-universe curvature
+perturbation of the separate-universe picture). The time shift is the second
+gauge direction. Test quantities are therefore invariants: delta ln H,
+delta tr(Sigma^2), delta tr(Sigma^3), delta Omega_i, delta C_l of the
+brightness.
+
+### V-E6 · structure of the synchronous-gauge defect (D, partly I)
+
+In synchronous gauge the CDM defines both the time slicing and the observer.
+Relative to normal observers of a slicing in which the metric perturbation
+stays O(g) (g the potential amplitude), the CDM frame is shifted in time by
+xi^0 = O(g/H) and boosted by v = O(kappa g). Decompose
+
+  dJ_sync = dJ_N + G_t + G_v,   G_t = -xi^0 d_eta J_bg|_transport,
+  G_v = -(aberration + Doppler of J_bg by v).
+
+For isotropic J_bg, G_v reduces to the dipole Doppler term and G_t to the
+monopole shift, which is the FLRW content of the windowed integration by parts
+E3. For anisotropic J_bg both act on every multipole of J_bg - J0 with weight
+O(Sigma J0). The transport operator along the ray, L = d/d eta +
+i kappa (kappahat.n) + (shear transport), acting on G_v produces
+O(kappa^2 g Sigma J0) terms; the R160 synchronous sources (Z terms, dN ~ kappa
+gamma, w ~ [Sigma, gamma]) contain exactly these as L(G_t + G_v) plus O(g)
+remainders, which must cancel numerically along the ray if integrated
+directly. The rearrangement
+
+  int e^{-tau} S_sync d eta = int e^{-tau} S_N d eta + [e^{-tau}(G_t + G_v)] + collision terms
+
+moves the cancellation into closed form; the observer term is the physical
+aberration of the anisotropic mean sky by the observer velocity (finite,
+v_rms ~ 1e-3) and the time shift at the observer. A Newtonian gauge alone is
+not available because scalar, vector and tensor sectors mix at O(Sigma);
+the defining condition must be chosen for the longitudinal part only
+(xi^0 = Z_kk/kappa^2 in Hubble units, which reduces to the MB95 alpha in
+FLRW). Status: mechanism derived; the explicit G_v for the spin-weighted
+engine variables and the collision terms acting on G are not derived in this
+loop (O). Gauge test: adding a pure-gauge synchronous solution must leave the
+line-of-sight result unchanged; the rearranged form must pass it at strong
+shear where the direct form fails.
+
+### V-E7 · flat-symbol error scale (D from R160 data)
+
+R160 measured a relative momentum-constraint residual of 6e-2 (VII_h) and
+2e-2 (IX) at kappa_0 = 0.044 with |N| = 3e-3, against 2e-3 for Bianchi I.
+The ratio residual/(|N|/kappa) is 0.9 (VII_h) and 0.3 (IX), consistent with a
+first-order error |c|/kappa of the dropped commutator. A fail-closed guard
+|c|/kappa_min <= eps_E7 with eps_E7 = 1e-3 requires kappa_min >= 1e3 |c|; P3
+must replace this crude bound by the exact SU(2) spectrum.
