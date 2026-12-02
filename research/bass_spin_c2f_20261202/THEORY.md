@@ -6,3 +6,7 @@ Original DAG: R118-C2F-SOURCE-STATE-CALIBRATED-LIVE-RESONANCE-EVOLUTION-01. Base
 ## R2 · map source authorities and geometric conventions
 
 Source authority: research/r118c4bd_two_lane_20261202/parents/central_compiler.py keeps the original REC KHW conditional amplitude, positive event graph and state0 donor T=3028.00076875172 K, nHI=218893401.08459672 m^-3. Parent selectors exclude all earlier 24. Background: Fleury, Pitrou & Uzan, Phys Rev D91 043511 (arXiv:1410.8473), conserved spatial covector along a BI geodesic and transported Sachs screen. Pereira, Pitrou & Uzan (0707.0736) show generic finite-BI perturbations mix SVT. No scalar-only FLRW closure follows. Existing perturb/mode.rs orders J spins [0,+2,-2]; los.rs::mean_sky fixes observer antipode and helicity exchange. Reuse that convention for the full retained source including the transported initial screen.
+
+## R3 · separate the angular boundary law from its finite projection
+
+Given a homogeneous metric (-,+,+,+), collision optical rate per u=ln a, and a transported screen, line-of-sight variation of constants applies to each helicity along its own ray. The spin-frame transformation and finite observer redshift are kinematic. Harmonic truncation, time interpolation, finite source quadrature and observer sky quadrature each leave a separate numerical defect. Residual homogeneous spatial-gauge tests do not prove temporal gauge cancellation. The measured source graph increment only determines one parent contribution.
