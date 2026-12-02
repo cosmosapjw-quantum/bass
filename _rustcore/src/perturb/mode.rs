@@ -908,3 +908,133 @@ mod tests {
         }
     }
 }
+
+impl Engine<'_> {
+    /// Exact residual spatial diffeomorphism of a Bianchi I background.
+    /// xi is a real comoving coordinate amplitude with the common i of
+    /// d_j xi_i absorbed into xi. No time displacement or material velocity.
+    /// Frame rotation is the pullback antisymmetric part, not an independent
+    /// physical perturbation. Used only as a gauge-consistency witness.
+    pub fn spatial_gauge_state(&self, i: usize, k: &[f64;3], xi: &[f64;3]) -> Result<PState,String> {
+        let p=&self.bg.points[i];
+        if p.n.iter().flatten().chain(&p.a).any(|v|v.abs()>1e-14){return Err("spatial gauge witness restricted to BI".into());}
+        let m=nalgebra::Matrix3::from_fn(|a,b|p.m[a][b]);
+        let kap=m*nalgebra::Vector3::from_column_slice(k);
+        let v=m.try_inverse().ok_or("frame inverse")?.transpose()*nalgebra::Vector3::from_column_slice(xi);
+        let a=v*kap.transpose();
+        let sig=nalgebra::Matrix3::from_fn(|a,b|p.sigma[a][b]);
+        let ap=sig*a-a*sig;
+        let g=a+a.transpose();let z=(ap+ap.transpose())*0.5;
+        let om=kap.cross(&v)*(-0.5);
+        let pot=photon_potentials(&LieData{shear:[[0.;3];3],n:[[0.;3];3],a:[0.;3],rotation:[om[0],om[1],om[2]]});
+        let mut s=PState::zeros(self.n);
+        for a in 0..3{for b in 0..3{s.gamma[a][b]=C64::new(g[(a,b)],0.);s.z[a][b]=C64::new(z[(a,b)],0.);}}
+        self.bg.hierarchy.rhs(&pot,&p.jg,&mut s.jg);
+        self.bg.hierarchy_nu.rhs(&pot,std::slice::from_ref(&p.jn),&mut s.jn);
+        Ok(s)
+    }
+
+    /// Local cancellation and actual native metric source high-multipole
+    /// content, with two different k at the same physical gauge amplitude.
+    /// First test k-dependence of the RHS (no temporal differencing);
+    /// then compare against differentiated stored background gauge state.
+    pub fn spatial_gauge_audit(&self,k:&[f64;3],xi:&[f64;3],i:usize)->Result<[f64;8],String>{
+        if self.set.closure||i==0||i+1>=self.bg.points.len(){return Err("gauge audit needs closure off and interior".into());}
+        let p=&self.bg.points[i];
+        if p.tau_rate!=0.{return Err("local gauge witness uses collisionless background".into());}
+        let s=self.spatial_gauge_state(i,k,xi)?;
+        let mut r=PState::zeros(self.n);let mut a=PState::zeros(self.n);let mut tmp=vec![vec![Z0;self.n];3];
+        self.rhs(p,self.isotropic[i],&s,&mut r,k,&mut tmp);
+        let kk=k.map(|x|x*0.01);
+        self.rhs(p,self.isotropic[i],&s,&mut a,&kk,&mut tmp);
+        let norm=|v:&[C64]|v.iter().map(|x|x.norm_sqr()).sum::<f64>().sqrt();
+        let diff=|a:&[C64],b:&[C64]|a.iter().zip(b).map(|(x,y)|(*x-*y).norm_sqr()).sum::<f64>().sqrt();
+        let sl=self.spatial_gauge_state(i-1,k,xi)?;let sr=self.spatial_gauge_state(i+1,k,xi)?;
+        let dt=self.bg.points[i+1].eta-self.bg.points[i-1].eta;
+        let fd=|a:&[C64],b:&[C64]|a.iter().zip(b).map(|(x,y)|(*x-*y)/dt).collect::<Vec<_>>();
+        let n0=norm(&p.jn).max(1e-300);let g0=norm(&p.jg[0]).max(1e-300);
+        let ng=diff(&r.jn[0],&a.jn[0])/n0;let gg=diff(&r.jg[0],&a.jg[0])/g0;
+        let nf=diff(&r.jn[0],&fd(&sr.jn[0],&sl.jn[0]))/n0;
+        let gf=diff(&r.jg[0],&fd(&sr.jg[0],&sl.jg[0]))/g0;
+        let zf=(0..3).flat_map(|a|(0..3).map(move|b|(a,b))).map(|(a,b)|(r.z[a][b]-(sr.z[a][b]-sl.z[a][b])/dt).norm()).fold(0.,f64::max);
+        // Compare the actual spin-zero rotation action to pointwise central
+        // differences on an independent direction (not harmonic differentiation).
+        let m=nalgebra::Matrix3::from_fn(|a,b|p.m[a][b]);
+        let kap=m*nalgebra::Vector3::from_column_slice(k);
+        let v=m.try_inverse().ok_or("frame inverse")?.transpose()*nalgebra::Vector3::from_column_slice(xi);
+        let om=kap.cross(&v)*0.5;
+        let d=nalgebra::Vector3::new(0.36,-0.48,0.8);let dv=om.cross(&d);
+        let eps=1e-5;
+        let ep=(d+eps*dv).normalize();let em=(d-eps*dv).normalize();
+        let val=|d:nalgebra::Vector3<f64>|crate::kinetic::spin_sht::evaluate_at(0,&p.jn,self.bg.settings.lmax,[d[0],d[1],d[2]]);
+        let rot=crate::kinetic::spin_sht::evaluate_at(0,&s.jn[0],self.bg.settings.lmax,[d[0],d[1],d[2]]);
+        let ro=(rot-(val(ep)-val(em))/(2.*eps)).norm()/n0;
+        let (_,metric,_)=self.source(p,self.isotropic[i],&s,k);let nl=metric.len()/3;
+        let total=norm(&metric[..nl]);let high=norm(&metric[9.min(nl)..nl]);
+        Ok([ng,gg,nf,gf,zf,ro,high/total.max(1e-300),total/g0])
+    }
+
+    pub fn spatial_gauge_record(&self,k:&[f64;3],xi:&[f64;3],end:usize)->Result<ModeRecord,String>{
+        if self.set.ibp{return Err("direct gauge record requires ibp=false".into());}
+        let mut r=ModeRecord::default();
+        for i in 0..=end{
+            let p=&self.bg.points[i];let s=self.spatial_gauge_state(i,k,xi)?;
+            let (sc,me,g)=self.source(p,self.isotropic[i],&s,k);
+            r.index.push(i);r.eta.push(p.eta);r.scatter.push(sc);r.metric.push(me);r.ibp.push(g);
+        }
+        Ok(r)
+    }
+    /// Diagnostic validity guard. Frobenius norm of the full commutator
+    /// is a conservative scale proxy, not a proven error enclosure.
+    /// Returns minimum across all stored time nodes, no silent truncation.
+    pub fn flat_symbol_ratio(&self,k:&[f64;3],end:usize)->Result<f64,String>{
+        if k.iter().any(|x|!x.is_finite())||k.iter().map(|x|x*x).sum::<f64>()<=0. {return Err("wave covector domain".into());}
+        let mut r=f64::INFINITY;
+        for p in &self.bg.points[..=end.min(self.bg.points.len()-1)]{
+            let c=alg::commutation_functions(&p.n,&p.a);
+            let cn=c.iter().flatten().flatten().map(|v|v.norm_sqr()).sum::<f64>().sqrt();
+            let kn=Self::kappa(p,k).iter().map(|x|x*x).sum::<f64>().sqrt();
+            if !cn.is_finite()||!kn.is_finite(){return Err("nonfinite curvature guard".into());}
+            if cn>0.{r=r.min(kn/cn);}
+        }
+        Ok(r)
+    }
+    pub fn guard_flat_symbol(&self,k:&[f64;3],end:usize,factor:f64)->Result<f64,String>{
+        if !factor.is_finite()||factor<=0.{return Err("guard factor domain".into());}
+        let r=self.flat_symbol_ratio(k,end)?;
+        if r<factor{return Err(format!("flat-symbol mode rejected: min |kappa|/||c||={r:.6e} < {factor:.6e}"));}
+        Ok(r)
+    }
+}
+
+#[cfg(test)]
+mod axial_followup_tests {
+    use super::*;
+    use crate::perturb::background::{BackgroundSettings, InitialLie, IonizationTable};
+    use crate::perturb::background::tests::flat_cosmology;
+    #[test]
+    fn finite_bi_pure_spatial_gauge_kinetic_cancellation() {
+        let mut cos=flat_cosmology();cos.z_ini=2000.;
+        let ion=IonizationTable::new(vec![[0.,0.,0.],[2000.,0.,0.]],false).unwrap();
+        let bg=Background::build(BackgroundSettings{cosmology:cos,lie:InitialLie{shear:[[-0.15,0.,0.],[0.,-0.15,0.],[0.,0.,0.30]],..Default::default()},lmax:8,step:0.005,z_end:100.,substeps:4},&ion).unwrap();
+        let eng=Engine::new(&bg,ModeSettings{source_lmax:8,ibp:false,closure:false,..Default::default()}).unwrap();
+        let q=0.001*bg.kappa_per_mpc;let k=[0.36*q,-0.48*q,0.8*q];let xi=[0.4/q,0.7/q,-0.2/q];
+        let r=eng.spatial_gauge_audit(&k,&xi,bg.points.len()/2).unwrap();
+        assert!(r[0]<1e-12 && r[1]<1e-12 && r[2]<1e-5 && r[3]<1e-5 && r[5]<1e-9,"{r:?}");
+        assert!(r[6]>0.1,"nontrivial high-l source {r:?}");
+        assert!(eng.guard_flat_symbol(&k,bg.points.len()-1,10.).unwrap().is_infinite());
+    }
+    #[test]
+    fn curved_symbol_guard_rejects_domain_without_dropping_modes() {
+        let mut cos=flat_cosmology();cos.z_ini=2000.;
+        let ion=IonizationTable::new(vec![[0.,0.,0.],[2000.,0.,0.]],false).unwrap();
+        let bg=Background::build(BackgroundSettings{cosmology:cos,lie:InitialLie{n:[[1e-4,0.,0.],[0.,1e-4,0.],[0.,0.,1e-4]],..Default::default()},lmax:4,step:0.005,z_end:100.,substeps:4},&ion).unwrap();
+        let eng=Engine::new(&bg,ModeSettings::default()).unwrap();
+        let k=[1e-6,2e-6,3e-6];let last=bg.points.len()-1;
+        let r=eng.flat_symbol_ratio(&k,last).unwrap();
+        assert!(r>0. && r<10.);
+        assert!(eng.guard_flat_symbol(&k,last,10.).is_err());
+        let k=k.map(|x|x*100./r);
+        assert!((eng.guard_flat_symbol(&k,last,10.).unwrap()-100.).abs()<1e-10);
+    }
+}

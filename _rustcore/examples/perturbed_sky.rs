@@ -22,7 +22,7 @@ const HELP: &str = "perturbed_sky --out NEW_DIRECTORY --ionization TABLE \
 [--lmax 12 --remainder-lmax 4 --ray-lmax 8 --boost 'bx by bz'] \
 [--k-min 1e-5 --k-lin 2e-3 --k-max 0.02 --n-log 60 --dk 1e-4 --n-mu 8 --n-phi 16 --band 2] \
 [--a-s 2.1e-9 --n-s 0.9649 --k-pivot 0.05] \
-[--control flrw|none --flrw-k-max 0.05 --flrw-dk 3.6e-5 --flrw-n-log 120]. \
+[--flat-min-ratio 10] [--control flrw|none --flrw-k-max 0.05 --flrw-dk 3.6e-5 --flrw-n-log 120]. \
 TABLE: columns z x_e [T_b] (x_e per hydrogen). Writes run.txt, cl.tsv, clm.tsv, band.tsv, biposh.tsv, \
 flrw_cl.tsv and mean_alm.tsv (muK, muK^2).";
 
@@ -32,7 +32,7 @@ fn args() -> Result<BTreeMap<String, String>, Error> {
     let known = [
         "out", "ionization", "family", "scale", "n", "a", "shear", "h", "omega-b", "omega-c", "omega-lambda", "t-cmb", "n-eff", "y-he", "z-ini",
         "bg-lmax", "step", "cfl", "dmax", "lmax", "remainder-lmax", "ray-lmax", "boost", "k-min", "k-lin", "k-max", "n-log", "dk", "n-mu", "n-phi",
-        "band", "a-s", "n-s", "k-pivot", "control", "flrw-k-max", "flrw-dk", "flrw-n-log",
+        "band", "a-s", "n-s", "k-pivot", "flat-min-ratio", "control", "flrw-k-max", "flrw-dk", "flrw-n-log",
     ];
     let mut out = BTreeMap::new();
     let mut it = std::env::args().skip(1);
@@ -148,11 +148,22 @@ fn main() -> Result<(), Error> {
     let bg = Background::build(BackgroundSettings { cosmology: cos.clone(), lie: lie.clone(), lmax: bg_lmax, step, z_end: -0.02, substeps: 4 }, &ion)?;
     let eng = Engine::new(&bg, mset.clone())?;
     let los = LineOfSight::new(&bg, sky.clone())?;
+    // E7: the flat-symbol approximation is not a curved-space harmonic
+    // basis at small k. Fail the entire requested domain, never silently
+    // remove a direction or radial point from the covariance measure.
+    let guard=num(&a,"flat-min-ratio",10.)?;
+    let (radial,_)=cset.radial.nodes()?;
+    let mut min_ratio=f64::INFINITY;
+    for (direction,_) in bianchi_rustcore::perturb::covariance::hemisphere(cset.n_mu,cset.n_phi)?{
+        let k=direction.map(|v|v*radial[0]*bg.kappa_per_mpc);
+        min_ratio=min_ratio.min(eng.guard_flat_symbol(&k,los.i_obs,guard)?);
+    }
     fs::create_dir_all(&out)?;
     let t_uk = cos.t_cmb * 1e6;
     let p_obs = &bg.points[los.i_obs];
     let sig2_obs: f64 = p_obs.sigma.iter().flatten().map(|v| v * v).sum::<f64>() / 6.0;
     let mut run = writer(&out, "run.txt")?;
+    writeln!(run, "flat_symbol_guard factor {guard} sampled_min_ratio {min_ratio}")?;
     writeln!(run, "R160 perturbed_sky (THEORY D1-D10); options {:?}", a)?;
     writeln!(run, "cosmology h {} omega_b {} omega_c {} omega_lambda {:.12} t_cmb {} n_eff {} y_he {} z_ini {:.6}", cos.h, cos.omega_b, cos.omega_c, cos.omega_lambda, cos.t_cmb, cos.n_eff, cos.y_he, cos.z_ini)?;
     writeln!(run, "initial lie n {:?} a {:?} shear {:?}", lie.n, lie.a, lie.shear)?;

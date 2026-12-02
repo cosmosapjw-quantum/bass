@@ -4,5 +4,12 @@ version="0.1.0"
 edition="2021"
 license="MIT"
 publish=false
+[features]
+rec-owner = ["dep:rec_microphysics"]
 [dependencies]
+rec_microphysics = { path = "../bass_rec_owner", optional = true }
+
+[[example]]
+name = "rec_receiver"
+required-features = ["rec-owner"]
 [workspace]

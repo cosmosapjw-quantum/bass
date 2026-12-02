@@ -1,0 +1,23 @@
+   Compiling bass_integrated v0.1.0 (/home/cosmosapjw/worktrees/bass-axial-native-20261202/rust/bass_integrated)
+warning: value assigned to `adj` is never read
+   --> src/axial.rs:412:19
+    |
+412 |     let mut adj = [0.; 2]; // per-ray complex cotangent computed indepe...
+    |                   ^^^^^^^ this value is reassigned later and never used
+...
+416 |         adj = [c, 0.];
+    |         ------------- `adj` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bass_integrated` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1.64s
+     Running tests/axial.rs (/home/cosmosapjw/bass_axial_target_20261202/release/deps/axial-e156f3865e2849a5)
+
+running 3 tests
+test phase_integrator_converges ... ok
+test gauge_pullback_and_homogeneous_limit ... ok
+test flrw_kernel_and_nonstationary_memory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+

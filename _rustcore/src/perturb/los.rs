@@ -1047,3 +1047,61 @@ mod tests {
         }
     }
 }
+
+impl LineOfSight<'_>{
+    /// Independent spin-zero direct-ray diagnostic with full source
+    /// harmonics and explicit initial boundary. Requires ibp=false.
+    /// Within each storage interval amplitude and phase are interpolated
+    /// linearly and their oscillatory integral evaluated analytically.
+    pub fn direct_intensity(&self,k:&[f64;3],rec:&ModeRecord,initial:&[C64])->Result<Vec<C64>,String>{
+        if rec.ibp.iter().any(|x|x.norm()>1e-300){return Err("direct intensity requires raw, not IBP-removed source".into());}
+        if self.set.boost.iter().any(|v|*v!=0.){return Err("direct oracle restricts observer to normal frame".into());}
+        let n=self.nodes();let mut v=vec![Z0;self.n_pix];let mut old=vec![Z0;self.n_pix];let mut phase0=vec![0.;self.n_pix];
+        let mut cursor=0usize;
+        for j in 0..n{
+            let i=self.i_start+j;
+            while cursor+1<rec.index.len()&&rec.index[cursor+1]<=i{cursor+=1;}
+            if rec.index[cursor]!=i{return Err("direct oracle requires source at every storage node".into());}
+            let c=&rec.scatter[cursor];let m=&rec.metric[cursor];let nl=c.len()/3;
+            let l=((nl as f64).sqrt() as usize)-1;
+            let bg=&self.bg.points[i];let att=(-(self.tau_obs-bg.tau)).exp();
+            let src:Vec<_>=(0..nl).map(|q|(bg.tau_rate*c[q]+m[q])*att).collect();
+            for p in 0..self.n_pix{
+                let ray=&self.rays[(j*self.n_pix+p)*STRIDE..(j*self.n_pix+p+1)*STRIDE];
+                let dir=[ray[0],ray[1],ray[2]];
+                let a=evaluate_at(0,&src,l,dir)*ray[24];
+                let ph=k[0]*ray[21]+k[1]*ray[22]+k[2]*ray[23];
+                if j==0{
+                    let il=(initial.len() as f64).sqrt() as usize-1;
+                    v[p]=evaluate_at(0,initial,il,dir)*C64::from_polar(ray[24]*att,ph);
+                }else{
+                    let d=ph-phase0[p];let z=IU*d;
+                    let (f0,f1)=if d.abs()<0.05{
+                        let mut p=C64::new(1.,0.);let mut f0=p;let mut f1=p*0.5;
+                        for q in 1..=12{p*=z/q as f64;f0+=p/(q+1)as f64;f1+=p/(q+2)as f64;}
+                        (f0,f1)
+                    }else{
+                        let e=C64::from_polar(1.,d);let f0=(e-C64::new(1.,0.))/z;let f1=(e-f0)/z;(f0,f1)
+                    };
+                    v[p]+=C64::from_polar(self.bg.settings.step,phase0[p])*(old[p]*f0+(a-old[p])*f1);
+                }
+                old[p]=a;phase0[p]=ph;
+            }
+        }
+        let nout=modes(self.set.lmax);let mut o=vec![Z0;nout];
+        if nout>self.n_ray{return Err("direct angular oracle needs ray_lmax>=lmax".into());}
+        for (p,x) in v.iter().enumerate(){for j in 0..nout{o[j]+=*x*self.tab[0][p*self.n_ray+j];}}
+        Ok(o)
+    }
+    /// Exact observer-frame intensity projection of a known local harmonic
+    /// field. For pure spatial gauge it is the removable observer rotation.
+    pub fn local_intensity(&self,coeff:&[C64])->Result<Vec<C64>,String>{
+        let n=modes(self.set.lmax);if n>self.n_ray{return Err("ray resolution".into());}
+        let l=(coeff.len()as f64).sqrt()as usize-1;
+        let mut o=vec![Z0;n];
+        for (p,(w,dir))in self.obs.iter().enumerate(){
+            let a=evaluate_at(0,coeff,l,*dir)* *w;
+            for j in 0..n{o[j]+=a*self.tab[0][p*self.n_ray+j];}
+        }Ok(o)
+    }
+}
