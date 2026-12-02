@@ -105,3 +105,43 @@ Tests (`cargo test --release --locked --lib ode::imex`, 3 passed):
   with lambda = -1e6 on [0, 10]; error below 100 rtol for rtol = 1e-4, 1e-6,
   1e-8 with ARK (embedded) and ARS(2,2,2) (step doubling); accepted steps grow
   monotonically as the tolerance tightens. No regime switch is involved.
+
+## C3 · Q Mode A on the IMEX integrator (`kinetic/qevolve.rs`)
+
+`QState::evolve_imex(sph, tau0, tau1, nu(tau, ln_h), kernel, tableau,
+control, &mut h)` advances Mode A with rest electrons. State: the 25 packed
+geometry entries and G_i = exp(lg_i - lref). Explicit part: the native
+geometry equations and the log transport (dG = G d lg). Implicit part:
+nu (K - I) G with K = U diag(k_l) U^T W from the physical directions and
+weights of the stage geometry; the stage equation is solved exactly by a
+Woodbury reduction to the Gram system of the active harmonics (6 x 6 for
+Thomson), so the solve is consistent with the discrete operator even where
+the distorted grid is not exactly orthonormal. The residual-curvature remap
+(identity in Bianchi I) stays as half segments around each IMEX segment; it is
+non-stiff and is the only split left in this path. Mode B and moving electrons
+return an error.
+
+Benchmark B-P1 through the native Q code (12 x 24 grid, s_0 = 0.02,
+nu = nu_0 e^-tau, three e-folds, unpolarized Thomson f_2 = 9/10; diagnostic
+`debug_bp1_q`, ignored test):
+
+| path | nu_0 | output segment | V | V_CE | V/V_CE | steps |
+|---|---|---|---|---|---|---|
+| IMEX, rtol 1e-9 | 1e2 | 0.01 | -3.469734e-1 | -3.392950e-1 | 1.022631 | 3310 |
+| Strang | 1e2 | 0.01 | -3.481759e-1 | -3.392950e-1 | 1.026175 | 300 |
+| IMEX, rtol 1e-9 | 1e4 | 0.01 | -3.392908e-3 | -3.392945e-3 | 0.999989 | 4860 |
+| Strang | 1e4 | 0.01 | -2.411355e-2 | -3.392946e-3 | 7.107 | 300 |
+| Strang | 1e4 | 0.0025 | -6.909586e-3 | -3.392919e-3 | 2.036 | 1200 |
+
+At nu_0 = 1e2 the IMEX value equals the independent Legendre reference of
+T4 (unpolarized, V = -3.469734e-1) to seven digits: the Q transport, shear
+coupling and Thomson kernel agree with a code that shares nothing with BASS.
+At nu_0 = 1e4 the Strang ratios 7.1 and 2.0 match Proposition 2 (numerical
+viscosity h/2 against 1/(f_2 nu)); this defect is present in every existing
+Q run with a stiff collision rate.
+
+Tests (`cargo test --release --locked --lib kinetic::qevolve`, 10 passed,
+1 ignored): `imex_mode_a_reproduces_chapman_enskog_where_strang_fails`
+asserts |V/V_CE - 1| < 1e-4 at nu_0 = 1e4, a Strang ratio above 5, and the
+seven-digit agreement with the reference at nu_0 = 1e2. The controller now
+rejects a step with a non-finite error norm instead of propagating it.

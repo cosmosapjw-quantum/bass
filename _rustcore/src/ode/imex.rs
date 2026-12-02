@@ -263,8 +263,13 @@ pub fn integrate<P: ImexRhs>(p: &mut P, tab: &Tableau, ctrl: &Control, t0: f64, 
                 continue;
             }
         };
+        if !err.is_finite() {
+            st.rejected += 1;
+            hh = 0.25 * hstep;
+            continue;
+        }
         let fac = if err > 0.0 { ctrl.safety * err.powf(-1.0 / (q + 1.0)) } else { 5.0 };
-        if err <= 1.0 && err.is_finite() {
+        if err <= 1.0 {
             t = if last { t1 } else { t + hstep };
             cur = ynew;
             p.project(t, &mut cur);

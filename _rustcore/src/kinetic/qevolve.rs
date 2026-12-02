@@ -15,6 +15,7 @@ use crate::kinetic::comoving::{self as cm, Frame};
 use crate::kinetic::radial::{shift_stencil, RadialGrid, Tail};
 use crate::kinetic::sphere::SphereGrid;
 use crate::kinetic::transport::build_stencils;
+use crate::ode::imex::{self, Control, ImexRhs, Stats, Tableau};
 
 /// 고정 순서 pairwise 합 — 부동소수 비결합성 회피 (Q11 계약).
 pub fn reduce_det(v: &[f64]) -> f64 {
@@ -778,6 +779,181 @@ pub fn run_ensemble(sph: &SphereGrid, states: Vec<QState>, cfg: &Config) -> Vec<
         .collect()
 }
 
+
+/// R161 C3 · Q Mode A on the adaptive IMEX integrator.
+///
+/// State vector: the 25 packed geometry entries followed by G_i = exp(lg_i - lref)
+/// on the comoving direction grid. Explicit part: the native geometry equations
+/// and the log transport d lg/d tau (as dG/d tau = G d lg/d tau). Implicit part:
+/// the band-limited kernel nu (K - I) G with K = U diag(k_l) U^T W built from the
+/// physical directions and weights of the stage geometry; its stage equation is
+/// solved exactly through the small Gram system of the active harmonics
+/// (Woodbury), so no tight-coupling or splitting assumption enters.
+pub struct QImex<'a> {
+    base: QState,
+    sph: &'a SphereGrid,
+    active: Vec<(usize, f64)>,
+    nu: &'a dyn Fn(f64, f64) -> f64,
+    lref: f64,
+}
+
+impl QImex<'_> {
+    fn stage_state(&self, y: &[f64]) -> QState {
+        let mut st = self.base.clone();
+        st.s6.copy_from_slice(&y[0..6]);
+        st.n6.copy_from_slice(&y[6..12]);
+        st.a3.copy_from_slice(&y[12..15]);
+        st.ln_h = y[15];
+        st.m.copy_from_slice(&y[16..25]);
+        st
+    }
+
+    /// (U column-major per active harmonic: n x nh, physical weights w).
+    fn basis(&self, y: &[f64]) -> (Vec<Vec<f64>>, Vec<f64>, Vec<f64>) {
+        let st = self.stage_state(y);
+        let (e, _, lw) = st.geometry(self.sph);
+        let n = self.sph.len();
+        let mut cols = Vec::new();
+        let mut kk = Vec::new();
+        for &(l, kl) in &self.active {
+            let nm = 2 * l + 1;
+            let mut c = vec![vec![0.0; n]; nm];
+            for i in 0..n {
+                let ylm = cm::real_ylm_l(l, &[e[3 * i], e[3 * i + 1], e[3 * i + 2]]);
+                for m in 0..nm {
+                    c[m][i] = ylm[m];
+                }
+            }
+            for col in c {
+                cols.push(col);
+                kk.push(kl);
+            }
+        }
+        let w = lw.iter().map(|v| v.exp()).collect();
+        (cols, kk, w)
+    }
+}
+
+impl ImexRhs for QImex<'_> {
+    fn dim(&self) -> usize {
+        25 + self.sph.len()
+    }
+
+    fn explicit(&mut self, _t: f64, y: &[f64], out: &mut [f64]) -> Result<(), String> {
+        let n = self.sph.len();
+        let mut v = y.to_vec();
+        for i in 0..n {
+            let g = y[25 + i];
+            if !(g > 0.0) || !g.is_finite() {
+                return Err(format!("non-positive brightness at node {i}"));
+            }
+            v[25 + i] = g.ln() + self.lref;
+        }
+        let st = self.stage_state(y);
+        st.rhs(self.sph, &v, out);
+        for i in 0..n {
+            out[25 + i] *= y[25 + i];
+        }
+        Ok(())
+    }
+
+    fn implicit(&mut self, t: f64, y: &[f64], out: &mut [f64]) -> Result<(), String> {
+        let n = self.sph.len();
+        let nu = (self.nu)(t, y[15]);
+        out[..25].iter_mut().for_each(|v| *v = 0.0);
+        let (u, k, w) = self.basis(y);
+        let g = &y[25..];
+        let mut kg = vec![0.0; n];
+        for (col, kl) in u.iter().zip(&k) {
+            let a: f64 = (0..n).map(|i| col[i] * w[i] * g[i]).sum();
+            for i in 0..n {
+                kg[i] += kl * a * col[i];
+            }
+        }
+        for i in 0..n {
+            out[25 + i] = nu * (kg[i] - g[i]);
+        }
+        Ok(())
+    }
+
+    fn solve_implicit(&mut self, t: f64, c: f64, y: &mut [f64]) -> Result<(), String> {
+        let n = self.sph.len();
+        let cn = c * (self.nu)(t, y[15]);
+        if cn <= 0.0 {
+            return Ok(());
+        }
+        let (u, k, w) = self.basis(y);
+        let nh = u.len();
+        // (1 + cn) G - cn U k a = r,  a = U^T W G  =>  [I - cn/(1+cn) S diag(k)] a = U^T W r/(1+cn)
+        let r: Vec<f64> = y[25..].to_vec();
+        let ur: Vec<f64> = u.iter().map(|col| (0..n).map(|i| col[i] * w[i] * r[i]).sum::<f64>() / (1.0 + cn)).collect();
+        let mut mat = nalgebra::DMatrix::<f64>::zeros(nh, nh);
+        for p in 0..nh {
+            for q in 0..nh {
+                let s: f64 = (0..n).map(|i| u[p][i] * w[i] * u[q][i]).sum();
+                mat[(p, q)] = if p == q { 1.0 } else { 0.0 } - cn / (1.0 + cn) * s * k[q];
+            }
+        }
+        let a = mat
+            .lu()
+            .solve(&nalgebra::DVector::from_vec(ur))
+            .ok_or("singular collision Gram system")?;
+        for i in 0..n {
+            let mut v = r[i];
+            for q in 0..nh {
+                v += cn * k[q] * a[q] * u[q][i];
+            }
+            y[25 + i] = v / (1.0 + cn);
+        }
+        Ok(())
+    }
+}
+
+impl QState {
+    /// Advance Q Mode A (rest electrons) from tau0 to tau1 with the adaptive IMEX
+    /// integrator. `nu(tau, ln_h)` is the collision rate per e-fold. The residual
+    /// curvature advection, a non-stiff direction remap absent in Bianchi I, is
+    /// applied as half segments around the IMEX segment. On error the state is
+    /// left unchanged.
+    #[allow(clippy::too_many_arguments)]
+    pub fn evolve_imex(
+        &mut self,
+        sph: &SphereGrid,
+        tau0: f64,
+        tau1: f64,
+        nu: &dyn Fn(f64, f64) -> f64,
+        kernel: Kernel,
+        tab: &Tableau,
+        ctrl: &Control,
+        h: &mut f64,
+    ) -> Result<Stats, String> {
+        if self.is_mode_b() || self.v_b.is_some() {
+            return Err("evolve_imex supports Mode A with rest electrons only".into());
+        }
+        let mut work = self.clone();
+        let remap = work.residual && !(work.n6.iter().all(|x| *x == 0.0) && work.a3.iter().all(|x| *x == 0.0));
+        if remap {
+            work.residual_step(sph, 0.5 * (tau1 - tau0), 6, 6, 2);
+        }
+        let lref = work.lg.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+        let mut y = work.pack();
+        for v in y[25..].iter_mut() {
+            *v = (*v - lref).exp();
+        }
+        let mut p = QImex { base: work.clone(), sph, active: kernel.active(), nu, lref };
+        let st = imex::integrate(&mut p, tab, ctrl, tau0, tau1, &mut y, h)?;
+        for v in y[25..].iter_mut() {
+            *v = v.ln() + lref;
+        }
+        work.set_from(&y);
+        if remap {
+            work.residual_step(sph, 0.5 * (tau1 - tau0), 6, 6, 2);
+        }
+        *self = work;
+        Ok(st)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -798,6 +974,78 @@ mod tests {
             tail: Tail::Wien,
             k_rad: 8,
             v_b: None,
+        }
+    }
+
+
+    /// R161 VT3 (Q side): Chapman-Enskog benchmark B-P1 with unpolarized Thomson
+    /// (f_2 = 9/10). Axisymmetric Bianchi I, radiation only, nu = nu0 exp(-tau).
+    /// Returns (V, V_CE) with V = ln(s a / s0) - int s^2 and
+    /// V_CE = -(8/(5 f_2)) int Omega/nu.
+    fn bp1_q(nu0: f64, imex_path: bool, seg: f64, n_theta: usize) -> (f64, f64, usize) {
+        let sph = SphereGrid::new(n_theta, 2 * n_theta);
+        let s0 = 0.02;
+        let mut st = mk(&sph, [0.0; 6], [0.0; 3]);
+        st.s6 = [s0, s0, -2.0 * s0, 0.0, 0.0, 0.0];
+        let g0 = 3.0 * (1.0 - s0 * s0) / (4.0 * std::f64::consts::PI);
+        st.lg = vec![g0.ln(); sph.len()];
+        let nu = |tau: f64, _lnh: f64| nu0 * (-tau).exp();
+        let nseg = (3.0 / seg).round() as usize;
+        let (mut i_s2, mut i_on) = (0.0, 0.0);
+        let s_of = |q: &QState| -0.5 * q.s6[2];
+        let om_of = |q: &QState| q.sources(&sph).0;
+        let (mut s_prev, mut on_prev) = (s_of(&st), om_of(&st) / nu(0.0, 0.0));
+        let tab = Tableau::ark324();
+        let ctrl = Control { rtol: 1e-9, atol: 1e-12, h_init: 1e-4, h_max: seg, ..Default::default() };
+        let mut h = 0.0;
+        let mut steps = 0;
+        let cfg = Config {
+            v_b: None, dtau: seg, nsteps: nseg, nu: 0.0, kernel: Kernel::Thomson, k_theta: 6, k_phi: 6, sub: 2,
+            keep_every: 0, nu_sched: (0..=nseg).map(|k| nu(k as f64 * seg, 0.0)).collect(), h_anchor: 0.0,
+        };
+        for k in 0..nseg {
+            let (t0, t1) = (k as f64 * seg, (k + 1) as f64 * seg);
+            if imex_path {
+                steps += st.evolve_imex(&sph, t0, t1, &nu, Kernel::Thomson, &tab, &ctrl, &mut h).unwrap().accepted;
+            } else {
+                st.strang_step_at(&sph, &cfg, k);
+                steps += 1;
+            }
+            let (s1, on1) = (s_of(&st), om_of(&st) / nu(t1, 0.0));
+            i_s2 += 0.5 * seg * (s_prev * s_prev + s1 * s1);
+            i_on += 0.5 * seg * (on_prev + on1);
+            s_prev = s1;
+            on_prev = on1;
+        }
+        let v = (s_prev / s0).ln() + 3.0 - i_s2;
+        (v, -(8.0 / (5.0 * 0.9)) * i_on, steps)
+    }
+
+
+    /// R161 VT3, Q side. The adaptive IMEX path reproduces the Chapman-Enskog
+    /// viscous shear damping (Proposition 1, f_2 = 9/10) and, at nu0 = 1e2, the
+    /// independent Legendre reference of research/r161_cloud_approxfree_dual
+    /// (`scripts/p1_reference.py reference`, unpolarized: V = -3.469734e-1). The
+    /// exact-collision Strang path at h = 0.01 overstates the viscous effect by the
+    /// numerical viscosity h/2 of Proposition 2 (ratio about 7).
+    #[test]
+    fn imex_mode_a_reproduces_chapman_enskog_where_strang_fails() {
+        let (v, vce, _) = bp1_q(1e4, true, 0.01, 12);
+        assert!((v / vce - 1.0).abs() < 1e-4, "IMEX ratio {}", v / vce);
+        let (vs, vces, _) = bp1_q(1e4, false, 0.01, 12);
+        assert!(vs / vces > 5.0, "Strang ratio {}", vs / vces);
+        let (v2, _, _) = bp1_q(1e2, true, 0.01, 12);
+        assert!((v2 / -3.469734e-1 - 1.0).abs() < 1e-5, "nu0=1e2: V = {v2:.7e}");
+    }
+
+    #[test]
+    #[ignore]
+    fn debug_bp1_q() {
+        for nu0 in [1e2, 1e4] {
+            for (imex_path, seg) in [(true, 0.05), (true, 0.01), (false, 0.01), (false, 0.0025)] {
+                let (v, vce, n) = bp1_q(nu0, imex_path, seg, 12);
+                eprintln!("nu0={nu0:.0e} imex={imex_path} seg={seg}: V={v:.6e} V_CE={vce:.6e} ratio={:.6} steps={n}", v / vce);
+            }
         }
     }
 
