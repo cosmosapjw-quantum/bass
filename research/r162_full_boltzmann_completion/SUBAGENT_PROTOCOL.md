@@ -211,3 +211,54 @@ Targets. Every product reaches the run's declared l_target (contract section 15:
 hard-coded bound; formerly l_max = 2500); SCI11-high and PERF2 are FIXED; no product may
 be band-limited below l_target. IX and VIII stop at the affordable block sum and say so until
 the open item of Volume VIII section 7.6 closes (QUESTIONS Q13 ruling).
+
+## 13. R166 addendum (2026-12-03; contract section 16, spec D22-D28, dossier Volume XII)
+
+This section supersedes sections 7, 8 and 12 where they differ.
+
+Base and pull request. The program starts from the head of
+`research/r166-bianchi-los-fbc-handoff-20261203` (it contains the R162-R166 revisions). The
+agent branch is `agent/fbc/full-boltzmann-completion-<YYYYMMDD>` from that head; the draft PR
+targets `research/r166-bianchi-los-fbc-handoff-20261203`, never `main`. Merging stays the
+user's decision.
+
+CPU only. The GPU stop of section 12 is withdrawn (user decision of 2026-12-02 19:06 KST, R163
+QUESTIONS Q6). If the X9.0 projection after M4 exceeds 20 (twice the FIXED PERF2 ratio), the
+controller stops, reports the projection with the CPU levers (layout, SIMD, cache tiling,
+kernel fusion, threads, the route review of V2.1) and asks whether to relax PERF2 or the scope.
+It never proposes a GPU backend or a physics approximation.
+
+Theory sources. Dossier Volumes VIII-XII (contract JSON `authority.theory`). The controller
+passes the volume and section to the implementer; the implementer reads that section of the
+`.tex` source only. Gate status after R166: L1.1, L1.3 and L1.4 on dossier XII sections 3-5
+and 9 (D for FLRW, Bianchi I and static IX); L1.2 on XII Proposition 4.3 (the class B twist is
+status I: a failure of LOS-B is a to-research handoff, not a guess); L1.6 waits for the user's
+answer to Q16 (ledger `BLOCKED (user:Q16)`, continue); H6.1 and Q9.1 now have a derivation route
+(IX sections 8.1-8.3 and XII section 3) and return NEEDS_CONTEXT only for a step that does not
+map to the engine variables; B1.4 uses the derived Plancherel constants (XI Proposition 7.3).
+
+Lanes and dispatch. The L lane (shared line of sight) and the V lane (VigilODE) follow the same
+per-task loop. Reviewer sets are those of `DAG.yaml`. Implementers of V tasks may read the
+VigilODE sources in the cargo registry or a read-only clone; they never edit the VigilODE
+repository. An edit there, or a push to it, is a stop condition (outside-the-worktree side
+effect).
+
+Review checklist additions (task reviewer and validators):
+
+- Line of sight: on a non-FLRW background no metric source is truncated to l <= 2 (AP-F6); tilt
+  enters only through the extinction nu gamma (1 - v.e) and the boosted source, never through
+  the characteristics; the RayMap does not depend on the perturbation label; both evaluators
+  exist and LOS-HQ is asserted or ignored with its TBD marker; the observer map is applied once,
+  at the end; FLRW outputs stay bit-identical (SW6).
+- VigilODE: only the fixed-method entry points of contract section 16 item 2 appear in product
+  paths; the route is a run parameter, recorded in the RunRecord (tag, commit, toolchain,
+  route, Jacobian form, counters) and never changed inside a run; complex systems use the
+  interleaved real split with blocks [[x, -y], [y, x]]; band widths are measured from the
+  operator pattern; a non-success stop fails closed (VG3); the VigilODE pin changes only by a
+  ledger ruling with V1 and VG1 evidence (Q15).
+- Evidence: VigilODE wall times are reported only from VG4 runs at equal accuracy; the R166 twin
+  times are not a VigilODE measurement.
+
+Questions added: Q14 (automatic selection and AP-F5), Q15 (pin), Q16 (reported temperature),
+Q17 (placement of the nonlinear program), Q18 (VigilODE requests VX1-VX5). Follow their
+rulings until the user answers.

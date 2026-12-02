@@ -34,6 +34,10 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Targets (user decisions of 2026-12-02, contract sections 14 and 15): every product of both families reaches the run's declared l_target (adaptive, no hard-coded bound, section 15; formerly l_max = 2500, CAMB level); SCI11-high is FIXED (1e-3 for TT, EE and normalized TE, l <= 2000, against CAMB with AccuracyBoost >= 3 and lAccuracyBoost >= 3); PERF2 is FIXED (one complete product run of either family at most 10 times the CAMB reference run on the same host and thread count); no product may be band-limited below l_max (Q reaches every k through B2.1); every curved family gets an exact mode basis (B0.1, B1.1-B1.5).
 - Ionization histories belong to rec_bianchi and rei_bianchi. BASS exports its background history and imports their tables through the X3.2 exchange; BASS never integrates an ionization history itself.
 - Theory source: derivations live in the BASS dossier (Dropbox `/dossier/`; repository copy `research/r162_full_boltzmann_completion/theory/volume_VIII.tex`), Volume VIII (R162) for the perturbation sector, exact bases, gauge, moving electrons, mean sky, characteristic form and high-l projection; Volumes I, II and VII for the homogeneous geometry, kinetic transport and observation. A theory-gated task checks the named Volume VIII section; a section marked [O] (open) there means the gate is still closed.
+- R166 theory sources (contract section 16 item 4): dossier Volumes IX (`research/r163_fully_nonlinear_1p3/theory/volume_IX.tex`), X (`research/r164_generalized_harmonics_frg/theory/volume_X.tex`), XI (`research/r165_bianchi_covariant_harmonics/theory/volume_XI.tex`) and XII (`research/r166_bianchi_los_handoff/theory/volume_XII.tex`) extend Volume VIII with the same markers (D, R, R*, I, A, O). Read the `.tex` sources; the PDFs are not in the repository.
+- R166 line of sight (contract section 16 item 1): every observed a_lm goes through the shared component of tasks L1.1-L1.6; ModeRecords carry sources of every rank (never truncated to l <= 2 on a non-FLRW background, AP-F6); tilt enters only through the extinction nu gamma (1 - v.e) and the boosted source; the observer map D^4 is applied once at the end; the ray and adjoint evaluators must agree (LOS-HQ).
+- R166 VigilODE (contract section 16 item 2): only `Rodas5p::solve`, `solve_method` with one declared method per run, `solve_sparse` with a declared pattern, `Dopri5Ensemble` and `Solution::at`, through the adapter of task V0.1 behind the cargo feature `vigilode` (tag `v0.3.0-exp.1`, commit `63012de3`, PROVISIONAL until QUESTIONS Q15). The route is a run parameter and never changes during a run. Automatic selection (`VigilODE::solve` Auto, `ProductionSolver` Auto, any switching driver) never appears in a product path (AP-F5, row VG2); `low_rank_endpoint` is not used. The VigilODE repository is read only; adding the optional `vigilode` dependency line to `_rustcore/Cargo.toml` in V0.1 is allowed, the rec/rei pins stay untouched.
+- R166 CPU only (user decision of 2026-12-02 19:06 KST): no GPU backend. Performance comes from classical optimization (structure-of-arrays layout, SIMD over cells or directions, cache tiling, kernel fusion, threads) and from route choices recorded per run.
 
 ---
 
@@ -82,7 +86,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Verify they pass; run the full Rust suite and pytest.
 - [ ] Commit `FBC X0.2: contract registry loaders`.
 
-**Acceptance:** SW2
+**Acceptance:** SW2, ADP4
 
 ### Task X0.3: Traceability check and family lint
 
@@ -100,7 +104,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Implement `scripts/fbc_trace.py`; run it on the repository; files that do not exist yet are skipped by the lint and reported as absent.
 - [ ] Commit `FBC X0.3: traceability check and family lint`.
 
-**Acceptance:** SW3, SW5
+**Acceptance:** SW3, SW5, ADP1
 
 ### Task X1.1: Coverage table with fail-closed checks
 
@@ -248,7 +252,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Ruling (D13): non-FLRW default = the variant meeting NUM2 with fewer multipoles. The switch criterion is a Lie-data predicate (vanishing Sigma, N and A), never a family name; FLRW defaults stay bitwise unchanged.
 - [ ] Write the asserting test `fbc_h_closure_effect_vanishes_with_lmax`; commit `FBC H1.2: H closure policy`.
 
-**Acceptance:** NUM2, SW6
+**Acceptance:** NUM2, SW6, ADP2, IND-HQ, IND-GOAL
 
 ### Task Q2.1: Residual-curvature transport in the explicit right-hand side
 
@@ -412,7 +416,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 ### Task X5.3: Mean sky to l_max by exact characteristics
 
-**Milestone:** M2 · **Depends:** X5.2 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator, numerical validator · **Gate:** theory (dossier VIII section 6, status D)
+**Milestone:** M2 · **Depends:** X5.2, L1.1 (R166) · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator, numerical validator · **Gate:** theory (dossier VIII section 6, status D)
 
 **Files:**
 - Create: `_rustcore/src/fullsky/meansky_rays.rs`
@@ -420,6 +424,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 - [ ] Implement dossier VIII Proposition 6.1 per pixel: past characteristic, screen transport, the integral of kR - kappa D, and the gain from the nine-component rest-frame tensor M_{u,k}(s) supplied by the running family; start epoch in the opaque era with the e^{-tau} indicator; exact observer boost of X5.2 applied pointwise; spherical-harmonic transform to l_max.
 - [ ] Write failing tests: Bianchi I free streaming reproduces T(e) = T_i / chi(e) (SCI6); agreement with the H and Q mean sky for l up to their native l (XS1); pixel agreement with the `homogeneous_sky` rays witness; convergence in N_side and in the ray-grid interpolation (NUM6).
+- [ ] R166: build on the RayMap of Task L1.1 (single owner of the characteristics); `meansky_rays.rs` keeps the mean-sky gain, the start epoch and the transform.
 - [ ] Commit `FBC X5.3: mean sky to l_max by exact characteristics`.
 
 **Acceptance:** XS1, SCI6, NUM6
@@ -496,7 +501,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 - [ ] Measure the CAMB reference run once per host (SCI11-high settings, CAMB set_for_lmax at the product run's l_target, unlensed scalar C_l, same thread count as the product run).
 - [ ] At every milestone gate from M3 on, measure the cost components of the current product and project the full-run ratio with the cost model of dossier VIII section 7.4; append a row (date, commit, host, threads, projected ratio per family).
-- [ ] If the projection after M4 exceeds twice the PERF2 budget, the controller stops and asks the user whether a GPU backend enters the scope (spec D19).
+- [ ] If the projection after M4 exceeds twice the PERF2 budget, the controller stops, reports the projection with the CPU levers (layout, SIMD, cache tiling, kernel fusion, threads, the route review of V2.1) and asks the user whether to relax PERF2 or the scope. A GPU backend is out of scope (CPU only, contract section 16 item 3, spec D28; this replaces the former GPU question of D19).
 - [ ] Commit `FBC X9.0: PERF2 tracking`.
 
 **Acceptance:** PERF1, PERF2
@@ -516,7 +521,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 ### Task H4.1: E6 gauge-safe sources on an anisotropic background brightness
 
-**Milestone:** M3 · **Depends:** X6.2 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory (dossier VIII section 4: D; the transverse-sector bound is O and the pure-gauge test VT9 decides it)
+**Milestone:** M3 · **Depends:** X6.2 (soft: L1.3, R166) · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator · **Gate:** theory (dossier VIII section 4: D; the transverse-sector bound is O and the pure-gauge test VT9 decides it)
 
 **Files:**
 - Modify: `_rustcore/src/perturb/los.rs` (source assembly), `_rustcore/src/perturb/mode.rs` (records the sources need)
@@ -524,6 +529,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 - [ ] The derivation is dossier VIII section 4 (R162): G_t and G_v of Proposition 4.2, the spin-harmonic boost kernel of Proposition 4.1, the collision covariance of Proposition 4.3 and the rearranged line of sight of Proposition 4.4 (form S_N term by term from N-frame variables; never subtract numerically). Only if a step there does not match the engine variables, report NEEDS_CONTEXT; the controller writes `RESULTS/H4.1_to_research.md` (what is needed: G_t, G_v in the engine variables, the integrated-by-parts form of -4 (J_bg(e) - J0) Z_kk (khat.e)^2, the field redefinition) and continues with independent tasks.
 - [ ] With the derivation: write failing tests: the spatial-gauge audit and the separate-universe gauge test within SCI8; FLRW unchanged within SCI11-low; the strong-shear Bianchi I response compared with a perturbative-in-Sigma calculation (recorded); XM2 after Q7.5.
+- [ ] R166: write the E6 sources of every rank into ModeRecord v2 (Task L1.3) once it lands; on a non-FLRW background a source truncated to l <= 2 is an AP-F6 violation (dossier XII section 5, row LOS-ALLRANK).
 - [ ] Implement; commit `FBC H4.1: E6 gauge-safe sources`.
 
 **Acceptance:** SCI8, SCI11, XM2
@@ -605,7 +611,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 ### Task Q7.5: Q ModeRecord, line of sight and direct evolution
 
-**Milestone:** M3 · **Depends:** Q7.4 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator
+**Milestone:** M3 · **Depends:** Q7.4 (soft: L1.3, R166) · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator
 
 **Files:**
 - Modify: `_rustcore/src/perturb/qmode.rs`, `_rustcore/src/perturb/los.rs` (accept a Q record through the same interface)
@@ -614,6 +620,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Produces: `QModeEngine::record(...) -> ModeRecord` (fields `scatter`, `metric`, `ibp` with the H meanings, up to `source_lmax`, by SHT quadrature); `QModeEngine::observed(...)` the directly evolved dJ(n_obs) on exact background rays for labels in the direct domain.
 
 - [ ] Write failing tests: projection of a band-limited synthetic grid field within 1e-13; `LineOfSight::respond` on a Q record against Q direct evolution for FLRW low k within SCI16; the same check for H through `direct_intensity` and `direct_stokes`; strong-shear Bianchi I Q direct evolution against the H line of sight (XM2; asserted once H4.1 lands).
+- [ ] R166: the line of sight is the shared component of Task L1.3; this task fills the Q side of ModeRecord v2 (sources of every rank by SHT quadrature) and keeps the direct-evolution oracle.
 - [ ] Commit `FBC Q7.5: Q ModeRecord, line of sight and direct evolution`.
 
 **Acceptance:** SCI16, XM1, XM2
@@ -634,7 +641,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Upgrade perturbation/Q/untilted to SUPPORTED inside k_Q in the same commit.
 - [ ] Commit `FBC X7.1: H-Q mode agreement matrix`.
 
-**Acceptance:** XM1, XNP1, NUM2, NUM3, NUM8
+**Acceptance:** XM1, XNP1, NUM2, NUM3, NUM8, ADP2, IND-HQ, IND-GOAL
 
 ### Task H5.1: High-l FLRW validation against CAMB
 
@@ -743,7 +750,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Matrix: FLRW and Bianchi I up to l_max; VII0, V and IX with the guarded flat symbol up to the multipole each family reaches; XC1 = 3 x max refinement error; XNP1 at the covariance level for strong-shear Bianchi I.
 - [ ] Commit `FBC X8.2: H-Q covariance agreement up to l_max`.
 
-**Acceptance:** XC1, XNP1
+**Acceptance:** XC1, XNP1, ADP3
 
 ### Task Q6.1: Q Mode B on IMEX
 
@@ -766,6 +773,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 - [ ] Check dossier VIII section 9. Items (1)-(3) there are open in R162: report NEEDS_CONTEXT and the controller writes `RESULTS/H6.1_to_research.md` naming them. The moving-electron part is available (Proposition 5.2, exact in the background tilt).
 - [ ] With it: tests for constraint propagation (SCI3), superhorizon conservation in the zero-tilt limit (SCI15), FLRW continuity (SCI5).
+- [ ] R166 (R163 proposal P1, spec D28): the linearization about a tilted background is now in dossier IX sections 8.1-8.3 (Jacobian of the generated right-hand side, CMC slicing) and the collision part in XII section 3. Map those variables to the engine variables and proceed; return NEEDS_CONTEXT only for a step that does not map. Whether the generator of the nonlinear program may be shared is QUESTIONS Q17.
 - [ ] Commit `FBC H6.1: tilted perturbations in H`.
 
 **Acceptance:** SCI3, SCI15, SCI5
@@ -778,6 +786,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Modify: `_rustcore/src/perturb/qmode.rs`
 
 - [ ] Use the H6.1 linearization and the exact boosted kernel of Q5.1 linearized in the perturbed velocity by dossier VIII Proposition 5.2; tests: XM1 and XC1 against H on tilted fixtures.
+- [ ] R166: same theory references as H6.1 (dossier IX sections 8.1-8.3, XII section 3); the tilted line of sight is Task L1.4.
 - [ ] Commit `FBC Q9.1: tilted perturbations in Q`.
 
 **Acceptance:** XM1, XC1
@@ -844,6 +853,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 - [ ] K-type model of dossier VIII Proposition 2.5 (principal, complementary and discrete series of the universal cover); fix the Plancherel constants by the heat-kernel sum rule before any covariance is reported.
 - [ ] Write failing tests: commutators (SCI3); sum rule including the curvature term (SCI18); XFS1. High l stops at the affordable block sum (dossier VIII section 7.6, open) and the product says so.
+- [ ] R166: the Plancherel constants are derived (dossier XI Proposition 7.3, VIII Addendum A): c1 c2 c3 / 4 pi^2 for the principal and the discrete series; use them and keep the sum-rule test (SCI18) as the check.
 - [ ] Commit `FBC B1.4: exact mode basis for VIII`.
 
 **Acceptance:** SCI3, SCI18, XFS1
@@ -913,6 +923,182 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Full regression; run every validation row and the traceability check; confirm the coverage JSON against the results.
 - [ ] Write the closeout as a to-research handoff: commits and branch, changed behaviour, commands and environment, results per row, deltas against M0, numerical uncertainties, failed approaches, validity range, open theory gates, follow-up questions; facts, interpretations and inferences separated; unrun checks not claimed.
 - [ ] Update the draft PR; clean finished worktrees.
+- [ ] R166: the closeout covers the L and V lanes (LOS and VG rows, VigilODE tag and toolchain, routes used per product) and lists the VigilODE requests still open.
 - [ ] Commit `FBC X11.1: final review and closeout`.
 
 **Acceptance:** SW1, SW3, REP4
+
+---
+
+## R166 addendum: tasks of the V lane (VigilODE) and the L lane (line of sight)
+
+Contract section 16, spec D22-D28, dossier Volume XII. `DAG.yaml` places these tasks in the
+execution order; the plan now has 69 tasks. R166 reference scripts (read, never modified):
+`research/r166_bianchi_los_handoff/theory/checks/` (L1-L2, L3, L4, L6, V1; README there).
+
+### Task V0.1: VigilODE adapter with fixed-method routes
+
+**Milestone:** M0 · **Depends:** X0.2 · **Tier:** standard · **Reviewers:** task reviewer, numerical validator
+
+**Files:**
+- Modify: `_rustcore/Cargo.toml` (optional dependency `vigilode = { git = "https://github.com/cosmosapjw-quantum/vigilode", tag = "v0.3.0-exp.1", optional = true }`, feature `vigilode = ["dep:vigilode"]`; rec/rei pins untouched), `_rustcore/Cargo.lock` (commit `63012de3`), `_rustcore/src/ode/mod.rs` (module behind the feature)
+- Create: `_rustcore/src/ode/vigil.rs`, `research/r162_full_boltzmann_completion/RESULTS/V0.1_vigil_build.md`
+
+**Interfaces:**
+- Produces: `VigilRoute` (`Rodas5pBanded { lower, upper }`, `Rodas5pDense`, `Rodas5pJvp`, `Rodas5pSparse(pattern)`, `FixedMethod(method)`), `vigil::solve(problem, route, opts) -> Result<VigilRun, FbcError>`, `VigilRun { states, dense, record: RunRecord }` with `RunRecord { tag, commit, toolchain, route, jacobian, accepted, rejected, factorizations, rhs_calls, stop }`.
+
+- [ ] Complex systems are split and interleaved (y[2a] = Re, y[2a+1] = Im; a complex entry x + iy becomes the real block [[x, -y], [y, x]]); banded widths are measured from the operator pattern (real-split width 2w + 1); the analytic time derivative is passed where the operator is explicit in time; dense output is on.
+- [ ] A non-success stop or an exhausted step budget returns the contract error with trigger `vigilode_stop` and the stop reason; no partial product (VG3).
+- [ ] Lint test: no product path reaches `VigilODE::solve`, `ProductionSolver` Auto, a switching driver or `low_rank_endpoint` (VG2).
+- [ ] Tests: real-split round trip; band-width measurement on a known operator; the R166 twin problem (sheared Bianchi I, L = 24; `check_vigil_twin.py`) through the adapter against the IMEX path, ignored with `FBC TBD VG1` until VG1 is PROVISIONAL.
+- [ ] Record the toolchain in the RESULTS note (VigilODE pins Rust 1.94.1; R166 built with stable 1.97.0).
+- [ ] Commit `FBC V0.1: VigilODE adapter with fixed-method routes`.
+
+**Acceptance:** VG2, VG3
+
+### Task V1.1: H hierarchies on VigilODE RODAS5P
+
+**Milestone:** M1 · **Depends:** V0.1, H1.1 · **Tier:** standard · **Reviewers:** task reviewer, numerical validator
+
+**Files:**
+- Modify: `_rustcore/src/fullsky/problem.rs` (route as a declared run parameter, default IMEX), `_rustcore/src/perturb/background.rs`, `_rustcore/src/perturb/mode.rs`
+
+- [ ] H background and mode hierarchies through `Rodas5p::solve` with the banded Jacobian; the route is chosen per run and never changes inside a run.
+- [ ] Tests: FLRW, Bianchi I strong shear, VII0 and IX backgrounds and FLRW and Bianchi I modes against IMEX within VG1; the run record lands in RESULTS with the VG4 numbers; a forced failure (step budget 1) fails closed (VG3).
+- [ ] Commit `FBC V1.1: H hierarchies on VigilODE RODAS5P`.
+
+**Acceptance:** VG1, VG3, VG4
+
+### Task V1.3: Q direction grids on VigilODE
+
+**Milestone:** M1 · **Depends:** V0.1, Q4.1 · **Tier:** standard · **Reviewers:** task reviewer, numerical validator
+
+**Files:**
+- Modify: `_rustcore/src/kinetic/qevolve.rs` (route parameter)
+
+- [ ] Q Mode A through the JVP route (matrix-free GMRES) with the Thomson projection applied as a low-rank product, or through `solve_sparse` with a declared pattern that contains every nonzero, the dense direction coupling of the Thomson block included (the Jacobian::SparseJvp caveat: the pattern must cover all entries over the whole run).
+- [ ] Tests: the SCI2 benchmark (unpolarized V = -3.469734e-1) and a sheared case against IMEX within VG1; VG4 numbers recorded.
+- [ ] Commit `FBC V1.3: Q direction grids on VigilODE`.
+
+**Acceptance:** VG1, VG4, SCI2
+
+### Task V1.4: Ray families on Dopri5Ensemble
+
+**Milestone:** M1 · **Depends:** V0.1 · **Tier:** standard · **Reviewers:** task reviewer, numerical validator
+
+**Files:**
+- Create: `_rustcore/src/fullsky/los/rays.rs` (integrator only; Task L1.1 owns the RayMap)
+
+- [ ] Batched backward characteristics (one small problem per direction) on `Dopri5Ensemble` with dense output; right-hand side of dossier XII (3.1): direction drift of Volume X (3.5), position or group element, log transmission, screen angle; deterministic order of reductions.
+- [ ] Tests: FLRW rays are straight with transmission e^(-tau); collisionless Bianchi I rays match the closed form e_i proportional to (P_i/A_i) with conserved P_i; RayMap halving changes the transmission by less than the IND-RAY proposal (recorded until PROVISIONAL).
+- [ ] Commit `FBC V1.4: ray families on Dopri5Ensemble`.
+
+**Acceptance:** LOS-RAY
+
+### Task V1.2: Tilted hierarchies on VigilODE
+
+**Milestone:** M2 · **Depends:** V1.1, H2.2 · **Tier:** most capable · **Reviewers:** task reviewer, numerical validator, scientific validator
+
+**Files:**
+- Modify: `_rustcore/src/ode/vigil.rs`, `_rustcore/src/perturb/background.rs`
+
+- [ ] The tilted Thomson block is banded transport plus a low-rank collision part (rank 6 unpolarized, R166 V1). Route by measured size: dense Jacobian below the measured crossover, JVP with a preconditioner above it (request VX1 for a user preconditioner; until then the available kinds). When VigilODE offers banded plus low rank (VX4), a ledger ruling adopts it for new runs; never inside a run.
+- [ ] Tests: tilted H background against IMEX within VG1; the boosted equilibrium D^4 stays collision-free along the run (LOS-TILT, equilibrium part); VG4 numbers.
+- [ ] Commit `FBC V1.2: tilted hierarchies on VigilODE`.
+
+**Acceptance:** VG1, VG4, LOS-TILT
+
+### Task L1.1: RayMap from the observation event
+
+**Milestone:** M2 · **Depends:** X4.1, V1.4 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator, numerical validator · **Gate:** theory (dossier XII sections 3 and 4: D for FLRW, Bianchi I and static IX; I for class B and rotating frames)
+
+**Files:**
+- Create: `_rustcore/src/fullsky/los/raymap.rs`, `_rustcore/src/fullsky/los/mod.rs`
+- Read: dossier XII sections 2-4 and 9; `research/r166_bianchi_los_handoff/theory/checks/check_los_bianchi_I.py` (functions `rays`, `adjoint`)
+
+- [ ] RayMap per (background run, observation event, electron velocity field): Gauss-Legendre in cos(theta) times uniform phi, N_dir adaptive by I_ray (AP-T16, IND-RAY; no hard-coded cap, contract section 15); backward characteristics with the drift of Volume X (3.5), the redshift weight -4 sigma(e,e), the extinction nu gamma (1 - v.e), the screen angle; dense time interpolation; memory estimate checked before allocation.
+- [ ] Tests: reproduce R166 L1-L2 (b) and (d): rays against the hierarchy within LOS-HQ on sheared Bianchi I, untilted and tilted; collisionless Bianchi I brightness against the exact solution (SCI6); FLRW radial functions sqrt(2l+1)(-i)^l j_l(k dt) through the ray quadrature to 1e-12.
+- [ ] Commit `FBC L1.1: RayMap from the observation event`.
+
+**Acceptance:** LOS-RAY, LOS-HQ, SCI6, IND-RAY
+
+### Task L1.3: Shared line of sight: two evaluators and sources of every rank
+
+**Milestone:** M3 · **Depends:** L1.1, X6.2 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator, numerical validator · **Gate:** theory (dossier XII sections 4, 5 and 9: D)
+
+**Files:**
+- Create: `_rustcore/src/fullsky/los/{record.rs, quadrature.rs, adjoint.rs}`
+- Modify: `_rustcore/src/perturb/los.rs` (delegate; FLRW path bit-identical)
+
+**Interfaces:**
+- Produces: `ModeRecord` v2 (source multipoles of every rank up to `source_lmax`, electron-frame scattering gain of rank <= 2, polarized source, time grid; schema version bump), `los::observe_rays(record, raymap, l_target)`, `los::observe_adjoint(record, hierarchy, lm_set)`.
+
+- [ ] Ray evaluator: dossier XII (4.3) over the RayMap, then a spherical-harmonic transform to l_target. Adjoint evaluator: XII (4.2) on the truncated hierarchy for the requested (l, m) (internal second evaluator at moderate l).
+- [ ] Tests: LOS-HQ (FLRW and sheared Bianchi I, untilted); LOS-ALLRANK (separate-universe response through the line of sight against a central finite difference of the background; the miss of the l <= 2 truncated source reported, R166 1.5e-1); SCI16 direct-evolution closure; FLRW products bit-identical to the existing `perturb::los` path (SW6).
+- [ ] Commit `FBC L1.3: shared line of sight with two evaluators`.
+
+**Acceptance:** LOS-HQ, LOS-ALLRANK, SCI16, SW6
+
+### Task L1.4: Tilted line of sight
+
+**Milestone:** M3 · **Depends:** L1.3, H2.2, Q5.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator, numerical validator · **Gate:** theory (dossier XII section 3: D; section 7: I for the polarized part)
+
+**Files:**
+- Modify: `_rustcore/src/fullsky/los/{record.rs, quadrature.rs}`, `_rustcore/src/fullsky/boost.rs` (aberration maps shared with X5.2)
+
+- [ ] Extinction nu gamma (1 - v.e) and source D^3 G'[D^-4 J](e') with the exact aberration maps, exact in the background velocity (AP-F8); the polarized source with the polarized G' of dossier VIII section 5 and the screen angle.
+- [ ] Tests: LOS-TILT (equilibrium D^4 residual; rays against the tilted hierarchy, R166 L1-L2 (d)); LOS-HQ tilted; LOS-P2 (theory I: a failure goes to `RESULTS/L1.4_to_research.md`, no guessed physics).
+- [ ] Commit `FBC L1.4: tilted line of sight`.
+
+**Acceptance:** LOS-TILT, LOS-HQ, LOS-P2
+
+### Task L1.5: Observer boost of the perturbation sky
+
+**Milestone:** M4 · **Depends:** X5.2, L1.3 · **Tier:** standard · **Reviewers:** task reviewer, scientific validator
+
+**Files:**
+- Modify: `_rustcore/src/fullsky/boost.rs`, `_rustcore/src/fullsky/los/quadrature.rs`, `_rustcore/src/perturb/covariance.rs`
+
+- [ ] Apply the exact observer map (dossier XII Proposition 6.1) once at the end of the line of sight; composed boosts carry the Wigner rotation of the sky basis (Proposition 6.3), recorded in the product; spin phase for E and B.
+- [ ] Tests: LOS-BOOST (first-order kernel, monopole, flux, composition; R166 L3); LOS-P1 (spin-2 covariance); SCI14 unchanged; `beta = 0` bitwise unchanged.
+- [ ] Commit `FBC L1.5: observer boost of the perturbation sky`.
+
+**Acceptance:** LOS-BOOST, LOS-P1, SCI14
+
+### Task L1.2: RayMap on exact bases
+
+**Milestone:** M5 · **Depends:** L1.1, B0.1 · **Tier:** most capable · **Reviewers:** task reviewer, scientific validator, numerical validator · **Gate:** theory (dossier XII Proposition 4.3: D for static IX; I for the class B twist and rotating frames)
+
+**Files:**
+- Modify: `_rustcore/src/fullsky/los/raymap.rs`, `_rustcore/src/perturb/repbasis.rs` (representation transport u^+ pi(g))
+
+- [ ] Group element along each characteristic (Euler-Arnold for the compact case, the group law for semidirect families); per block, u^+ pi(g) transport; for class B the twist factor Delta^(1/2) of dossier XI section 2.
+- [ ] Tests: R166 L4 reproduced (static IX, round and anisotropic, j = 2, H against Q within LOS-HQ, round selection rule); LOS-B for V and VII_h (theory I: a failure goes to `RESULTS/L1.2_to_research.md`).
+- [ ] Commit `FBC L1.2: RayMap on exact bases`.
+
+**Acceptance:** LOS-HQ, LOS-B
+
+### Task L1.6: Spectral diagnostic and the reported temperature
+
+**Milestone:** M5 · **Depends:** Q6.1 · **Tier:** standard · **Reviewers:** task reviewer, scientific validator · **Gate:** user:Q16
+
+**Files:**
+- Modify: `_rustcore/src/fullsky/product.rs` (temperature column definition), `_rustcore/src/kinetic/qsky.rs` (Mode B report)
+
+- [ ] Mode B report of the y-type distortion of the background sky against dossier XII Proposition 8.1; the temperature column follows the answer to Q16 (until then labelled bolometric, T_bol = T_cmb (J/J_0)^(1/4)).
+- [ ] Tests: LOS-SPEC (ignored with `FBC TBD LOS-SPEC` until Q16 is answered).
+- [ ] Commit `FBC L1.6: spectral diagnostic and reported temperature`.
+
+**Acceptance:** LOS-SPEC
+
+### Task V2.1: VigilODE route review for PERF2
+
+**Milestone:** M6 · **Depends:** V1.1, V1.3, X9.0 · **Tier:** standard · **Reviewers:** task reviewer, numerical validator
+
+**Files:**
+- Create: `research/r162_full_boltzmann_completion/RESULTS/V2.1_route_review.{json,md}`
+
+- [ ] VG4 table over the PERF2 cases (accepted steps, factorizations, right-hand sides, wall time; IMEX against the VigilODE routes at equal accuracy); a ledger ruling names the declared route per case for X9.2 (declared per run, never switched inside a run).
+- [ ] Commit `FBC V2.1: VigilODE route review`.
+
+**Acceptance:** VG4, PERF1

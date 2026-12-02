@@ -183,3 +183,60 @@ parts of H5.3 and B2.1. Still open (status O): tilted perturbations (H6.1, Q9.1)
 high-l projection and the high-k characteristic kernels for IX and VIII, and the bandwidth
 bound of the semidirect covariance kernel. External gate: X3.3 waits on rec_bianchi and
 rei_bianchi. The controller records every blocked node with its handoff and continues.
+
+## R166 update (2026-12-03; contract section 16, spec D22-D28, dossier Volume XII)
+
+This section supersedes the R162b tables where they differ; `DAG.yaml` (69 nodes) stays the
+machine authority. New lanes: L (shared line of sight) and V (VigilODE). New nodes: V0.1,
+V1.1, V1.2, V1.3, V1.4, V2.1, L1.1, L1.2, L1.3, L1.4, L1.5, L1.6. Changed: X5.3 (hard
+dependency on L1.1), H4.1 and Q7.5 (soft dependency on L1.3), H6.1 and Q9.1 (theory
+references IX sections 8.1-8.3 and XII section 3), B1.4 (Plancherel constants derived, XI
+Proposition 7.3), X9.0 (CPU-only report instead of the GPU question), X11.1 (dependencies).
+
+```mermaid
+flowchart TD
+  X02[X0.2 contract loaders] --> V01[V0.1 VigilODE adapter, fixed methods]
+  V01 --> V11[V1.1 H on RODAS5P banded]
+  H11[H1.1 H background matrix] --> V11
+  V01 --> V13[V1.3 Q grids on VigilODE]
+  Q41[Q4.1 Q species in Rust] --> V13
+  V01 --> V14[V1.4 rays on Dopri5Ensemble]
+  V11 --> V12[V1.2 tilted on VigilODE]
+  H22[H2.2 moving electrons H] --> V12
+  X41[X4.1 H-Q background matrix] --> L11[L1.1 RayMap, XII s3 s4 D]
+  V14 --> L11
+  L11 --> X53[X5.3 mean sky by characteristics]
+  X52[X5.2 observer boost] --> X53
+  L11 --> L13[L1.3 shared LoS, two evaluators, all-rank sources, XII s4 s5 s9 D]
+  X62[X6.2 shared perturbation sector] --> L13
+  L13 -.soft.-> H41[H4.1 E6 sources]
+  L13 -.soft.-> Q75[Q7.5 Q ModeRecord]
+  L13 --> L14[L1.4 tilted LoS, XII s3 D, s7 I]
+  H22 --> L14
+  Q51[Q5.1 Q moving electrons] --> L14
+  L13 --> L15[L1.5 observer boost of perturbation sky]
+  X52 --> L15
+  L11 --> L12[L1.2 RayMap on exact bases, class B I]
+  B01[B0.1 exact-basis framework] --> L12
+  Q61[Q6.1 Q Mode B] --> L16[L1.6 spectral diagnostic, user Q16]
+  V11 --> V21[V2.1 route review for PERF2]
+  V13 --> V21
+  X90[X9.0 PERF2 tracking] --> V21
+```
+
+| milestone | serial order | gate rows |
+|---|---|---|
+| M0 foundations | X0.1, X0.2, V0.1, X0.3, X1.1, X1.2, X2.1, X3.1, X3.2 | R162b rows, VG2, VG3 |
+| M1 homogeneous parity, untilted | Q1.1, H1.1, V1.1, Q2.1, H1.2, Q3.1, Q4.1, V1.3, V1.4, X4.1, X5.1 | as before, VG1, VG4, LOS-RAY |
+| M2 tilt, boost, mean sky, ionization | H2.1, H2.2, V1.2, Q5.1, X4.2, X5.2, L1.1, X5.3, X3.3 | R162b rows, LOS-HQ, LOS-TILT |
+| M3 perturbation core | X6.2, X6.1, L1.3, H3.1, X9.0, H3.2, H4.1, Q7.1, Q7.2, H4.2, Q7.3, Q7.4, L1.4, Q7.5, X7.1 | as before, LOS-HQ, LOS-ALLRANK, LOS-P2 |
+| M4 sky and covariance to l_target | H5.1, H5.2, L1.5, Q8.1, X8.1, B2.1, H5.3, Q8.2, X8.2 | R162b rows, LOS-BOOST, LOS-P1 |
+| M5 extensions | Q6.1, L1.6, B0.1, B1.1, B1.2, L1.2, B1.3, B1.4, B1.5, H6.1, Q9.1 | R162b rows, LOS-B, LOS-SPEC |
+| M6 release | X9.1, V2.1, X9.2, X10.1, X11.1 | R162b rows, VG4 |
+
+Critical path unchanged. Gates after R166: L1.1, L1.3 and L1.4 are theory-gated on dossier XII
+sections marked D (open for the cases listed there); L1.2 carries the class B twist (I, row
+LOS-B); L1.6 waits for the user's answer to Q16; H6.1 and Q9.1 now have a derivation route
+(IX sections 8.1-8.3) and return NEEDS_CONTEXT only for steps that do not map to the engine.
+The VigilODE lane has no theory gate; its pin is PROVISIONAL (Q15) and automatic selection
+stays out of product paths (Q14).

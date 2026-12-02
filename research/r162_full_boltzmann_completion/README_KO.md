@@ -47,3 +47,20 @@ H4.1 (E6 explicit G_v), H6.1 · Q9.1 (tilted 섭동), B1.1 · B1.2 (VII0 · IX e
 - plan 57 task, 검증 행렬 63 행.
 - 열린 theory gate (D): H4.1 (transverse sector 는 VT9 pure-gauge test 로 판정), X5.3, B0.1, B1.1-B1.5 (VIII Plancherel 상수는 sum rule 로 고정), H5.3 · B2.1 의 Bianchi I 및 semidirect 부분.
 - 닫힌 gate (O): H6.1 · Q9.1 (tilted 섭동), IX · VIII 의 high-l. external gate: X3.3.
+
+## R166 갱신 (2026-12-03, 04:03 · 04:14 요청 반영)
+
+- 기준 브랜치 `research/r166-bianchi-los-fbc-handoff-20261203` (기준 `12893e59`). 로컬 에이전트는 여기서
+  시작하고 draft PR도 이 브랜치로 (main 금지).
+- contract v1.3 (JSON 1.3.0) section 16: 모든 Bianchi type 공용 line of sight (tilt · 관측자 부스트 무관,
+  dossier Volume XII), VigilODE 고정 방법 경로를 allowed numerics에 추가 (Auto 선택은 진단 전용, AP-F5),
+  CPU 전용 (GPU 질문 삭제), theory 출처 Volume VIII–XII.
+- spec D22–D28, plan 69 task: L lane (L1.1–L1.6, 공용 LoS: RayMap · 두 evaluator · 모든 rank 원천 · tilt ·
+  부스트 · 편광 · 스펙트럼), V lane (V0.1–V1.4, V2.1, VigilODE adapter · H banded · tilted dense/JVP ·
+  Q sparse/JVP · ray ensemble · 경로 검토).
+- 검증 행렬 83행 (신규 13: LOS-*, VG1–VG4; IND-RAY 추가, R164 키 IND-HQ · IND-GOAL 행 등록, ADP1–ADP4 인용·등록 보수).
+  plan · DAG · 행렬 · JSON이 X0.3 규칙대로 일치 (R166에서 임시 스크립트로 확인). QUESTIONS Q14–Q18 (VigilODE Auto, pin, 보고 온도 정의,
+  비선형 프로그램 위치, VigilODE 요청 VX1–VX5).
+- 변경 task: X5.3 (L1.1 의존), H4.1 · Q7.5 (ModeRecord v2), H6.1 · Q9.1 (Vol IX §8.1–8.3 경로, R163 P1),
+  B1.4 (Plancherel 상수 유도됨, Vol XI Prop 7.3), X9.0 (CPU 전용 보고), X11.1.
+- `HANDOFF_PROMPT.md` 맨 위가 R166 프롬프트, 이전 프롬프트는 superseded로 보존.

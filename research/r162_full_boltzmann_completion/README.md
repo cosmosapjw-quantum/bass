@@ -62,3 +62,28 @@ SCI11-high and PERF2 FIXED; exact bases for every curved family; no band-limited
 constants by sum rule), and the Bianchi I and semidirect parts of H5.3 and B2.1. Still
 closed (status O): H6.1 and Q9.1 (tilted perturbations), IX and VIII at high l. External
 gate: X3.3.
+
+## R166 update (2026-12-03, requests of 04:03 and 04:14 KST)
+
+Branch `research/r166-bianchi-los-fbc-handoff-20261203` (from `12893e59`) carries the
+revised package; the local agent starts there and its draft PR targets it.
+
+- Contract v1.3 (JSON 1.3.0), section 16: shared line of sight on every Bianchi type with tilt
+  and observer boost (dossier Volume XII, `research/r166_bianchi_los_handoff/theory/volume_XII.tex`);
+  VigilODE fixed-method routes in the allowed numerics and `external_dependencies.vigilode`;
+  CPU only replaces the GPU question; theory sources Volumes VIII-XII.
+- Spec D22-D28 (section 11). Plan: 69 tasks; new lanes L (L1.1-L1.6, line of sight) and V
+  (V0.1-V1.4, V2.1, VigilODE); changed X5.3, H4.1, Q7.5, H6.1, Q9.1, B1.4, X9.0, X11.1.
+- DAG.yaml: 69 nodes, acyclic, serial order consistent with the hard dependencies; DAG.md R166
+  section with the new edges.
+- Validation matrix: 83 rows (13 new: LOS-HQ, LOS-RAY, LOS-ALLRANK, LOS-TILT, LOS-BOOST, LOS-B,
+  LOS-P1, LOS-P2, LOS-SPEC, VG1-VG4; plus IND-RAY and the registration of the R164 keys IND-HQ
+  and IND-GOAL). Plan, DAG, matrix and JSON pass the X0.3 registry rules as written (checked in
+  R166 with a throwaway script; the R164 rows ADP1-ADP4 are now cited and registered).
+- SUBAGENT_PROTOCOL section 13 and CODE_TASK R166 addendum; QUESTIONS Q14-Q18 (VigilODE
+  automatic selection, pin, reported temperature, placement of the nonlinear program, VigilODE
+  requests).
+- `HANDOFF_PROMPT.md`: the R166 prompt at the top; the R162 prompt kept below as superseded.
+
+Read order change: item 1 is the R166 prompt; add dossier Volume XII (section 1, then the
+sections a task names) after item 11.

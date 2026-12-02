@@ -116,3 +116,34 @@ goal-oriented indicator I_goal (IND-GOAL, dossier Volume X Section 4.3); accepta
 doubling test; resource budgets fail closed before allocation. In DAG titles "to l_max"
 means "to the run's declared l_target". Dossier Volume X (R164) adds the generalized-harmonic
 form of the photon and polarization hierarchy and the IX, VIII and class B routes.
+
+## R166 addendum (requests of 2026-12-03 04:03 and 04:14 KST; contract section 16)
+
+Scope additions (12 tasks; 69 in total):
+
+- L lane, shared line of sight (L1.1-L1.6; dossier Volume XII): a RayMap per background,
+  observation event and electron velocity field; ray and adjoint evaluators that agree
+  (LOS-HQ); ModeRecord v2 with sources of every rank (LOS-ALLRANK); tilt through the
+  extinction and the boosted source only (LOS-TILT); the exact observer map with Wigner
+  rotation and spin phase (LOS-BOOST, LOS-P1); exact bases and the class B twist on the ray
+  side (LOS-B); polarized tilted line of sight (LOS-P2); the spectral diagnostic and the
+  reported temperature (LOS-SPEC, after Q16).
+- V lane, VigilODE (V0.1-V1.4, V2.1): an adapter behind the cargo feature `vigilode` with
+  fixed-method routes only; H hierarchies on RODAS5P with banded Jacobians; tilted blocks
+  dense or JVP; Q grids sparse or JVP; RayMap families on `Dopri5Ensemble`; a twin of the IMEX
+  default on every PR that touches a solver path (VG1); provenance and the lint against
+  automatic routes (VG2); fail-closed stops (VG3); the route review for PERF2 (VG4).
+
+Out of scope additions: GPU backends (CPU only, user decision of 2026-12-02 19:06 KST); edits
+or pushes to the VigilODE repository; VigilODE automatic selection or method switching in a
+product path (AP-F5, QUESTIONS Q14).
+
+Acceptance additions: the LOS and VG rows of `VALIDATION_MATRIX.md` (R166 addendum) at their
+milestone gates, with keys TBD until a ruling names a measurement.
+
+Approval boundary: unchanged. A change of the pinned VigilODE revision is a ledger ruling with
+evidence until the user answers Q15; editing the VigilODE repository is outside the worktree
+and needs the user.
+
+Reference scripts (read only): `research/r166_bianchi_los_handoff/theory/checks/` (L1-L2, L3,
+L4, L6, V1) reproduce every number that the LOS and VG proposals cite.

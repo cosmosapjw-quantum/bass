@@ -1,7 +1,9 @@
-# FULL-BOLTZMANN-CONTRACT v1.2 — completing the H and Q solver families
+# FULL-BOLTZMANN-CONTRACT v1.3 — completing the H and Q solver families
 
 Status: `HANDOFF_DRAFT_NOT_IMPLEMENTED` · date 2026-12-02 · base commit `53f77b5d`
 (branch `research/r161-cloud-approxfree-dual-20261202`) · round R162 (cloud, documents only).
+Revision v1.3 (2026-12-03, R166, branch `research/r166-bianchi-los-fbc-handoff-20261203`):
+section 16.
 
 This contract defines what "the full Boltzmann solver is complete" means for BASS,
 for both solver families, and what an implementation may and may not do on the way.
@@ -177,12 +179,14 @@ growing-mode initial data with constraint projection (initial-time independence)
 omitted polarized moving-electron term of R160 D5.3, which task H4.2 removes. Section 14
 adds AP-T10 to AP-T13 (bipolar truncation, azimuthal truncation in the k-aligned frame,
 k-direction harmonic truncation, representation-space truncation of exact bases). Section 14.1 adds AP-T14 (ray-remainder expansion of the high-l
-projection, I_Delta) and AP-T15 (source-factor degree, I_src).
+projection, I_Delta) and AP-T15 (source-factor degree, I_src). Section 16 adds AP-T16 (direction
+quadrature and time interpolation of the line-of-sight RayMap, I_ray).
 
 Allowed numerics: adaptive IMEX ARK3(2)4L[2]SA (default), ARS(2,2,2) where global stiff
 accuracy of stiffly slaved small components matters (R161 C9), ARS(4,4,3); the step
 follows the error estimate and dmax only caps it. Legacy Strang paths stay as explicit
-controls and never become defaults.
+controls and never become defaults. Section 16 item 2 adds the VigilODE fixed-method routes;
+VigilODE's automatic method selection stays a labelled diagnostic (AP-F5).
 
 Detection: behavioural tests (NUM5 stiffness sweep without a switch, SCI5 continuity at
 FLRW, SW5 lint) plus the review checklist of `SUBAGENT_PROTOCOL.md`.
@@ -286,6 +290,15 @@ Pushing the working branch and opening or updating a draft PR are allowed
 - v1.2 (2026-12-02, R164): user decision of 20:40 KST (section 15): the multipole range
   is adaptive with no hard-coded bound (`targets.l_max` null, `targets.multipole_policy`);
   PERF2 and SCI11-high keep their values at matched l_target; keys IND-HQ and IND-GOAL.
+- v1.3 (2026-12-03, R166): section 16: shared line of sight on every Bianchi type with tilt
+  and observer boost (dossier XII), AP-T16 and key IND-RAY, rows LOS-HQ, LOS-ALLRANK,
+  LOS-TILT, LOS-BOOST, LOS-B, LOS-P1, LOS-P2, LOS-SPEC; VigilODE fixed-method routes in the
+  allowed numerics, `external_dependencies.vigilode`, rows VG1-VG4; CPU only (user decision of
+  2026-12-02 19:06 KST) replaces the GPU question; theory sources Volumes VIII-XII. No
+  convention, FIXED value, forbidden item, coverage row or approval-boundary entry changed.
+  Registry repair: key LOS-RAY; the R164 rows ADP1 and ADP4 in `structural_rows`, keys ADP2
+  and ADP3, and their citation in the owners' acceptance lines; matrix rows for the keys
+  IND-HQ, IND-GOAL (R164) and IND-RAY.
 
 ## 14. User decisions of 2026-12-02 15:15 KST (R162b)
 
@@ -400,3 +413,85 @@ decision replaces item 1 of section 14 and needs approval to change.
 Effects on sections 1 and 14: "every product reaches l_max = 2500" reads "every product
 reaches the run's declared l_target"; PERF2 and SCI11-high keep their values, compared at
 the same l_target.
+
+## 16. R166: generalized line of sight, VigilODE routes, CPU only
+
+Requests of 2026-12-03 (verbatim): 04:03 KST, "4. bianchi type(tilt/boost 여부 무관)에 일반화된
+line-of-sight integral을 연구해줘. 5. 최종 full boltzmann solver를 완성하기 위한 작업을 local coding
+agent에게 위임하고 싶은데 상세한 계약/DAG 및 spec/subagent-driven development 방식의 개발문서/handoff
+prompt를 개정해줘."; 04:14 KST, "업그레이드된 vigilode를 보다 더 적극적으로 이용해줘." Dossier
+Volume XII (`research/r166_bianchi_los_handoff/theory/volume_XII.tex`) holds the derivations
+and checks. This section adds requirements; it changes no convention, FIXED value, forbidden
+item, coverage row or approval-boundary entry.
+
+1. Line of sight. Every observed a_lm of the S and C products is computed by one shared
+   line-of-sight component (`fullsky::los`, plan tasks L1.1-L1.6).
+   (a) Form. Along characteristics the observed brightness is the invariant Duhamel integral
+   of dossier XII Proposition 2.1; in the normal frame of any Bianchi type it is (3.3) there,
+   with the anisotropic redshift weight -4 sigma(e,e) and the drift of dossier X (3.5).
+   (b) Tilt enters only through the direction-dependent extinction nu gamma (1 - v.e) and the
+   source D^3 G'[D^-4 J](e'), exact in the background velocity (AP-F8); it does not change the
+   characteristics. The boosted equilibrium D^4 is collision-free (row LOS-TILT).
+   (c) Sources. A ModeRecord carries source multipoles of every rank up to its order. On a
+   non-FLRW background, truncating the metric sources to l <= 2 is an FLRW-only reduction
+   (AP-F6); dossier XII Proposition 5.1 measures a 15% miss in a sheared Bianchi I test (row
+   LOS-ALLRANK). The Thomson gain stays of rank <= 2 in the electron frame.
+   (d) Two internal evaluators. Rays (quadrature over a RayMap, dossier XII (4.3)) and the
+   adjoint of the truncated hierarchy (XII (4.2)) compute the same functional and must agree
+   (row LOS-HQ, invariant I11). The comparison of ModeRecords between H and Q (XM1) does not
+   test the shared component, so LOS-HQ, SCI16 and XM2 do.
+   (e) RayMap. One family of characteristics per background run, observation event and
+   electron velocity field serves every perturbation label (XII Corollary 4.5). Its direction
+   quadrature and time interpolation are a tracked discretization: AP-T16, indicator I_ray,
+   key IND-RAY. Above the multipole where the direct quadrature is affordable, the high-l
+   projection of dossier VIII section 7 (AP-T14, AP-T15) is the production route, with the
+   direct quadrature as its reference in the overlap (XHL1).
+   (f) Observer. The exact map J_obs = D_o^4 J_n with aberration, Wigner rotation of the sky
+   basis under composed boosts and the spin phase of the polarization basis (rows LOS-BOOST,
+   LOS-P1, SCI14). Frames enter only at the scatterer and at the observer.
+   (g) Polarization carries the screen angle of dossier X Proposition 3.3 along each ray; the
+   polarized tilted line of sight is status I in dossier XII (row LOS-P2). Class B needs the
+   twist factor Delta^(1/2) on the ray side (status I, row LOS-B). Until these rows pass, the
+   matching cells stay below SUPPORTED.
+   (h) Spectrum. Bolometric products are exact; a superposition of blackbodies carries a y-type
+   distortion <Theta^2>/2 that only Mode B represents (dossier XII Proposition 8.1). The
+   meaning of the reported temperature is put to the user (QUESTIONS Q16; key LOS-SPEC). Until
+   the answer, products label their temperature column as bolometric,
+   T_bol = T_cmb (J/J_0)^(1/4).
+2. VigilODE (request of 04:14 KST). The allowed numerics now include VigilODE fixed-method
+   routes: `Rodas5p::solve` (protected RODAS5P; dense, banded, JVP or sparse Jacobian),
+   `solve_method` with one declared method for the whole run, `solve_sparse` with a declared
+   pattern, `Dopri5Ensemble` for RayMap families, and `Solution::at` dense output for records.
+   The route is a run parameter recorded in the product provenance and never changes during a
+   run (AP-F5). Automatic selection (`VigilODE::solve` Auto, `ProductionSolver` Auto, any
+   switching driver) is a labelled diagnostic only, pending QUESTIONS Q14; `low_rank_endpoint`
+   is not used. VigilODE is an optional git dependency of `_rustcore` behind the cargo feature
+   `vigilode`, pinned to tag `v0.3.0-exp.1` (commit `63012de3`), PROVISIONAL until QUESTIONS
+   Q15 (rollback `v0.2.0-scoped-rc2`). The VigilODE repository is read only for this
+   program; requests VX1-VX5 (`external_dependencies.vigilode.requests`) go to its owner, and
+   fallbacks hold until they land (tilted Thomson block: dense Jacobian or the JVP route
+   instead of VX4). Rows: VG1 twin agreement with the IMEX path, VG2 fixed-method provenance
+   and the lint against automatic routes, VG3 checked status (a non-success stop fails
+   closed), VG4 cost against IMEX (input to PERF2).
+3. CPU only. The user decided on 2026-12-02 at 19:06 KST (`research/r163_fully_nonlinear_1p3/
+   QUESTIONS.md` Q6): "CPU only, with classical optimization". This replaces the GPU question
+   of spec D19 and of the R162 handoff. If the PERF2 projection after M4 exceeds twice the
+   FIXED ratio, the controller reports the projection and the CPU levers (structure-of-arrays
+   layout, SIMD over cells or directions, cache tiling, kernel fusion, threads, the route
+   review of VG4) and asks the user whether to relax PERF2 or the scope. It never adds a GPU
+   backend and never introduces a physics approximation (AP-F9).
+4. Theory sources. Dossier Volumes VIII-XII (`authority.theory` in the JSON). Gate updates:
+   B1.4, Plancherel constants derived (dossier XI Proposition 7.3; VIII Addendum A); H6.1 and
+   Q9.1, the linearization about a tilted background is dossier IX sections 8.1-8.3 (R163
+   proposal P1) and the collision part is dossier XII section 3, so these gates open where the
+   implementer can map those variables to the engine variables and otherwise return
+   NEEDS_CONTEXT; the placement of the nonlinear program stays the user's question (QUESTIONS
+   Q17).
+5. Keys and rows. New TBD keys LOS-HQ, LOS-RAY, LOS-ALLRANK, LOS-TILT, LOS-BOOST, LOS-B,
+   LOS-P1, LOS-P2, LOS-SPEC (question Q16), IND-RAY, VG1, VG4, and ADP2, ADP3 for the R164 rows;
+   structural rows VG2, VG3, ADP1, ADP4; invariants I11, I12; failure triggers for VigilODE stops
+   and I_ray.
+
+Effects on section 1: the S and C products of both families go through the shared line of
+sight with all-rank sources; on section 6: AP-T16 and the VigilODE routes; on section 8: I11
+and I12; on section 12: unchanged (the VigilODE pin rule waits for Q15).

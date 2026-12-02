@@ -146,3 +146,59 @@ VII_h with n2 = n3, the bandwidth of the fibre covariance (rate pi/(2|a|)); for 
 correction (compact quotients inside the VIII group exist) and an analytic-symbol bandwidth
 argument without a numerical check. The Q13 ruling stays in force for VIII and for the
 anisotropic ray remainder until the implementation tasks measure them.
+
+## Questions added in R166 (2026-12-03; contract section 16)
+
+## Q14. VigilODE automatic method selection and AP-F5
+
+`VigilODE::solve` (Auto) chooses DOPRI5 or RODAS5P from its own diagnostics, and
+`ProductionSolver` may change method during a run. AP-F5 forbids an integrator regime or era
+switch. Options: (a) Auto stays a labelled diagnostic, never in a product path; (b) Auto may
+choose once at run start, after which the method is fixed and recorded; (c) switching inside a
+run is allowed, which changes the forbidden list (major version, your approval).
+
+Ruling until answered: (a). Products use only the fixed-method routes of contract section 16
+item 2; row VG2 enforces it.
+
+## Q15. VigilODE pin and approval
+
+The R166 twin used tag `v0.3.0-exp.1` (commit `63012de3`, preview of 2 December; the
+package-wide release is on HOLD). The rollback is `v0.2.0-scoped-rc2`. Which revision should
+the FBC pin, and should a change of the pinned VigilODE revision join the approval boundary,
+as for rec_bianchi and rei_bianchi?
+
+Ruling until answered: `v0.3.0-exp.1`, PROVISIONAL; a change needs a ledger ruling with V1 and
+VG1 evidence. The approval-boundary entry is a proposal only (changing the boundary needs your
+approval).
+
+## Q16. Meaning of the reported temperature
+
+H and Q Mode A evolve the bolometric brightness J, which is exact. On a strongly anisotropic
+background Thomson scattering mixes temperatures, and the spectrum carries a y-type
+distortion y = <Theta^2>/2 (dossier XII section 8; about 5e-3 for Theta of order 0.1). Should
+the products report the bolometric temperature T_bol = T_cmb (J/J_0)^(1/4), or the
+thermodynamic temperature at a stated frequency, which needs Mode B?
+
+Ruling until answered: bolometric, labelled as such in the product; key LOS-SPEC stays TBD and
+task L1.6 waits.
+
+## Q17. Placement of the nonlinear program (R163 Q7, restated for the FBC)
+
+H6.1 and Q9.1 can now take the linearization about a tilted background from dossier IX
+sections 8.1-8.3 (R163 proposal P1). Should the FBC share the nonlinear program's generator
+(a third family N inside the FBC), or keep a separate nonlinear contract and implement the
+linearization inside the FBC from the dossier equations?
+
+Ruling until answered: separate contract (R163 default). H6.1 and Q9.1 implement the
+linearization in the FBC perturbation sector from the dossier equations and do not depend on
+the nonlinear generator.
+
+## Q18. VigilODE requests
+
+VX4 (banded plus low-rank Jacobian with a Woodbury solve) and VX5 (dense output on the JVP
+route), with VX1-VX3 from R163, belong to the VigilODE repository, which this program does not
+edit. Do you want them scheduled in the VigilODE program?
+
+Ruling until answered: the FBC uses the fallbacks (dense or JVP route for the tilted Thomson
+block; an explicit or finite-difference Jacobian where dense output is needed) and records the
+cost in VG4.

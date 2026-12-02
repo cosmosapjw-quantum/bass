@@ -1,0 +1,20 @@
+[package]
+name = "r166_vigil_twin"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "R166 check: VigilODE (protected RODAS5P, banded Jacobian, dense output) integrates the sheared Bianchi I photon hierarchy of check_los_bianchi_I.py"
+
+# Stand-alone: not a member of any BASS workspace.
+[workspace]
+
+[dependencies]
+# VigilODE 0.3.0-exp.1 preview (tag v0.3.0-exp.1, commit 63012de3). RC2 (v0.2.0-scoped-rc2) is the
+# recommended rollback; the entry points used here (Problem, Jacobian::banded, Rodas5p::solve,
+# Solution::at) exist in both.
+vigilode = { git = "https://github.com/cosmosapjw-quantum/vigilode", tag = "v0.3.0-exp.1" }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = false

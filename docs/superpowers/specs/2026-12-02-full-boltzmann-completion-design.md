@@ -412,3 +412,70 @@ dossier Volume X Proposition 4.2: the line-of-sight weight, propagated back thro
 truncated hierarchy, contracted with the coupling of the omitted ranks. I_HQ cannot see
 errors that H and Q share; SCI11, the conservation laws and gauge invariance cover those.
 Validation rows ADP1 to ADP4.
+
+## 11. Addendum R166 — line of sight on every Bianchi type, VigilODE routes, CPU only (contract section 16)
+
+Numbering note: D21 appears twice above (section 9, theory source; section 10, adaptive
+range). Later text cites them as D21a and D21b. This addendum continues with D22.
+
+D22. Shared line of sight with two evaluators (tasks L1.1, L1.3; dossier XII sections 2-4,
+9). `fullsky::los` owns the observed a_lm of both families. It holds a RayMap (backward
+characteristics from the observation event on a direction grid: position or group element,
+direction, log transmission with the redshift weight -4 sigma(e,e) and the extinction, screen
+angle; dense in time) and two evaluators: the ray quadrature (dossier XII (4.3)) followed by a
+spherical-harmonic transform, and the adjoint solve (XII (4.2)) on the truncated hierarchy. The
+RayMap depends on the background run, the observation event and the electron velocity field,
+not on the label, so one RayMap serves every mode (XII Corollary 4.5). `perturb::los`
+delegates to it; the FLRW path stays bit-identical (SW6). The ModeRecord comparison between H
+and Q (XM1) does not test this component, so it carries its own agreement row LOS-HQ and the
+direct-evolution oracles SCI16 and XM2. X5.3 builds the mean sky on the same RayMap (single
+owner of characteristics).
+
+D23. Sources of every rank (tasks H4.1, Q7.5, L1.3; dossier XII section 5). ModeRecord v2
+stores source multipoles of every rank up to the record's order, the electron-frame scattering
+gain (rank <= 2) and the polarized source. On a non-FLRW background the metric sources act on
+the full angular structure of the background brightness; the FLRW source set l <= 2 is an
+FLRW-only reduction (AP-F6). Row LOS-ALLRANK.
+
+D24. Tilt and observer in the line of sight (tasks L1.4, L1.5; dossier XII sections 3, 6, 7).
+Tilt enters through the extinction nu gamma (1 - v.e) and the source D^3 G'[D^-4 J](e') with
+the aberration maps of the X5.2 boost module, exact in the background velocity; the RayMap is
+unchanged. The observer map D_o^4 with aberration and spin phase is applied once at the end;
+composed boosts differ by a Wigner rotation of the sky basis, which the product records. Rows
+LOS-TILT, LOS-BOOST, LOS-P1, LOS-P2.
+
+D25. Exact bases on the ray side (task L1.2; dossier XII Proposition 4.3). On non-abelian groups
+the RayMap carries the group element g along each characteristic (Euler-Arnold for the compact
+case, the group law for semidirect families) and the mode enters through u^+ pi(g); class B
+needs the twist Delta^(1/2) (status I, row LOS-B: a failure is a to-research handoff).
+
+D26. Spectral content (task L1.6; dossier XII section 8). Bolometric products are exact; the y
+distortion of mixed temperatures is a Mode B diagnostic. The meaning of the reported
+temperature waits for QUESTIONS Q16; until then the column is labelled bolometric.
+
+D27. VigilODE (tasks V0.1-V1.4, V2.1; dossier XII section 10). An adapter
+`_rustcore/src/ode/vigil.rs` behind the cargo feature `vigilode` exposes only fixed-method
+routes: `Rodas5p::solve` with a banded Jacobian for H hierarchies (widths measured from the
+operator pattern; R166 V1 measured 4L in the multipole index), dense or JVP for the tilted
+Thomson block (banded transport plus rank 6 unpolarized) until VigilODE offers banded plus low
+rank (VX4), sparse or JVP for Q grids, `Dopri5Ensemble` for the RayMap, `Solution::at` for
+records. Complex systems are split into interleaved real and imaginary parts. The route is a run
+parameter, recorded with tag, commit, Jacobian form and counters, and never changes inside a
+run; automatic selection is a diagnostic (AP-F5, QUESTIONS Q14). The VigilODE path is a twin of
+the IMEX default on every PR that touches a solver path (VG1) and enters PERF2 only through the
+route review of V2.1 (VG4). The repository is read only for this program; the pin is
+PROVISIONAL (QUESTIONS Q15).
+
+D28. CPU only and theory sources. The user's decision of 2026-12-02 19:06 KST (CPU only, with
+classical optimization) replaces the GPU clause of D19: an excess PERF2 projection after M4 is
+reported with the CPU levers and the user decides whether to relax PERF2 or the scope. Theory
+sources are dossier Volumes VIII-XII. Gate changes: B1.4 uses the derived Plancherel constants
+(dossier XI Proposition 7.3); H6.1 and Q9.1 take the linearization about a tilted background
+from dossier IX sections 8.1-8.3 (R163 proposal P1) and the collision part from XII section 3,
+and return NEEDS_CONTEXT only where those variables do not map to the engine; the placement of
+the nonlinear program is QUESTIONS Q17.
+
+New tasks: V0.1, V1.1, V1.2, V1.3, V1.4, V2.1, L1.1, L1.2, L1.3, L1.4, L1.5, L1.6 (69 in
+total). Changed: X5.3 (depends on L1.1), Q7.5 and H4.1 (ModeRecord v2, soft dependency on
+L1.3), H6.1, Q9.1 and B1.4 (theory references), X9.0 (CPU-only report), X11.1
+(dependencies).
