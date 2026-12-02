@@ -75,3 +75,4 @@ visibility caps.
 | T1 | research contract | T1 commit |
 | T2 | evidence acquisition (E1-E10, conflicts X1-X5, gaps G1-G4) | T2 commit |
 | T3 | claim audit A1-A11; P1 part 1 (Chapman-Enskog viscosity, shear law, benchmark B-P1) | T3 commit |
+| T4 | hypothesis families H1-H14; P1 part 2 numerical check (ratio 1 to 2e-6) | T4 commit |

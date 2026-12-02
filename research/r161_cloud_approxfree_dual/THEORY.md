@@ -335,3 +335,118 @@ prediction is
 For nu_0 = 1e4, f_2 = 3/4 and Delta eta = 3 the viscous term is -4.07e-3. The
 numerical check of this law with an independent stiff reference solver is
 scheduled for T4 (P1 part 2).
+
+## T4 · Hypothesis space and P1 part 2
+
+### P1 part 2: numerical check of the Chapman-Enskog law (T)
+
+`scripts/p1_reference.py reference` integrates an independent model (no BASS
+import): axisymmetric flat Bianchi I, photons only, intensity and Stokes Q in
+Legendre coefficients up to l = 16, Thomson in the Ma-Bertschinger form
+(polarized, unpolarized, isotropic), shear coupled through the stress, scipy
+Radau with rtol 1e-11. Initial data isotropic, s_0 = 0.02, nu = nu_0 e^-eta,
+Delta eta = 3. Diagnostic V = ln(s a) - ln s_0 - int s^2 d eta against
+V_CE = -(8/(5 f_2)) int Omega/nu d eta (RESULTS/p1_reference.json):
+
+| model | nu_0 = 1e2 | 1e3 | 1e4 | 1e5 |
+|---|---|---|---|---|
+| polarized, f_2 = 3/4 | 1.038393 | 1.000444 | 0.999998 | 0.999999 |
+| unpolarized, f_2 = 9/10 | 1.022639 | 1.000244 | 1.000000 | 1.000000 |
+| isotropic, f_2 = 1 | 1.018519 | 1.000196 | 1.000000 | 1.000000 |
+
+The table lists V/V_CE. The coefficient 8/(5 f_2) holds to 2e-6 for all three
+scattering models. The deviation falls by about 90 per decade, not 10: in this
+benchmark the slaved quadrupole -4 Sigma/(f_2 nu) is constant in time
+(s ~ a^-1, nu ~ a^-1), so the second-order term d/d eta(Q_slaved)/nu vanishes
+and the leading remainder is O(nu^-2) from the late, weakly coupled end
+(nu = nu_0 e^-3). P1 status: D and T; the benchmark is promoted to a test
+fixture for both solver families (T7).
+
+### Hypothesis families
+
+Integrator (S1-S3).
+
+- H1, IMEX-ARK, globally stiffly accurate (ARS(2,2,2), ARS(4,4,3)).
+  Explicit part: transport, geometry, gravity, free streaming. Implicit part:
+  the Thomson operator (linear in the radiation variables, closed-form
+  block solves: the (T2, E2) 2x2 block, the dipole drag with baryons, pure
+  damping elsewhere). Mechanism: the last stage lies on the collision slow
+  manifold, so the step map is asymptotic preserving and, for linear
+  relaxation, uniformly second-order accurate (E4). Prediction: the viscous
+  coefficient of B-P1 is reproduced for every nu h with an error O(h^2)
+  uniformly. Discriminator: the slow-mode error as a function of nu h at fixed
+  h. Fatal vulnerability: order reduction from the nonlinear geometry coupling
+  or the time dependence of nu, not covered by E4.
+- H2, exponential Runge-Kutta with phi-functions of the frozen collision
+  generator (stiff-order conditions). Mechanism: the linear stiff part is
+  integrated exactly; the time dependence of nu is moved into the remainder,
+  which stays bounded on well-prepared data. Prediction: same as H1 with
+  higher attainable stiff order. Discriminator: cost and the remainder bound
+  through recombination, where d ln nu/d eta is large. Vulnerability:
+  phi-functions for the drag block with time-dependent R; more code paths.
+- H3, fully implicit Rosenbrock or ESDIRK on the whole system with a
+  Jacobian (SymBoltz-like). Mechanism: L-stable integration of everything.
+  Vulnerability: the Q Mode A Jacobian is dense in the direction grid, and an
+  L-stable treatment of streaming damps unresolved oscillations unless the
+  error control is tight; the stiffness is already localized in the collision
+  operator, so this pays for generality BASS does not need.
+- H4, Strang with Richardson extrapolation. Vulnerability: both legs carry
+  the same stiff first-order defect; extrapolation assumes an order that is
+  not there. Rejected at proposal (kept as a control).
+- H5, Strang plus an analytic tight-coupling correction. Rejected by contract
+  (model-dependent approximation).
+- H6, IMEX with streaming also implicit after recombination (banded solve in
+  l). Holds as an efficiency extension; accuracy is still controlled by the
+  error estimate.
+- Error control and output: H7a step doubling with Richardson error estimate
+  (scheme-agnostic, also valid in the intermediate regime where the classical
+  order is not attained, X3); H7b an embedded globally stiffly accurate
+  companion (first-order IMEX Euler on shared stages). Dense output for the
+  line of sight: cubic Hermite on accepted steps (values and derivatives).
+
+Homogeneous consistency (S4).
+
+- H8, common model fixture: non-tilted class A, zero Codazzi flux, photons
+  only, cold electrons at rest, one collision model flag (unpolarized for the
+  present Q Mode A; polarized where both support it), identical initial data
+  and observer. Shared observables: Sigma_ab(eta), ln H, Omega, Pi_ab and the
+  observed sky multipoles a_lm at the end. Agreement criterion:
+  |H_L - Q| <= eps_Q + eps_H(L) with eps_H(L) from the L, L+2 sequence, and
+  monotone decrease of |H_L - Q| until the Q floor. Vulnerability: a shared
+  defect (both solvers wrong in the same way); mitigated by B-P1 and the exact
+  collisionless tracer solution, which neither solver produced.
+
+Perturbative bridge (S5).
+
+- H9, separate universe: the k -> 0 synchronous-gauge mode of the H
+  perturbation engine equals the derivative of the homogeneous class A
+  solution (H background or Q) with respect to its initial data, after the
+  residual gauge modes (time shift, frame rotation) are matched. Prediction:
+  agreement at k = 0 to integrator tolerance and O(kappa^2) departure at
+  small kappa. Vulnerability: the frame components of N change under the
+  metric perturbation, and the engine may hold some background quantities
+  fixed; P2 must derive the exact map before the test is meaningful.
+- H10, a nonperturbative Q response to inhomogeneity. Rejected: Q has no
+  spatial dependence.
+
+E6 (S6).
+
+- H11, mixed time/observer gauge: time slicing fixed by a condition that
+  keeps the metric perturbation bounded at large kappa (uniform expansion or
+  zero-shear type), spatial coordinates comoving with the CDM, the photon
+  perturbation referred to the transformed observer; the kappa^2-growing
+  synchronous pieces acting on the anisotropic J_bg are then pure gauge and
+  cancel identically.
+- H12, gauge-invariant Bianchi I variables (E8) extended by the anisotropic
+  background brightness.
+- H13, stay synchronous and subtract the pure-gauge part analytically.
+
+E7 (S7).
+
+- H14, guard kappa_min >= c_E7 max(|N|, |A|) along the evolution with c_E7
+  from an error estimate of the flat symbol; P3 supplies the estimate.
+
+### Pure theory schedule
+
+P1 closed at D+T level. P2 (separate-universe theorem) starts in T5 and must
+deliver the homogeneous-parameter map that H9 needs. P3 starts after P2.
