@@ -132,6 +132,21 @@ fn main() -> Result<(), String> {
         if los.direct_stokes(&k0, &bad, &empty).is_ok() {
             return Err("IBP removed source accepted".into());
         }
+        bad.ibp[0] = z;
+        bad.metric[0][0] = C64::new(f64::NAN, 0.);
+        if los.direct_stokes(&k0, &bad, &empty).is_ok() {
+            return Err("nonfinite source accepted".into());
+        }
+        bad.metric[0][0] = z;
+        bad.eta[1] = -1.;
+        if los.direct_stokes(&k0, &bad, &empty).is_ok() {
+            return Err("source on a different time grid accepted".into());
+        }
+        let mut corrupt = empty.clone();
+        corrupt[2].clear();
+        if los.local_stokes(&corrupt).is_ok() {
+            return Err("mismatched local helicity blocks accepted".into());
+        }
         return Ok(());
     }
     let en = Engine::new(

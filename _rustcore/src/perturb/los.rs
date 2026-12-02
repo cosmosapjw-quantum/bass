@@ -1126,6 +1126,10 @@ fn affine_phase_moments(delta: f64) -> (C64, C64) {
     let m0 = (endpoint - C64::new(1.0, 0.0)) / z;
     (m0, (endpoint - m0) / z)
 }
+fn finite_coefficients(c: &[C64]) -> bool {
+    c.iter().all(|v| v.re.is_finite() && v.im.is_finite())
+}
+
 fn harmonic_degree(n: usize) -> Result<usize, String> {
     let q = (n as f64).sqrt() as usize;
     if q == 0 || q * q != n {
@@ -1178,7 +1182,7 @@ impl LineOfSight<'_> {
     }
     /// Project all three local brightness slots into the observer screen.
     pub fn local_stokes(&self, fields: &[Vec<C64>]) -> Result<[Vec<C64>; 3], String> {
-        if fields.len() != 3 || fields.iter().any(|c| c.len() != fields[0].len()) {
+        if fields.len() != 3 || fields.iter().any(|c| c.len() != fields[0].len() || !finite_coefficients(c)) {
             return Err("three matching local spin slots required".into());
         }
         let l = harmonic_degree(fields[0].len())?;
@@ -1225,7 +1229,7 @@ impl LineOfSight<'_> {
         {
             return Err("source time grid does not match the background".into());
         }
-        if initial.len() != 3 || initial.iter().any(|a| a.len() != initial[0].len()) {
+        if initial.len() != 3 || initial.iter().any(|a| a.len() != initial[0].len() || !finite_coefficients(a)) {
             return Err("three matching initial spin slots required".into());
         }
         let li = harmonic_degree(initial[0].len())?;
@@ -1239,7 +1243,7 @@ impl LineOfSight<'_> {
                 .scatter
                 .iter()
                 .chain(&rec.metric)
-                .any(|v| v.len() != len)
+                .any(|v| v.len() != len || !finite_coefficients(v))
         {
             return Err("inconsistent raw spin source blocks".into());
         }

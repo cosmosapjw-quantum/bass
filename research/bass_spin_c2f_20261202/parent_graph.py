@@ -3,9 +3,9 @@ import argparse, hashlib, json
 from pathlib import Path
 import numpy as np
 from scipy.constants import c
-ap=argparse.ArgumentParser();ap.add_argument("out",type=Path);args=ap.parse_args()
+ap=argparse.ArgumentParser();ap.add_argument("out",type=Path);ap.add_argument("--reference",type=Path);args=ap.parse_args()
 d=Path(__file__).resolve().parent; root=d.parents[1];args.out.mkdir(exist_ok=True,parents=True)
-ref=np.load(d/'parent_output/REFERENCE.npz')
+ref=np.load(args.reference or d/'parent_output/REFERENCE.npz')
 j=np.load(root/'research/r118c4am_signed_pairs/joint/state0/EVENT.npz')
 old=np.load(root/'research/r118c4bd_two_lane_20261202/graphs_new/state0/EVENT.npz')
 src=root/'rust/bass_rec_owner/data/rec_autonomous'
