@@ -883,6 +883,14 @@ impl Background {
         Ok(bg)
     }
 
+    /// (q, [Omega_gamma, Omega_nu, Omega_m, Omega_Lambda], trace-free stress Pi in H units)
+    /// of a stored point (R161 C5 consistency harness).
+    pub fn kinematics_at(&self, p: &BgPoint) -> (f64, [f64; 4], T3) {
+        let st = State { sigma: p.sigma, n: p.n, a: p.a, ln_h: p.ln_h, m: p.m, jg: p.jg.clone(), jn: p.jn.clone() };
+        let src = Sources { omega_b: self.omega_b_ini, omega_c: self.omega_c_ini, omega_l: self.omega_l };
+        self.kinematics(&st, p.eta, &src, &MomentTables::new())
+    }
+
     /// Index of the stored point at `eta` (must lie on the storage grid).
     #[inline]
     pub fn at(&self, eta: f64) -> &BgPoint {
@@ -993,6 +1001,126 @@ pub(crate) mod tests {
         assert!((v2 / -4.227823e-1 - 1.0).abs() < 2e-6, "nu0=1e2: V = {v2:.8e}");
         let (vs, vces) = bp1_h(1e4, true, None, 0.01);
         assert!(vs / vces > 4.0, "Strang ratio {}", vs / vces);
+    }
+
+    /// R161 VT5: homogeneous H-Q fixture. Axisymmetric Bianchi I, photons only,
+    /// unpolarized rest-electron Thomson nu0 exp(-eta), identical initial data,
+    /// one e-fold. Returns relative differences of (Sigma_zz, Omega, Pi_zz) and the
+    /// absolute difference of ln H between the H background at `lmax` and Q Mode A
+    /// on an n x 2n direction grid.
+    pub fn hq_fixture(s0: f64, nu0: f64, lmax: usize, n_theta: usize) -> [f64; 4] {
+        hq_fixture_general([s0, s0, -2.0 * s0], [0.0; 3], nu0, lmax, n_theta, 1.0)
+    }
+
+    /// General diagonal class A fixture: Sigma = diag(sd), N = diag(nd), `seg`
+    /// output segments for the Q residual remap.
+    pub fn hq_fixture_general(sd: [f64; 3], nd: [f64; 3], nu0: f64, lmax: usize, n_theta: usize, seg: f64) -> [f64; 4] {
+        let s0 = 0.0;
+        let _ = s0;
+        use crate::kinetic::collide_exact::Kernel;
+        use crate::kinetic::qevolve::QState;
+        use crate::kinetic::radial::Tail;
+        use crate::kinetic::sphere::SphereGrid;
+        use crate::ode::imex::{Control, Tableau};
+        let eta_end: f64 = 1.0;
+        let mut cos = flat_cosmology();
+        cos.omega_b = 1e-12;
+        cos.omega_c = 1e-12;
+        cos.omega_lambda = 0.0;
+        cos.n_eff = 0.0;
+        cos.z_ini = 1e6;
+        let shear = [[sd[0], 0.0, 0.0], [0.0, sd[1], 0.0], [0.0, 0.0, sd[2]]];
+        let ndm = [[nd[0], 0.0, 0.0], [0.0, nd[1], 0.0], [0.0, 0.0, nd[2]]];
+        let z_end = (1.0 + cos.z_ini) * (-eta_end).exp() - 1.0;
+        let bg = Background::build(
+            BackgroundSettings {
+                cosmology: cos,
+                lie: InitialLie { shear, n: ndm, a: [0.0; 3] },
+                lmax,
+                step: 0.01,
+                z_end,
+                substeps: 1,
+                collisions: Collisions { imex: Some((1e-10, 1e-14)), polarized: false, rate_law: Some((nu0, -1.0)) },
+            },
+            &toy_ionization(),
+        )
+        .unwrap();
+        let p = bg.points.iter().filter(|p| p.eta <= eta_end + 1e-9).last().unwrap();
+        assert!((p.eta - eta_end).abs() < 1e-9);
+        let (_, om, pi) = bg.kinematics_at(p);
+        let sph = SphereGrid::new(n_theta, 2 * n_theta);
+        let s2 = (sd[0] * sd[0] + sd[1] * sd[1] + sd[2] * sd[2]) / 6.0;
+        let kc = crate::geom::group::BianchiGroup::new([nd[0], nd[1], nd[2], 0.0, 0.0, 0.0], [0.0; 3]).curvature().0;
+        let g0 = 3.0 * (1.0 - s2 - kc) / (4.0 * std::f64::consts::PI);
+        let mut q = QState {
+            s6: [sd[0], sd[1], sd[2], 0.0, 0.0, 0.0],
+            n6: [nd[0], nd[1], nd[2], 0.0, 0.0, 0.0],
+            a3: [0.0; 3],
+            ln_h: 0.0,
+            m: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+            lg: vec![g0.ln(); sph.len()],
+            rot: [0.0; 3],
+            residual: true,
+            jac_min: 1.0,
+            n_p: 0,
+            rad: None,
+            tail: Tail::Wien,
+            k_rad: 8,
+            v_b: None,
+        };
+        let nu = |tau: f64, _l: f64| nu0 * (-tau).exp();
+        let ctrl = Control { rtol: 1e-10, atol: 1e-14, h_init: 1e-5, h_max: 0.01, ..Default::default() };
+        let mut h = 0.0;
+        let nseg = (eta_end / seg).round() as usize;
+        for k in 0..nseg {
+            let (a, b) = (k as f64 * seg, (k + 1) as f64 * seg);
+            q.evolve_imex(&sph, a, b, &nu, Kernel::Thomson, &Tableau::ark324(), &ctrl, &mut h).unwrap();
+        }
+        let (om_q, pi_q, _) = q.sources(&sph);
+        let rel = |a: f64, b: f64| (a - b).abs() / b.abs().max(1e-300);
+        let i = if sd[2] != 0.0 { 2 } else { 1 };
+        [rel(p.sigma[i][i], q.s6[i]), rel(om[0], om_q), rel(pi[i][i], pi_q[i]), (p.ln_h - q.ln_h).abs()]
+    }
+
+    /// R161 VT5: the decomposition hierarchy (H background) and the
+    /// nonperturbative direction-grid solver (Q Mode A) agree on the common
+    /// homogeneous problem, from collisionless to stiff, and their difference
+    /// shrinks with the H truncation until the Q angular floor.
+    #[test]
+    fn hierarchy_and_full_boltzmann_agree_on_homogeneous_backgrounds() {
+        let d = hq_fixture(0.25, 2.0, 8, 16);
+        assert!(d[0] < 1e-7 && d[1] < 1e-9 && d[2] < 1e-7 && d[3] < 1e-9, "strong shear, nu0 = 2: {d:?}");
+        let d = hq_fixture(0.05, 1e3, 8, 16);
+        assert!(d[0] < 1e-9 && d[1] < 1e-9 && d[2] < 1e-5 && d[3] < 1e-9, "stiff: {d:?}");
+        let (c4, c8) = (hq_fixture(0.25, 0.0, 4, 16), hq_fixture(0.25, 0.0, 8, 16));
+        assert!(c4[0] > 1e-4 && c8[0] < 1e-6, "truncation sequence: L4 {c4:?}, L8 {c8:?}");
+        let coarse = hq_fixture_general([0.0, 0.1, -0.1], [0.0, 0.3, 0.3], 2.0, 8, 16, 0.02);
+        let fine = hq_fixture_general([0.0, 0.1, -0.1], [0.0, 0.3, 0.3], 2.0, 12, 24, 0.01);
+        assert!(coarse[0] < 1e-3 && fine[0] < 0.5 * coarse[0], "VII_0 refinement: {coarse:?} -> {fine:?}");
+    }
+
+    #[test]
+    #[ignore]
+    fn debug_hq_vii0() {
+        for nu0 in [0.0, 2.0, 1e3] {
+            for (lmax, nt, seg) in [(8, 16, 0.02), (12, 24, 0.01), (16, 32, 0.005)] {
+                let d = hq_fixture_general([0.0, 0.1, -0.1], [0.0, 0.3, 0.3], nu0, lmax, nt, seg);
+                eprintln!("VII0 nu0={nu0:.0e} L={lmax} ntheta={nt} seg={seg}: dSigma={:.2e} dOmega={:.2e} dPi={:.2e} dlnH={:.2e}", d[0], d[1], d[2], d[3]);
+            }
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn debug_hq_fixture() {
+        for s0 in [0.05, 0.25] {
+            for nu0 in [0.0, 2.0, 1e3, 1e5] {
+                for (lmax, nt) in [(4, 16), (8, 16), (12, 24), (16, 32)] {
+                    let d = hq_fixture(s0, nu0, lmax, nt);
+                    eprintln!("s0={s0} nu0={nu0:.0e} L={lmax} ntheta={nt}: dSigma={:.2e} dOmega={:.2e} dPi={:.2e} dlnH={:.2e}", d[0], d[1], d[2], d[3]);
+                }
+            }
+        }
     }
 
     #[test]

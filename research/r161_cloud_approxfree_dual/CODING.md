@@ -183,3 +183,62 @@ Tests: `imex_background_reproduces_chapman_enskog` (|V/V_CE - 1| < 1e-4 at
 nu_0 = 1e4, agreement with the reference to 2e-6 at nu_0 = 1e2, Strang ratio
 above 4). Full suite: 42 suites, 354 passed, 0 failed, 6 ignored (the two new
 ignored tests are the B-P1 diagnostics); library tests 4.8 s.
+
+## C5 · Hierarchy versus full Boltzmann, homogeneous (VT5)
+
+Harness `perturb::background::tests::hq_fixture_general`: identical diagonal
+class A data (Sigma, N), photons only, unpolarized rest-electron Thomson
+nu_0 e^-eta, one e-fold; H = background Lie hierarchy at truncation L with
+adaptive IMEX (rtol 1e-10); Q = Mode A on an n x 2n direction grid with
+adaptive IMEX (rtol 1e-10). Compared at eta = 1: relative differences of
+Sigma_ii, Omega_gamma, Pi_ii and the absolute difference of ln H. New accessor
+`Background::kinematics_at` returns (q, Omega, Pi) of a stored point.
+
+Bianchi I, Sigma = diag(s, s, -2s) (`debug_hq_fixture`):
+
+| s_0 | nu_0 | L, n | dSigma | dOmega | dPi | dlnH |
+|---|---|---|---|---|---|---|
+| 0.05 | 0 | 4, 16 | 1.1e-5 | 7.8e-13 | 1.2e-7 | 1.3e-10 |
+| 0.05 | 0 | 8, 16 | 1.2e-7 | 3.7e-13 | 4.2e-10 | 1.3e-10 |
+| 0.05 | 2 | 8, 16 | 8.8e-10 | 1.1e-12 | 2.1e-9 | 1.4e-10 |
+| 0.05 | 1e3 | 8, 16 | 8.7e-11 | 8.8e-11 | 1.3e-6 | 5.3e-11 |
+| 0.05 | 1e5 | 12, 24 | 3.2e-11 | 7.2e-11 | 5.8e-5 | 3.0e-11 |
+| 0.25 | 0 | 4, 16 | 1.7e-3 | 3.2e-8 | 7.6e-5 | 1.0e-7 |
+| 0.25 | 0 | 8, 16 | 1.5e-7 | 4.0e-12 | 7.8e-9 | 1.4e-10 |
+| 0.25 | 0 | 12, 24 | 1.5e-8 | 6.3e-12 | 3.3e-10 | 1.4e-10 |
+| 0.25 | 2 | 12, 24 | 1.4e-9 | 3.8e-11 | 1.3e-9 | 1.7e-10 |
+| 0.25 | 1e3 | 12, 24 | 1.5e-10 | 3.9e-10 | 1.8e-7 | 1.4e-10 |
+| 0.25 | 1e5 | 8, 16 | 2.8e-7 | 3.1e-6 | 2.6e-3 | 2.7e-7 |
+| 0.25 | 1e5 | 12, 24 | 1.4e-10 | 3.5e-10 | 1.7e-5 | 1.4e-10 |
+
+Reading. Collisionless and weakly collisional: the difference falls with the
+H truncation L until the Q angular floor (s_0 = 0.25: 1.7e-3, 1.5e-7, 1.5e-8
+for L = 4, 8, 12). Stiff (nu_0 = 1e3, 1e5): geometry and energy agree to
+1e-10 once Q resolves the distorted grid; the residual relative difference of
+Pi is the viscous stress Pi ~ Sigma/nu itself, small in absolute terms and
+limited by Q's angular resolution (2.6e-3 at n = 16, 1.7e-5 at n = 24). The
+strong-shear case (the brightness varies by a factor of about 20 over the sky
+without collisions) is nonperturbative in the anisotropy for both solvers;
+neither linearizes in Sigma, and they agree to 1.5e-8.
+
+Bianchi VII_0, Sigma = diag(0, 0.1, -0.1), N = diag(0, 0.3, 0.3)
+(`debug_hq_vii0`; Q needs the residual-curvature remap, applied as half
+segments of length seg):
+
+| nu_0 | L, n, seg | dSigma | dOmega | dPi | dlnH |
+|---|---|---|---|---|---|
+| 0 | 8, 16, 0.02 | 4.5e-4 | 6.8e-5 | 8.6e-4 | 1.7e-5 |
+| 0 | 12, 24, 0.01 | 1.1e-4 | 1.6e-5 | 2.2e-4 | 3.9e-6 |
+| 0 | 16, 32, 0.005 | 3.9e-5 | 5.2e-6 | 7.7e-5 | 1.3e-6 |
+| 2 | 16, 32, 0.005 | 3.2e-5 | 3.4e-6 | 6.6e-5 | 9.1e-7 |
+| 1e3 | 16, 32, 0.005 | 3.9e-7 | 1.7e-8 | 1.4e-4 | 5.5e-9 |
+
+With curvature the agreement is limited by Q's semi-Lagrangian remap and its
+segment split (about a factor 3 to 4 per joint refinement), not by the
+integrator; the difference converges toward zero. This is the one remaining
+split in Q; moving the remap into the explicit right-hand side is the next
+step for Q.
+
+Test `hierarchy_and_full_boltzmann_agree_on_homogeneous_backgrounds` (7.3 s)
+asserts the strong-shear, stiff, truncation-sequence and VII_0 refinement
+statements above.
