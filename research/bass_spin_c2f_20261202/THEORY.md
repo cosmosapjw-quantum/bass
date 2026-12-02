@@ -34,3 +34,7 @@ The determinant identity and finite-amplitude coefficients are derived and quadr
 ## R9 · bind the spin and source computational contract
 
 Complex harmonic storage contains independent s=0,+2,−2 slots with (L+1)^2 coefficients each. Nonzero initial polarization enters separately from scatter and metric. Observe at the endpoint used by the native grid, normalize to 1/(4J_bg), project to T,E,B with E=−(a+ + a−)/2, B=i(a+−a−)/2. Full ray spin phase uses transported s, never just observer angle. Retain high harmonics at every input sample and linear phase moments F0,F1. Parent integral must retain nonnegative graph, same frequency pair charts and independent high/low deltas at mesh8 and16. Signed contraction is separate from absolute variation. See archived RKTE source-to-receiver and VigilODE residual-test design in active NEXT/REPORT, and historical htt_base e7bf71200d0250f2607e3473c10016853089b024 spin/orientation reference.
+
+## R10 · freeze derived targets and executable numerical tests
+
+Baseline is verified Git ancestor 9277efff34ac; theory result and test live in this directory. Next coding sequence runs the untouched unit baseline, maps mode→ray and parent selectors, implements raw polarized characteristic receiver, compiles actual new original-source cells, then verifies nonzero spin endpoints, independent low-band Cartesian convention, angular/time convergence and any observed residual. Keep parent donor index and source hash with results. Compare on common limits and keep free finite-amplitude response.
