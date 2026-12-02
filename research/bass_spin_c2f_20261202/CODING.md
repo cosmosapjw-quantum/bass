@@ -10,3 +10,7 @@ Engine::source writes three concatenated raw spin slots, Engine::run_to stores a
 ## C3 · set quadrature and transported dyad discretization
 
 Interpolate scatter and metric on the true index brackets, multiply by the native opacity/attenuation; integrate the affine-amplitude/affine-phase rule with small-phase series for numerical stability. Store the doubled screen angle at each ray from its Cartesian axis relative to the meridian. Analyze the observed slots in the antipodal helicity order. Exact initial angular spectrum can exceed the source bandwidth. Direction sampling imposes a separate angular alias bound (refine the ray grid, no Bessel high-k shortcut here). For parents use the existing 7/embedded quadrature at two native charts with original exact amplitude, positive uncancelled weights and signed contractions.
+
+## C4 · schedule calibrated source and bounded receiver experiments
+
+Execute the recovered source on the workstation at one state, three disjoint parent families, both meshes; keep existing active REC checkout read-only. Built-in owner compiler has two embedded estimates per evaluation. Parallelism capped at 3 parent workers, 4 compiler jobs, one BLAS thread. Baseline and source use dedicated destinations. For the receiver use FLRW endpoint and quadrupole source, then finite shear with actual native response and separately refined storage and angular grids. Both solver routes receive precisely identified shared geometry.
