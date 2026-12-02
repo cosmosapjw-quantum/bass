@@ -81,3 +81,4 @@ visibility caps.
 | T7 | verification design VT1-VT9 | T7 commit |
 | T8 | decision gate: promote ARK3(2)4L[2]SA IMEX, P1, Strang transfer; hold E6, P2 claim | T8 commit |
 | T9 | propositions 1-4; P3 part 1: Bianchi IX Laplacian = asymmetric top, flat-symbol variance defect 3/(4j(j+1)) | T9 commit |
+| T10 | theory closeout; handoff to coding (CODING.md) | T10 commit |

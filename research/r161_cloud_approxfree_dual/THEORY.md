@@ -832,3 +832,32 @@ whereas mode-level quantities carry the first-order defect seen in R160
 over modes, inherit the second-order defect; this requires the same analysis
 for the kinetic operator (streaming along n couples the spin-j block to the
 direction sphere), which is the next step of P3.
+
+## T10 · Theory closeout and handoff to the coding loop
+
+### Outcome
+
+| item | status |
+|---|---|
+| S1 stiff error of exact-collision Strang | closed: R_S(z) = (z/2) coth(z/2) (Proposition 2), numerical viscosity h/2 when stiff |
+| S2 integrator class | closed: IMEX pairs with equal abscissae have R = 1 (Proposition 3); ARK3(2)4L[2]SA promoted, ARS(2,2,2) control |
+| S3 step control, dense output | designed: embedded ARK estimate, PI control, Hermite output; validated in C2 (VT4) |
+| S4 homogeneous H-Q consistency | designed (VT5); needs an unpolarized option in H |
+| S5 perturbative bridge | map derived (V-P2, Proposition 4); VT7 decides |
+| S6 E6 | mechanism derived (V-E6); explicit G_v open; HOLD |
+| S7 E7 | crude guard; P3 part 1 shows a second-order trace defect |
+| P1 | closed: Proposition 1, D + T (2e-6) |
+| P2 | formulated, map derived, test pending (C7) |
+| P3 | part 1 closed (asymmetric top, exact variance defect); kinetic operator open |
+
+Negative results kept: the stage-order mechanism of T5-R3 (withdrawn, N);
+H4 and H5 rejected; Strang-based agreement between H and Q in the stiff regime
+is not evidence (T5-R2).
+
+### Coding plan (C1-C10)
+
+C1 baseline and contract; C2 Rust IMEX core with order and AP tests; C3 Q
+Mode A IMEX path; C4 H background IMEX path with polarization option; C5 H-Q
+homogeneous consistency harness; C6 IMEX in the perturbation modes; C7
+separate-universe test; C8 E7 guard and E6 status; C9 regression and
+performance; C10 closeout. The coding contract is in CODING.md.
