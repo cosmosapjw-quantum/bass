@@ -1,0 +1,231 @@
+{
+  "schema": "bass.full_boltzmann_contract/v1",
+  "version": "1.0.0",
+  "date": "2026-12-02",
+  "status": "HANDOFF_DRAFT_NOT_IMPLEMENTED",
+  "base_commit": "53f77b5d",
+  "authority": {
+    "meaning": "docs/FULL-BOLTZMANN-CONTRACT.md",
+    "numbers": "docs/full-boltzmann-contract.json",
+    "spec": "docs/superpowers/specs/2026-12-02-full-boltzmann-completion-design.md",
+    "plan": "docs/superpowers/plans/2026-12-02-full-boltzmann-completion.md",
+    "dag": "research/r162_full_boltzmann_completion/DAG.yaml",
+    "validation_matrix": "research/r162_full_boltzmann_completion/VALIDATION_MATRIX.md",
+    "inherits": [
+      "docs/Q-CONTRACT.md v1.0",
+      "research/r160_cloud_perturbed_lie_sky/THEORY.md D1-D11, errata E3, E6, E7",
+      "research/r161_cloud_approxfree_dual/THEORY.md T1-T10 and propositions 1-4",
+      "research/r161_cloud_approxfree_dual/CODING.md coding contract and C10"
+    ]
+  },
+  "change_rules": {
+    "user_approval_required": [
+      "conventions",
+      "FIXED tolerances",
+      "approximation_policy.forbidden",
+      "coverage downgrade of a SUPPORTED row",
+      "approval_boundary",
+      "families.required"
+    ],
+    "controller_ruling_allowed": [
+      "TBD -> PROVISIONAL with measurement evidence path",
+      "PROVISIONAL value change with measurement evidence path",
+      "coverage upgrade with passing validation rows in the same commit"
+    ],
+    "version_bump": "major: conventions or forbidden list; minor: FIXED value or coverage downgrade; patch: PROVISIONAL or coverage upgrade",
+    "question_keys": "a tolerance with a `question` field leaves TBD only after the user answers that question in research/r162_full_boltzmann_completion/QUESTIONS.md",
+    "tbd_test_marker": "FBC TBD <tolerance key>"
+  },
+  "conventions": {
+    "metric_signature": "(-,+,+,+)",
+    "units_kinetic": "c = G = hbar = 1; Hubble-normalized (Wainwright-Ellis): Sigma = sigma/H, N = n/H, A = a/H, Omega = rho/(3 H^2)",
+    "time": "e-fold eta with d eta = H dt, H = theta/3 of the normal congruence (Q: tau, same clock)",
+    "collision_rate": "nu = n_e sigma_T c / H per e-fold, n_e the electron rest-frame density",
+    "structure_constants": "C^c_ab = eps_abd n^dc + 2 delta^c_[a a_b]; Jacobi n^ab a_b = 0",
+    "n_ab_order": ["n11", "n22", "n33", "n12", "n13", "n23"],
+    "rotation_convention": "COMMUTATOR (bianchi.conventions.ROTATION_CONVENTION)",
+    "levi_civita": "eps_123 = +1",
+    "sphere": "Cartesian (x, y, z); theta from +z, phi from +x",
+    "harmonics_output": "complex Y_lm with Condon-Shortley phase",
+    "harmonics_q_internal": "real Y_lm allowed inside Q with the documented map to complex Y_lm",
+    "brightness": "comoving bolometric brightness J = a^4 I (H) and G-hat (Q Mode A); Q Mode B evolves ln f",
+    "polarization": "Stokes I and Q +- iU as spin 0 and +-2; POL_SIGN = -1; E = -(a_+2 + a_-2)/2, B = i(a_+2 - a_-2)/2; sign of sqrt(6) in D5.1 fixed against CAMB (R160 V8); Q carries the transverse coherency tensor J_ab(e)",
+    "thomson_unpolarized_eigenvalues": "(k0, k1, k2, k_l>=3) = (1, 0, 1/10, 0), recomputed at run time, never hardcoded",
+    "thomson_polarized_block": "(T2, E2) eigenvalues -nu and -3 nu/10; B2, l = 1 and l >= 3 damped at nu; monopole conserved",
+    "chapman_enskog_f2": {"polarized": 0.75, "unpolarized": 0.9, "isotropic": 1.0},
+    "output_units": {"temperature": "uK", "T_cmb_K": 2.72548, "cl": "uK^2", "k": "Mpc^-1, comoving on the initial slice (M = 1, R160 D7, D9)"},
+    "output_frame": "background orthonormal frame at the observation event (R160 D8, D10); observer boost beta given in that frame",
+    "reported_multipoles": "l >= 2 physical; l <= 1 carry observer terms and are not reported as physical (R160 D8)"
+  },
+  "families": {
+    "required": ["FLRW", "I", "II", "VI0", "VII0", "VIII", "IX", "IV", "V", "VIh", "VIIh"],
+    "parameterization": "Hubble-normalized structure constants (N_ab, A_a) with the Jacobi identity, plus shear, tilt and species data; classification by geom::group::BianchiGroup::classify",
+    "per_family_code_paths": "forbidden in physics kernels; allowed in test fixtures, coverage tables and documentation",
+    "witness_only": ["III", "VI*_-1/9"]
+  },
+  "solver_families": {
+    "H": {
+      "name": "hierarchy decomposition",
+      "background": ["_rustcore/src/perturb/background.rs", "_rustcore/src/kinetic/lie_hierarchy.rs"],
+      "perturbation": ["_rustcore/src/perturb/mode.rs", "_rustcore/src/perturb/algebra.rs"],
+      "sky": ["_rustcore/src/perturb/los.rs", "_rustcore/src/perturb/covariance.rs"]
+    },
+    "Q": {
+      "name": "non-decomposition (direction grid, full distribution)",
+      "background": ["_rustcore/src/kinetic/qevolve.rs", "bianchi/q/"],
+      "perturbation": ["_rustcore/src/perturb/qmode.rs (new)"],
+      "sky": ["_rustcore/src/kinetic/qsky.rs (new)", "_rustcore/src/perturb/los.rs (shared)", "_rustcore/src/perturb/covariance.rs (shared)"]
+    },
+    "shared": [
+      "_rustcore/src/ode/imex.rs",
+      "_rustcore/src/geom/group.rs",
+      "_rustcore/src/geom/lie.rs",
+      "_rustcore/src/perturb/sector.rs (new, extracted from mode.rs)",
+      "_rustcore/src/perturb/basis.rs (new)",
+      "_rustcore/src/fullsky/ (new: contract, coverage, problem, product, initial, ionization, cross)"
+    ],
+    "witness": [
+      "_rustcore/src/homogeneous_sky/ (Field::Rays exact characteristics, Field::Harmonic)",
+      "bianchi/matter/ tilted H5 oracles",
+      "research/r161_cloud_approxfree_dual/scripts/p1_reference.py",
+      "CAMB (external, FLRW only)"
+    ]
+  },
+  "approximation_policy": {
+    "reference_definition": "SymBoltz.jl, arXiv:2509.24740: no approximation switching; implicit stiff integration of the full system",
+    "forbidden": [
+      {"id": "AP-F1", "name": "tight-coupling approximation, or any change of equations at a coupling threshold"},
+      {"id": "AP-F2", "name": "ultra-relativistic fluid approximation"},
+      {"id": "AP-F3", "name": "radiation streaming approximation"},
+      {"id": "AP-F4", "name": "free-streaming approximation, or a fluid closure of a kinetic species"},
+      {"id": "AP-F5", "name": "integrator regime or era switch; the step size follows the error estimate"},
+      {"id": "AP-F6", "name": "FLRW-only reduction on a non-FLRW background: scalar-vector-tensor split, isotropic background brightness, FLRW expansion history, FLRW recombination presented as self-consistent"},
+      {"id": "AP-F7", "name": "linearization of the background in the anisotropy"},
+      {"id": "AP-F8", "name": "expansion of the moving-electron kernel in the background velocity where tilted electrons are modelled (the perturbation sector linearizes in the perturbed velocity only)"},
+      {"id": "AP-F9", "name": "any physics approximation introduced for speed"}
+    ],
+    "tracked": [
+      {"id": "AP-T1", "name": "H multipole truncation at lmax", "indicator": "I_H", "threshold_key": "IND-H"},
+      {"id": "AP-T2", "name": "H truncation-boundary closure; the MB95 free-streaming closure is FLRW-derived", "rule": "absorbing boundary only; its effect vanishes under lmax refinement (NUM2)"},
+      {"id": "AP-T3", "name": "flat-symbol Fourier labels on curved groups (R160 D11)", "indicator": "r = min |kappa| / ||c||", "threshold_key": "IND-FS", "exact_for": ["FLRW", "I"]},
+      {"id": "AP-T4", "name": "Q angular band limit", "indicator": "I_Q", "threshold_key": "IND-Q"},
+      {"id": "AP-T5", "name": "linear perturbation sector", "rule": "defines the perturbation products; the background stays nonperturbative"},
+      {"id": "AP-T6", "name": "cold Thomson scattering: no Kompaneets, Klein-Nishina or Faraday terms", "rule": "transport core freeze (STATE 87); lifting it needs approval"},
+      {"id": "AP-T7", "name": "external ionization history", "rule": "provenance and H(z) handshake (X3.1); FLRW tables are labelled controls"},
+      {"id": "AP-T8", "name": "perturbation initial data: local-frame MB95 growing mode plus constraint projection (R160 D7)", "rule": "initial-time independence (NUM8)"},
+      {"id": "AP-T9", "name": "polarized part of the moving-electron term acting on an anisotropic background brightness, O(beta Sigma P_bg), omitted in R160 D5.3", "rule": "to be removed by H4.2; Q linearizes the exact polarized kernel and carries it"}
+    ],
+    "allowed_numerics": [
+      "IMEX ARK3(2)4L[2]SA with embedded error estimate (default)",
+      "IMEX ARS(2,2,2) where global stiff accuracy of stiffly slaved small components matters (R161 C9)",
+      "IMEX ARS(4,4,3) with step doubling",
+      "adaptive steps from embedded or step-doubling error estimates; dmax caps only",
+      "legacy Strang paths as explicit controls, never as defaults"
+    ]
+  },
+  "structural_rows": ["SW1", "SW2", "SW3", "SW4", "SW5", "SW6", "SW7", "SW8", "XNP1", "REP2", "REP3", "REP4"],
+  "tolerances": {
+    "SCI1": {"quantity": "relative error of the Chapman-Enskog ratio (B-P1) against Proposition 1, every collision path", "value": 1e-3, "status": "FIXED", "source": "R161 VT3 (C3, C4)"},
+    "SCI2": {"quantity": "relative error of Q Mode A against scripts/p1_reference.py; unpolarized reference V = -3.469734e-1 at nu_0 = 1e2, three e-folds, s_0 = 0.02", "value": 1e-6, "status": "PROVISIONAL", "source": "R161 C3 seven-digit agreement"},
+    "SCI3-init": {"quantity": "initial Gauss and Codazzi residuals", "value": {"abs": 1e-14, "rel": 1e-10}, "status": "FIXED", "source": "perturb::background::Background::build Codazzi check (1e-14 + 1e-10 scale)"},
+    "SCI3-bg": {"quantity": "largest relative Gauss and Codazzi residual along a background run", "value": null, "status": "TBD", "proposal": "10 rtol"},
+    "SCI3-mode": {"quantity": "largest relative Hamiltonian and momentum residual of a mode after projection (ModeDiagnostics)", "value": null, "status": "TBD", "proposal": "10 rtol for sub-horizon modes; superhorizon as SCI15"},
+    "SCI4": {"quantity": "relative change of photon number and energy in one implicit collision solve; total momentum with drag", "value": 1e-12, "status": "PROVISIONAL", "source": "closed-form implicit solves (R161 C2-C4)"},
+    "SCI5": {"quantity": "FLRW-limit continuity: fitted exponent p of |out(eps) - out_FLRW| ~ eps^p, and |out(0) - out_FLRW| relative", "value": {"p_min": 0.95, "zero_limit_rel": 1e-12}, "status": "PROVISIONAL"},
+    "SCI6": {"quantity": "collisionless Bianchi I brightness against the exact characteristic solution", "value": null, "status": "TBD", "proposal": "W rays 1e-12; Q spectral convergence to 1e-10; H lmax convergence reported"},
+    "SCI7": {"quantity": "separate universe (VT7): photon quadrupole of the k -> 0 mode against the homogeneous response", "value": 4e-4, "status": "FIXED", "source": "R161 C7 regression ceiling", "target": {"value": null, "status": "TBD", "proposal": "1e-5 after H3.1"}},
+    "SCI8": {"quantity": "spatial-gauge audit and E6 gauge test residual", "value": null, "status": "TBD"},
+    "SCI9": {"quantity": "rotation covariance of responses (V11, fixed-step path)", "value": 1e-8, "status": "FIXED", "source": "R160 V11"},
+    "SCI10": {"quantity": "B power of FLRW scalar modes relative to E", "value": 1e-12, "status": "PROVISIONAL", "source": "parity, roundoff"},
+    "SCI11-low": {"quantity": "FLRW against CAMB for l = 2-30: max |TT/CAMB - 1|, max |EE/CAMB - 1|, max |TE - TE_CAMB|/sqrt(TT EE)", "value": [2.6e-3, 1.8e-3, 1.0e-3], "status": "FIXED", "source": "R161 C9, RESULTS/V8_IMEX_VS_CAMB.json (regression ceiling)"},
+    "SCI11-high": {"quantity": "FLRW against CAMB up to l_high", "value": null, "status": "TBD", "proposal": "1e-3 TT and EE, 1e-3 normalized TE, l <= 2000, CAMB accuracy boost >= 3, identical x_e table", "question": "Q2"},
+    "SCI12": {"quantity": "Q-perturbation free streaming in FLRW against exp(-i kappa.e delta eta)", "value": null, "status": "TBD", "proposal": "10 rtol"},
+    "SCI13": {"quantity": "tilted background: Codazzi flux balance and electron-frame equilibrium of the moving-electron kernel", "value": null, "status": "TBD"},
+    "SCI14": {"quantity": "observer boost: exact D^4 aberration of a uniform sky against the analytic harmonic series", "value": null, "status": "TBD", "proposal": "1e-10 at beta = 1.23e-3 for l <= 8"},
+    "SCI15": {"quantity": "FLRW superhorizon (k = 1e-6/Mpc) curvature conservation and constraints", "value": "as asserted in perturb::mode::tests::flrw_superhorizon_curvature_is_conserved_and_constraints_hold", "status": "FIXED"},
+    "SCI16": {"quantity": "line-of-sight closure: LineOfSight::respond against direct evolution (direct_intensity, direct_stokes) for low-k modes", "value": null, "status": "TBD"},
+    "SCI17": {"quantity": "ionization handshake: largest relative deviation of the table's stored H(eta) from the background over the visibility windows", "value": null, "status": "TBD"},
+    "NUM1": {"quantity": "IMEX classical order, slow-rate exactness, error control", "value": "as asserted in ode::imex tests (VT1, VT2, VT4)", "status": "FIXED", "source": "R161 C2"},
+    "NUM2": {"quantity": "H lmax convergence of background and modes, closure effect under refinement", "value": null, "status": "TBD", "rule": "observed rate reported; error at contract resolution <= one third of the matching cross tolerance"},
+    "NUM3": {"quantity": "Q angular convergence; no residual dependence on a split segment after Q2.1", "value": null, "status": "TBD"},
+    "NUM4": {"quantity": "tolerance independence: |out(rtol) - out(rtol/10)| <= value * rtol * scale", "value": 10.0, "status": "PROVISIONAL"},
+    "NUM5": {"quantity": "stiffness sweep nu_0 in {0, 2, 1e3, 1e5, 1e8}: continuity in nu_0 and bounded accepted steps", "value": null, "status": "TBD"},
+    "NUM6": {"quantity": "covariance quadrature convergence in radial and hemisphere nodes", "value": null, "status": "TBD"},
+    "NUM7": {"quantity": "indicator calibration: estimated error over measured error", "value": [0.1, 10.0], "status": "PROVISIONAL"},
+    "NUM8": {"quantity": "initial-time independence: relative change of mode sources when eta_ini moves one e-fold earlier", "value": null, "status": "TBD"},
+    "XB1": {"quantity": "H against Q, Bianchi I: relative differences of Sigma, Omega_gamma, Pi, and absolute ln H", "value": {"strong_shear_nu2": [1e-7, 1e-9, 1e-7, 1e-9], "stiff": [1e-9, 1e-9, 1e-5, 1e-9], "truncation_L4_min": 1e-4, "truncation_L8_max": 1e-6}, "status": "FIXED", "source": "perturb::background::tests::hierarchy_and_full_boltzmann_agree_on_homogeneous_backgrounds"},
+    "XB2": {"quantity": "H against Q, VII0 refinement", "value": {"coarse_max": 1e-3, "fine_over_coarse_max": 0.5}, "status": "FIXED", "source": "same test", "target": {"value": null, "status": "TBD", "proposal": "1e-6 at L = 16, n = 32 after Q2.1"}},
+    "XB3": {"quantity": "H against Q, all required families, untilted, species and polarization on", "value": null, "status": "TBD", "rule": "PROVISIONAL = 3 x max(H, Q) refinement error estimate at contract resolution"},
+    "XB4": {"quantity": "H against Q, tilted backgrounds", "value": null, "status": "TBD", "rule": "as XB3"},
+    "XB5": {"quantity": "Q against W rays, collisionless and weakly collisional mean sky", "value": null, "status": "TBD"},
+    "XS1": {"quantity": "mean-sky a_lm, H against Q, all required families", "value": null, "status": "TBD"},
+    "XM1": {"quantity": "per-mode sources, H against Q, inside the Q k-domain", "value": null, "status": "TBD"},
+    "XM2": {"quantity": "E6 oracle: Q direct evolution to the observer against H line of sight, strong-shear Bianchi I, low k", "value": null, "status": "TBD"},
+    "XC1": {"quantity": "covariance C_lm,l'm', H against Q, l <= l_Q", "value": null, "status": "TBD"},
+    "IND-H": {"quantity": "H truncation indicator threshold", "value": null, "status": "TBD"},
+    "IND-Q": {"quantity": "Q band-limit indicator threshold", "value": null, "status": "TBD"},
+    "IND-FS": {"quantity": "flat-symbol guard factor min |kappa|/||c|| (Engine::guard_flat_symbol)", "value": null, "status": "TBD"},
+    "IND-MASK": {"quantity": "largest share of the FLRW-equivalent k-integral of a multipole carried by excluded labels before the multipole is masked", "value": null, "status": "TBD"},
+    "PERF1": {"quantity": "mode cost relative to legacy Strang at equal accuracy", "value": 4.6, "status": "FIXED", "source": "R161 C9 regression ceiling", "target": {"value": null, "status": "TBD"}},
+    "PERF2": {"quantity": "wall time of one anisotropic covariance run on the reference host (12 physical cores)", "value": null, "status": "TBD", "question": "Q8"},
+    "REP1": {"quantity": "determinism", "value": "bitwise identical for repeated runs with the same thread count", "status": "PROVISIONAL"}
+  },
+  "invariants": [
+    {"id": "I1", "statement": "Gauss and Codazzi constraints hold initially and propagate", "rows": ["SCI3-init", "SCI3-bg", "SCI3-mode"]},
+    {"id": "I2", "statement": "collision solves conserve photon number and energy; drag conserves total momentum", "rows": ["SCI4"]},
+    {"id": "I3", "statement": "Q brightness stays positive (ln G representation); H reports loss of positivity through I_H", "rows": ["IND-H"]},
+    {"id": "I4", "statement": "bolometric Stokes data transform exactly under boosts (D^4, aberration, spin phase)", "rows": ["SCI14"]},
+    {"id": "I5", "statement": "responses rotate with the frame", "rows": ["SCI9"]},
+    {"id": "I6", "statement": "every output is continuous in the Bianchi parameters at FLRW", "rows": ["SCI5"]},
+    {"id": "I7", "statement": "type dependence enters only through Lie data", "rows": ["SW5"]},
+    {"id": "I8", "statement": "H and Q agree within combined error where both are converged", "rows": ["XB1", "XB2", "XB3", "XB4", "XS1", "XM1", "XC1"]},
+    {"id": "I9", "statement": "repeated runs are reproducible", "rows": ["REP1"]},
+    {"id": "I10", "statement": "legacy control paths stay bit-identical", "rows": ["SW6"]}
+  ],
+  "failure_semantics": {
+    "rule": "fail closed: return an error naming the trigger and the offending values; no partial product; the caller's state is not modified",
+    "triggers": [
+      "coverage row not SUPPORTED or GUARDED for the requested sector, solver, family and tilt",
+      "initial constraint residual above SCI3-init",
+      "step-size underflow, non-finite state or exhausted step budget",
+      "I_H above IND-H (H) or I_Q above IND-Q (Q) once the thresholds are PROVISIONAL",
+      "flat-symbol ratio below IND-FS for a mode that enters a product",
+      "ionization table without provenance, or H(z) handshake failure without the control label",
+      "contract schema or version mismatch"
+    ],
+    "covariance_masks": "multipoles whose k-integral needs excluded modes beyond the mask tolerance are masked, never filled"
+  },
+  "coverage": [
+    {"sector": "background", "solver": "H", "tilt": false, "families": "required", "status": "PARTIAL", "note": "IMEX, polarized photons, neutrinos, baryons, CDM, Lambda; no truncation indicator", "until": "H1.1"},
+    {"sector": "background", "solver": "H", "tilt": true, "families": "required", "status": "UNSUPPORTED_FAIL_CLOSED", "note": "Codazzi check in Background::build", "until": "H2.1, H2.2"},
+    {"sector": "background", "solver": "Q", "tilt": false, "families": "required", "status": "PARTIAL", "note": "Rust Mode A IMEX radiation-only, unpolarized, rest electrons, residual remap split; species and polarization in Python Strang", "until": "Q1.1, Q2.1, Q3.1, Q4.1"},
+    {"sector": "background", "solver": "Q", "tilt": true, "families": "required", "status": "PARTIAL", "note": "moving electrons on Strang paths only", "until": "Q5.1"},
+    {"sector": "background", "solver": "Q", "mode": "B", "families": "required", "status": "PARTIAL", "note": "Strang only", "until": "Q6.1"},
+    {"sector": "mean_sky", "solver": "H", "tilt": false, "families": "required", "status": "SUPPORTED", "note": "perturb::los::mean_sky; not cross-checked", "until": "X5.1"},
+    {"sector": "mean_sky", "solver": "Q", "tilt": false, "families": "required", "status": "NOT_IMPLEMENTED", "until": "X5.1"},
+    {"sector": "perturbation", "solver": "H", "tilt": false, "families": ["FLRW", "I"], "status": "SUPPORTED", "note": "flat symbol exact"},
+    {"sector": "perturbation", "solver": "H", "tilt": false, "families": ["II", "VI0", "VII0", "VIII", "IX", "IV", "V", "VIh", "VIIh"], "status": "GUARDED", "note": "flat symbol; guard not enforced in quadrature", "until": "X6.1"},
+    {"sector": "perturbation", "solver": "H", "tilt": true, "families": "required", "status": "NOT_IMPLEMENTED", "until": "H6.1"},
+    {"sector": "perturbation", "solver": "Q", "tilt": false, "families": "required", "status": "NOT_IMPLEMENTED", "until": "Q7.1-Q7.5"},
+    {"sector": "perturbation", "solver": "Q", "tilt": true, "families": "required", "status": "NOT_IMPLEMENTED", "until": "Q9.1"},
+    {"sector": "covariance", "solver": "H", "tilt": false, "families": ["FLRW"], "status": "SUPPORTED", "note": "validated for l <= 30 (SCI11-low)"},
+    {"sector": "covariance", "solver": "H", "tilt": false, "families": ["I", "II", "VI0", "VII0", "VIII", "IX", "IV", "V", "VIh", "VIIh"], "status": "UNSUPPORTED_FAIL_CLOSED", "note": "waits for E6 (R160 erratum) and the guard mask", "until": "H4.1, X6.1, H5.2"},
+    {"sector": "covariance", "solver": "Q", "tilt": false, "families": "required", "status": "NOT_IMPLEMENTED", "until": "Q8.1"}
+  ],
+  "approval_boundary": [
+    "merge into main or any integration branch",
+    "force push, history rewrite, deletion of remote branches",
+    "changes listed under change_rules.user_approval_required",
+    "deleting or weakening an existing test assertion",
+    "changes to the pinned rec_bianchi or rei_bianchi revisions or to those repositories",
+    "lifting the transport core freeze (Kompaneets, Klein-Nishina, Faraday)",
+    "edits under legacy/ or commits of project/"
+  ],
+  "references": {
+    "symboltz": "H. Sletmoen, SymBoltz.jl, arXiv:2509.24740",
+    "imex": "Kennedy and Carpenter, Appl. Numer. Math. 44 (2003) 139; Ascher, Ruuth and Spiteri, Appl. Numer. Math. 25 (1997) 151",
+    "line_of_sight": "Seljak and Zaldarriaga 1996; Hu and White 1997",
+    "boost": "Challinor and van Leeuwen 2002",
+    "mb95": "Ma and Bertschinger 1995"
+  }
+}
