@@ -1,7 +1,8 @@
 # R163 check scripts (Volume IX)
 
-Run every script from this directory: `check_screen_rotation.py` and `check_spatial_jacobi.py`
-load the machinery of `check_onf_identities.py` by relative path.
+Run every script from this directory: `fit_onf_evolution.py`, `check_generic_evolution.py`,
+`check_spatial_jacobi.py` and `check_screen_rotation.py` load the machinery of
+`check_onf_identities.py` by relative path.
 
 Requirements: Python 3, numpy, scipy (for `sph_harm_y`), mpmath. The mpmath scripts work at 40
 digits with fourth-order finite differences (step 1e-6) on a generic inhomogeneous test metric
