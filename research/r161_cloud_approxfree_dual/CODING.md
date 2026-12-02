@@ -76,3 +76,32 @@ The new code goes into one generic module `src/ode/imex.rs` (tableaux,
 stage loop, embedded error, PI controller) used by all three paths through a
 small trait: explicit right-hand side, implicit right-hand side, and the
 closed-form solve of y - gamma h f_I(t, y) = r.
+
+## C2 · IMEX core (`_rustcore/src/ode/imex.rs`)
+
+New module `ode::imex`: trait `ImexRhs` (explicit part, implicit part,
+closed-form solve of Y - c f_I(t, Y) = r, error scale, optional projection),
+`Tableau` (ARK3(2)4L[2]SA with embedded weights, ARS(2,2,2), ARS(4,4,3)),
+`step` (one stage loop; returns the embedded error estimate when present),
+`integrate` (error-controlled, lands exactly on the end point, carries the
+step size between segments, leaves the caller's state untouched on failure;
+step doubling with 1/(2^p - 1) scaling for tableaux without embedded weights).
+
+Tests (`cargo test --release --locked --lib ode::imex`, 3 passed):
+
+- VT1 `imex_pairs_reach_their_classical_order`: self-convergence on a
+  coupled nonlinear problem; observed orders within 0.2 of 3 (ARK3(2)4L[2]SA),
+  2 (ARS(2,2,2)), 3 (ARS(4,4,3)), and 2 for the ARK embedded weights. This
+  verifies the recalled ARS(4,4,3) tableau (A4, G4 closed).
+- VT2 `imex_slow_rate_is_exact_for_every_stiffness`: one-step map of the
+  relaxation pair; the slow eigenvalue reproduces exp(mu h) with
+  |R - 1| < 1e-5 for z = 1e-2 ... 1e8 for all three pairs, and the fast
+  eigenvalue never exceeds one (Proposition 3 in code). The exact rate is
+  evaluated as mu = -2 sigma^2/(lambda + sqrt(lambda^2 - 4 sigma^2)); the
+  textbook form loses all digits at z >= 1e4, which also explains the 0.99956
+  printed for every scheme at z = 1e4 in the T6 scan (reference-formula
+  cancellation, not a scheme property).
+- VT4 `error_control_tracks_tolerance_in_a_stiff_problem`: Prothero-Robinson
+  with lambda = -1e6 on [0, 10]; error below 100 rtol for rtol = 1e-4, 1e-6,
+  1e-8 with ARK (embedded) and ARS(2,2,2) (step doubling); accepted steps grow
+  monotonically as the tolerance tightens. No regime switch is involved.
