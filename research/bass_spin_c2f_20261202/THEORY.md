@@ -30,3 +30,7 @@ See redshift_check.py and REDSHIFT.json. Centered amplitudes ±2e−4 distinguis
 ## R8 · classify what the boundary and node checks can establish
 
 The determinant identity and finite-amplitude coefficients are derived and quadrature-checked. Primary-source evidence covers anisotropic null redshift and transport. Original parent and polarized receiver require C-stage measurements. Fixed source mesh yields only a paired local increment, and an unresolved general temporal gauge forbids an anisotropic C_l admission. Independent cross-lane comparator will bind finite-BI transport and hierarchy to common IC and same observer.
+
+## R9 · bind the spin and source computational contract
+
+Complex harmonic storage contains independent s=0,+2,−2 slots with (L+1)^2 coefficients each. Nonzero initial polarization enters separately from scatter and metric. Observe at the endpoint used by the native grid, normalize to 1/(4J_bg), project to T,E,B with E=−(a+ + a−)/2, B=i(a+−a−)/2. Full ray spin phase uses transported s, never just observer angle. Retain high harmonics at every input sample and linear phase moments F0,F1. Parent integral must retain nonnegative graph, same frequency pair charts and independent high/low deltas at mesh8 and16. Signed contraction is separate from absolute variation. See archived RKTE source-to-receiver and VigilODE residual-test design in active NEXT/REPORT, and historical htt_base e7bf71200d0250f2607e3473c10016853089b024 spin/orientation reference.
