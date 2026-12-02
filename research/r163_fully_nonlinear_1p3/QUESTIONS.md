@@ -31,3 +31,16 @@ FBC ratio of 10 against CAMB was set for the linear solver)? Default: 8 GB, no r
 Q7. Contract placement. Third solver family "N" inside the Full Boltzmann contract, or a separate
 nonlinear contract that uses families H and Q for verification? Default: separate contract,
 proposals P1–P4 of ROADMAP.md held until answered.
+
+## Answers recorded (2 December 2026, 19:06 KST)
+
+- Dropbox: upload the Volume IX source and the check scripts to both dossier locations; PDF
+  upload allowed (the Dropbox connector creates UTF-8 text files only, so the PDF goes by hand).
+- Q6 (hardware and targets): CPU only, with classical optimization. No hard-coded bound on the
+  multipole order or on the sky multipole; L_max is decided later and adaptively from the
+  difference with the existing direction-grid (non-hierarchy) solver. The 8 GB accelerator figures
+  are withdrawn. Runtime budget: still open.
+- New: VigilODE, the user's stiff/oscillatory ODE solver, is to be used actively in addition to IMEX
+  (Vol IX Addendum A.4).
+
+Q1–Q5 and Q7 remain open with their defaults. Still open from Q6: the runtime budget.

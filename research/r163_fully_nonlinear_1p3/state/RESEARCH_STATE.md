@@ -55,3 +55,21 @@ Q5 statistics; Q6 hardware and l target; Q7 contract placement).
 R164: (a) derive and check the PSTF E/B polarization couplings (same projection method);
 (b) write the symbolic generator specification (NL0) and port the R163 checks to double precision
 as its unit tests; (c) check MEMORY references M1–M4.
+
+## R163b update (version R163-v2, 2 December 2026)
+
+User decisions (19:06 KST): CPU only with classical optimization; no hard-coded multipole bounds,
+L_max decided adaptively against the direction-grid solver; VigilODE used actively alongside IMEX;
+Dropbox mirror of Volume IX and its checks approved.
+
+Changes: Volume IX Addendum A (adaptive multipole rule I_HQ; factorized sparse photon operator,
+Prop. 16.1, checked by `check_factor_sparsity.py`; exact JVP, Prop. 16.2; CPU layout; VigilODE roles
+V1–V5; VN13–VN15); Section 12 table of accelerator configurations replaced by a scaling relation.
+
+Assumption A5 is replaced: CPU only (tile sizes, threads and vector widths measured at start-up).
+
+New open items: O8 tolerances tau_HQ, tau_L and the hysteresis factor; O9 VigilODE requests VX1–VX3;
+O10 runtime budget (Q6 remainder).
+
+Next minimal action (R164) adds: (d) prototype V0 (VigilODE adapter with exact JVP) on the R161
+stiff-relaxation model and on a G2 toy, as the first VN13 measurement.

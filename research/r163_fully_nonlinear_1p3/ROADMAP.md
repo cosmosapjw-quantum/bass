@@ -24,9 +24,9 @@ decision (QUESTIONS Q7).
 | NL2 | G2 gravity and fluids | 1+1 code on a periodic interval: E, sigma, a, n, H or N, dust and baryon fluids; fixed lapse and CMC | VN3, VN5, VN6, VN12 | NL1 |
 | NL3 | G2 photons | H family (PSTF intensity) and Q family (direction grid, polarization); Thomson via Vol II kernels; k = 3, 4 | VN7, VN9, VN10, VN11 | NL2 |
 | NL4 | linear limit | Q switched off reproduces the FBC linear solvers through the R164-P3 dictionary; tilted backgrounds | VN4 | NL3, R164-P3 |
-| NL5 | 3+1 compact class A | I on T^3 first, then II, VI0, VII0, IX; low resolution (<= 128^3), L_max <= 6, float32 storage | VN5, VN8 | NL4 |
-| NL6 | observables | exact ray tracing (Vol IX (5.5)), line of sight (13.1), observer boost (X5.2), low-l maps and ensemble C_l | VN8, comparison with FBC at l <= 100 | NL5 |
-| NL7 | performance | GPU kernels; memory plan for 8 GB; IMEX step control | budget set by QUESTIONS Q6 | NL5 |
+| NL5 | 3+1 compact class A | I on T^3 first, then II, VI0, VII0, IX; resolution and L_max chosen adaptively (Vol IX Addendum A.1), float64, fail-closed memory estimate (Vol IX (12.1)) | VN5, VN8, VN14 | NL4 |
+| NL6 | observables | exact ray tracing (Vol IX (5.5)), line of sight (13.1), observer boost (X5.2), maps and ensemble C_l at the multipoles the resolution supports | VN8, comparison with FBC at the multipoles both reach | NL5 |
+| NL7 | CPU performance | structure-of-arrays layout, SIMD across cells, cache tiling, kernel fusion, work-stealing threads, multigrid CMC lapse (Vol IX A.2); IMEX and VigilODE step control | same-error cost comparison (VN13); runtime budget TBD | NL5 |
 | NL8 | causal-window domains | VIII and class B with boundary data from Vol VIII exact modes | VN5, domain-of-dependence check | NL5 |
 | NL9 | Picard statistics | second Picard step against published second-order results; error bounds for the linear families (tier T3) | VN4 extension | NL4 |
 
@@ -60,4 +60,29 @@ Existing indicators I_L, I_mu, I_khat, I_rep, I_Delta, I_src keep their meaning.
 | ill-posed free evolution | VN5 kill criterion | constraint damping; if still failing, F3 (BSSN-type gravity) with ONF photons |
 | CMC non-invertible near IX | I_CMC | fixed lapse for affected steps |
 | shell crossing | I_SC | stop; Vlasov or particles only if Q4 asks |
-| memory | NL5 at 128^3 exceeds 8 GB | float32 storage, L_max 4, or 96^3 |
+| memory | estimate (Vol IX (12.1)) exceeds the declared budget | stop before allocation and report; never lower L_max or the resolution silently |
+
+## R163b additions (2 December 2026, user decisions)
+
+Decisions: CPU only with classical optimization; no hard-coded bound on L_max or on the sky
+multipole (L_max is decided adaptively against the existing direction-grid solver, Vol IX
+Addendum A.1); VigilODE used actively alongside IMEX (Vol IX Addendum A.4).
+
+| id | task | content | acceptance | depends |
+|---|---|---|---|---|
+| A1 | adaptive multipole order | implement I_HQ (Vol IX (16.1)) and I_L; calibration volumes; hysteresis rule; tolerances from the contract | VN14 | NL3 |
+| V0 | VigilODE adapter | wrap the generated semi-discrete right-hand side as `OdeProblem` with the exact JVP (Vol IX (16.3)); declared paths only | VN15; VN13 smoke test | NL0 |
+| V1 | unsplit stiff integration | G2 with matrix-free RODAS5P and recycling Krylov solvers; then 3+1 | VN13 (agreement with IMEX, R161 transfer R(z) = 1, same-error cost) | NL3, V0 |
+| V2 | IMEX implicit stages | per-cell stage solves without closed form (boosted Thomson with the baryon velocity unknown; x_e networks) | VN13 | NL3, V0 |
+| V3 | background and dense output | U-bar(t) for the Delta-form; Mixmaster-type IX through protected paths | VN2 | NL1, V0 |
+| V4 | rays | per-ray systems in parallel; dense output near the visibility peak | VN8 | NL6, V0 |
+
+Requests to VigilODE (the user's repository, outside BASS): VX1 a user-supplied preconditioner
+object (the current kinds None, Jacobi and Direct need an explicit matrix); VX2 streaming output for
+large states; VX3 batched independent small problems with per-problem step control (confirm or add).
+
+New indicators: I_HQ (H–Q difference on observable-relevant quantities) and I_Q (direction-grid
+self-convergence).
+
+Proposal P5 (FBC, not applied): add declared VigilODE paths to the allowed numerics, each admitted by
+VN13; exact-collision Strang stays a control only (R161 Proposition 2).

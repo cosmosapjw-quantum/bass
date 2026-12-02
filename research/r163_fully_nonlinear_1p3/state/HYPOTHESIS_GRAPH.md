@@ -104,3 +104,12 @@ All field equations used by F2/F2b were checked on a generic inhomogeneous metri
 hierarchy reproduces the verified energy and momentum conservation equations at L = 0, 1
 (algebraic identity, Vol IX Proposition 5.3). Dimensions: geometrized units with kappa_G = 1;
 H, sigma, a, n, u̇, Omega have dimension 1/length; mu, p, q, pi have 1/length^2.
+
+## R163b note (user decisions of 2 December 2026)
+
+Review item A2 is updated: the solver targets CPUs only, and no multipole range is imposed;
+L_max follows the adaptive rule of Vol IX Addendum A.1 (difference from the direction-grid family),
+and memory limits act through a fail-closed estimate. The cost argument of A2 still holds as a
+scaling statement (Vol IX (12.1)), not as a bound. New risk A10: VigilODE is a research platform
+whose own documentation lists active method switching as a research target; mitigation: declared
+paths only and the cross-integrator gate VN13.

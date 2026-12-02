@@ -34,3 +34,11 @@ but the statement should be re-read in the original before it is cited as a prem
 
 N8. The number-current equation (Vol IX (4.2)) has no script of its own in R163; it is marked I
 and checked at run time (VN11).
+
+N9. Design exclusion (R163b): a VigilODE local collision substep inside an exact-collision Strang
+split is not used as a default, because R161 Proposition 2 gives that split a numerical viscosity
+h/2 in the stiff limit. VigilODE enters unsplit (V1) or as the implicit-stage solver of IMEX (V2).
+
+N10. Withdrawn (R163b): the Section 12 table of configurations for an 8 GB accelerator with fixed
+L_max and fixed multipole reach, superseded by the user's CPU-only, no-hard-coded-bound decision.
+The scaling relation (Vol IX (12.1)) replaces it.

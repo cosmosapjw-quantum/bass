@@ -79,3 +79,30 @@ Cost if wrong: one more round of bookkeeping.
 | F4 fixed-order series | SONG etc. | valid to order n | none | Picard steps | violates requirement | HOLD as verification device |
 | F5 zeta_a | Langlois–Vernizzi | valid | none | VN6 | none | PROMOTE as diagnostic |
 | F6 null-cone coordinates | literature | valid | none | ray tracing | none | HOLD (absorbed into observables) |
+
+## R163b (2026-12-02, 19:06 KST user decisions)
+
+## D10 CPU-only target
+Decision: the nonlinear solver targets CPUs; no accelerator path in the plan.
+Reason: user decision. Classical optimizations: structure-of-arrays layout, SIMD across cells,
+cache tiling, kernel fusion, work-stealing threads, multigrid for the CMC lapse (Vol IX A.2).
+Cost if wrong: none for correctness; an accelerator port later would reuse the factorized operator.
+
+## D11 Adaptive multipole order, no hard-coded multipole bounds (supersedes the multipole parts of D8)
+Decision: L_max is chosen adaptively from I_HQ (difference from the direction-grid family) and I_L;
+neither L_max nor the sky multipole has an upper bound in code or documents; a run whose memory
+estimate exceeds the declared budget stops and reports instead of capping.
+Reason: user decision; the direction-grid solver has no multipole truncation and is the reference.
+Cost if wrong: the comparison doubles cost where it runs; calibration volumes and a cadence limit it.
+
+## D12 VigilODE alongside IMEX
+Decision: IMEX (BASS core) stays the reference; VigilODE serves unsplit matrix-free RODAS5P with
+exact JVPs (V1), implicit stages inside IMEX (V2), background dense output (V3), rays (V4), and the
+cross-integrator test (V5/VN13). Declared paths only, no runtime switching, until VigilODE's own
+gates admit it. Exact-collision Strang splitting is excluded as a default (R161 Proposition 2).
+Reason: user decision; the degree-two structure gives exact JVPs (Vol IX Prop. 16.2).
+Cost if wrong: VN13 failure keeps VigilODE out of delivered products; IMEX remains.
+
+## D13 Dropbox mirror
+Decision: Volume IX source and the eight check files go to both dossier locations; the PDF cannot
+go through the connector (UTF-8 text only).

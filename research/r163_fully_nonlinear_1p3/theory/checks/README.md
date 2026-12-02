@@ -19,6 +19,7 @@ Volume IX (5.4), omega_s = Omega.e + n:ee - tr(n)/2, in dossier sign.
 | `check_spatial_jacobi.py` | spatial Jacobi constraint (3.5); V = g x e; screen transport db = g x b | 2e-27, 6e-42, 4e-41 |
 | `check_screen_rotation.py` | screen rotation rate (5.4) | 5e-42 |
 | `check_pstf_hierarchy.py` | every coupling coefficient of the PSTF hierarchy (5.9), l = 1..5, k = 4 (edit `k` for k = 3) | <= 4e-14 relative |
+| `check_factor_sparsity.py` | Addendum A: selection rules and nonzeros per row of the factorized photon operator (Prop. 16.1); exact central-difference JVP of the bilinear operator (Prop. 16.2). The multipole range in the script is a test parameter, not a solver bound | no entry outside the rules; JVP 2e-13 |
 
 The fit in `fit_onf_evolution.py` also prints the failed identification of the a and n equations
 with an incomplete basis (NEGATIVE_RESULTS N1); those two equations are established by

@@ -75,3 +75,11 @@ INTERNAL (BASS dossier or earlier round).
 2. MEMORY items M1–M4 need checking before the initial-data and well-posedness sections are
    used as premises.
 3. Nonlinear PSTF couplings of the E/B polarization multipoles are not derived (R164).
+
+## E. R163b additions
+
+| id | claim | source | status |
+|---|---|---|---|
+| I10 | BASS IMEX core: additive IMEX with closed-form implicit solves; exact-collision Strang has transfer (z/2)coth(z/2), IMEX pairs with equal abscissae keep the collisional slow manifold (R161 Propositions 2, 3); FBC allowed numerics ARK3(2)4L[2]SA default, Strang only as control | `_rustcore/src/ode/imex.rs`; `research/r161_cloud_approxfree_dual/THEORY.md`; `docs/FULL-BOLTZMANN-CONTRACT.md` section 6 | INTERNAL |
+| I11 | VigilODE interface at commit 8d0c791: `OdeProblem` (rhs, optional batch rhs, dense Jacobian or JVP required, partial_t, dense mass matrix); matrix-free RODAS5P path; Krylov GMRES, LGMRES, GCRO-DR; BDF, Radau, exponential candidates; preconditioners None/Jacobi/Direct (last two need explicit W); outputs at scheduled times; README: active method switching is a research target | github.com/cosmosapjw-quantum/vigilode (`crates/rodas5p-integrators/src/problem.rs`, `integrate.rs`, `sequential.rs`; `crates/rodas5p-core/src/solver_types.rs`, `operator.rs`; README) | RETRIEVED (R163b, repository read) |
+| I12 | Factorized photon operator: no coupling outside the selection rules; at most 6 (shear), 6 (n), 4 (u-dot, a, S_1, S_2), 2 (S_3, Omega), 1 (H) nonzeros per row; central-difference JVP exact to 2e-13 for s from 1e-3 to 1e3 | `theory/checks/check_factor_sparsity.py` | VERIFIED-NUM |

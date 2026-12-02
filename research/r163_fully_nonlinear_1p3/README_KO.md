@@ -27,7 +27,7 @@
    순서: G2(1+1) → 3+1 compact class A → VIII·class B causal window.
 
 ## 산출물
-- `theory/volume_IX.tex` — Dossier Volume IX (15쪽; PDF는 `pdflatex` 3회로 빌드, R162 관례대로 저장소에는 미포함).
+- `theory/volume_IX.tex` — Dossier Volume IX (18쪽; PDF는 `pdflatex` 3회로 빌드, R162 관례대로 저장소에는 미포함).
 - `theory/checks/*.py` — 검증 스크립트 7개 (잔차 1e-14 ~ 1e-42). Ω 부호: 스크립트는 Ω_chk = −Ω.
 - `state/` — RESEARCH_STATE, EVIDENCE_LEDGER, HYPOTHESIS_GRAPH(인라인 적대적 검토 포함),
   DECISION_LOG(인라인 게이트), NEGATIVE_RESULTS.
@@ -38,3 +38,17 @@
 - 적대적 검토와 게이트는 같은 저자가 작성(서브에이전트 미사용 지시) — 독립 게이트 아님.
 - MEMORY 표시 문헌(York/Cook, Andersson–Moncrief, Choquet-Bruhat, Challinor 2000)은 미확인.
 - 결합계(CMC + ONF + PSTF + Thomson)의 적정성(well-posedness) 증명 없음; VN5가 운용 게이트.
+
+## R163b 갱신 (2026-12-02 19:06 사용자 결정 반영)
+- **CPU 전용**: GPU 경로 삭제. 고전 최적화: SoA 배치, 셀 방향 SIMD, 캐시 타일링, 커널 융합,
+  work-stealing 스레드, CMC lapse는 multigrid. 타일·스레드·벡터 폭은 시작 시 측정(하드코딩 없음).
+- **ℓ 제약 제거**: L_max·하늘 다중극 상한 없음. L_max는 기존 direction-grid(Q) solver와의 차이
+  I_HQ(Vol IX (16.1))와 꼬리 지표 I_L로 adaptive 결정, 허용오차는 계약에서 추후 지정.
+  메모리 초과 예상이면 할당 전 중단·보고(조용히 L_max를 깎지 않음).
+- **VigilODE 활용**: IMEX는 기준 경로 유지. VigilODE 역할 V1–V5 — 분할 없는 matrix-free RODAS5P
+  (정확한 JVP: 2차 다항식이라 중심차분이 절단오차 없이 정확, Prop 16.2), IMEX 내부 implicit stage
+  풀이, 배경 dense output, 광선 적분, IMEX와의 교차검증(VN13). exact-collision Strang 분할은 R161
+  Prop 2(수치 점성 h/2) 때문에 기본값에서 제외. VigilODE 쪽 요청: VX1 사용자 preconditioner,
+  VX2 대형 상태 streaming 출력, VX3 소규모 독립 문제 배치.
+- **새 검증**: `check_factor_sparsity.py` — 분해된 광자 연산자의 선택규칙 위반 0, 행당 비영 원소
+  최대 6, 중심차분 JVP 오차 2e-13. VN13–VN15 추가.
