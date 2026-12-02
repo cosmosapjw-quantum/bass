@@ -6,3 +6,7 @@ Native _rustcore base 9277efff, recorded 224 tests pass and 4 ignored in researc
 ## C2 · identify exact producer and receiver functions
 
 Engine::source writes three concatenated raw spin slots, Engine::run_to stores accepted step endpoints which may skip storage nodes. LineOfSight::new traces a background null direction and screen; tab[0,+2,−2] maps observer pixel to harmonics. Existing direct_intensity lacks transported spin and requires dense records. Exact initial state must come from i_start. Legacy LineOfSight::sources converts just L<=2 to Cartesian tensors. For parent refinement: state0 and previous union at research/r118c4bd_two_lane_20261202/parents/state0.json; source weights W from r118c4bc_live_graph/final_dual, old angular/joint native pairs at r118c4am_signed_pairs.
+
+## C3 · set quadrature and transported dyad discretization
+
+Interpolate scatter and metric on the true index brackets, multiply by the native opacity/attenuation; integrate the affine-amplitude/affine-phase rule with small-phase series for numerical stability. Store the doubled screen angle at each ray from its Cartesian axis relative to the meridian. Analyze the observed slots in the antipodal helicity order. Exact initial angular spectrum can exceed the source bandwidth. Direction sampling imposes a separate angular alias bound (refine the ray grid, no Bessel high-k shortcut here). For parents use the existing 7/embedded quadrature at two native charts with original exact amplitude, positive uncancelled weights and signed contractions.
