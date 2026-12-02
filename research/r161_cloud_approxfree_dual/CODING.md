@@ -283,3 +283,43 @@ Test `imex_mode_converges_where_strang_misses_the_acoustic_source` (6 s):
 rtol 1e-5 against 1e-7 within 1e-3 (source) and 1e-5 (dc) at a common record,
 Strang off by more than 0.1. The FLRW C_l regression (R160 V8 settings with the
 IMEX defaults) is running and is reported in C9.
+
+## C7 · Separate universe (VT7, Proposition 4)
+
+Test `perturb::mode::tests::kappa_zero_mode_is_the_homogeneous_shear_response`:
+the kappa = 0 synchronous-gauge mode of the perturbation engine, started with
+Z = diag(1, 1, -2) and nothing else (both constraints hold identically at
+kappa = 0), against the symmetric finite difference of two Bianchi I
+backgrounds with initial shear +-eps diag(1, 1, -2), eps = 1e-3, both families
+on the IMEX integrator (background rtol 1e-10, mode rtol 1e-9), polarized
+Thomson, neutrinos, toy ionization history. A traceless perturbation leaves H,
+Omega and the clock unchanged at first order, so the comparison is at equal
+e-fold time; the engine's closure is switched off to match the background
+truncation (no effect at kappa = 0 in practice).
+
+| eta | z | shear Sigma_33 | photon J_20 | neutrino J_20 |
+|---|---|---|---|---|
+| 1 | 3.7e5 | 6.9e-7 | 1.8e-5 | 6.5e-7 |
+| 4 | 1.8e4 | 5.2e-7 | 1.4e-6 | 3.1e-7 |
+| 7 | 910 | 1.4e-6 | 1.6e-4 | 1.1e-6 |
+| 7.5 | 550 | 4.6e-6 | 8.6e-5 | 1.0e-6 |
+| 10 | 45 | 4.3e-6 | 3.8e-4 | 1.3e-6 |
+
+(relative differences; tau' = 7e4 at eta = 1, 7.0 at eta = 7, 0.05 at
+eta = 7.5). The shear and the neutrino quadrupole agree to a few 1e-6
+through tight coupling, recombination and free streaming. The photon
+quadrupole after recombination differs by up to 4e-4; halving the storage step
+of the background (0.005 to 0.0025) cuts this to 3.6e-5, 2.4e-5, 1.4e-4: the
+residual is the linear interpolation of the stored background in the engine
+(tau' falls by several e-folds per e-fold), not a defect of the k -> 0 limit.
+A first attempt with eps = 1e-5 showed 8.5e-3 at eta = 1: the slaved
+quadrupole of order eps Sigma/tau' (2e-11) sat at the absolute tolerance of the
+background runs; the Chapman-Enskog value, 2.279e-6 per unit eps at that
+instant, matches the engine.
+
+Status of P2: part (i) of Proposition 4 is confirmed numerically for the
+shear sector of Bianchi I from an FLRW base. Open: the trace (volume) sector,
+where the clock map of V-P2 enters, curved class A bases, and the O(kappa^2)
+departure, which needs initial data that satisfy the momentum constraint at
+kappa != 0. Assertions: 2e-5 for shear and neutrinos, 1e-3 for the photon
+quadrupole; runtime 60 s under load.

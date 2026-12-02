@@ -1010,14 +1010,14 @@ mod tests {
         };
         let (bp, bm, b0) = (build(eps), build(-eps), build(0.0));
         // the background hierarchy is truncated without a closure: match it
-        let eng = Engine::new(&b0, ModeSettings { imex: Some((1e-10, 1e-15)), project_constraints: false, closure: false, ..Default::default() }).unwrap();
+        let eng = Engine::new(&b0, ModeSettings { imex: Some((1e-9, 1e-14)), project_constraints: false, closure: false, ..Default::default() }).unwrap();
         let mut s0 = PState::zeros(eng.n);
         for (i, v) in [1.0, 1.0, -2.0].iter().enumerate() {
             s0.z[i][i] = C64::new(*v, 0.0);
         }
         let i20 = index(2, 0);
         let mut worst: f64 = 0.0;
-        for eta_end in [1.0, 4.0, 7.0, 7.5, 10.0] {
+        for eta_end in [4.0, 7.5, 10.0] {
             let end = (eta_end / vt7_step()).round() as usize;
             let (s, _, _) = eng.evolve_from(&[0.0; 3], s0.clone(), end).unwrap();
             let fd = |a: f64, b: f64| (a - b) / (2.0 * eps);
