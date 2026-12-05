@@ -1,3 +1,7 @@
+# Current task dispatch
+
+Use `DEVELOPMENT-DAG.json`, `PLAN-NEXT.md` and `scripts/tri_repo_plan.py packet` for the current three-repository task. The2026-12-05 request authorizes scoped native REC/REI work; production pins and scientific owners remain protected. The core task context below remains applicable where not superseded by that current authority.
+
 # CODE_TASK — complete the full Boltzmann solver in both families
 
 Current entry (2026-12-05): `PLAN-NEXT.md`, FBC **1.3.1**, and `docs/RKTE-BHIF-INTEGRATION.md`. Source R166 `4d27a99516a4efb2f348742b874cd50907856e00` plus bounded repairs. All 69 tasks and protected targets remain; this revision does not mark the full program implemented.
@@ -81,7 +85,7 @@ Stop and ask before: merging into `main` or an integration branch; force push, h
 rewrite or remote branch deletion; changing conventions, FIXED tolerances, the forbidden
 list, a SUPPORTED coverage row (downgrade), the approval boundary or the required
 families; deleting or weakening an existing test; changing the pinned rec_bianchi or
-rei_bianchi revisions or editing those repositories; lifting the transport core freeze;
+rei_bianchi production revisions; lifting the transport core freeze;
 editing `legacy/` or committing `project/`.
 
 ## Inputs

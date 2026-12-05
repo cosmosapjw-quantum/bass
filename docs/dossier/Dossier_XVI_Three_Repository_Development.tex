@@ -1,0 +1,473 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\numberwithin{equation}{section}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\emergencystretch}{2em}
+\title{BASS Research Dossier XVI\\[4pt]
+\large RKTE--BHIF interfaces and concurrent development\\
+of BASS, REC\_Bianchi and REI\_Bianchi}
+\author{BASS--REC--REI research programme}
+\date{5 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The three native repositories describe geometry and radiation observables,
+recombination, and reionization through different state variables, clocks and
+finite representations. We derive the common inventory, thermal, spectral,
+reaction and memory relations needed to connect their actual consumers. The
+electron--temperature history interface, spectral receiver feedback and full
+represented dynamical exchange are distinguished as separate capabilities.
+A positive finite spectral counterexample demonstrates why photon number and
+energy conservation alone cannot determine ionization and heating. Initial
+hidden preparation, accepted history and a time-dependent mass adjoint supply
+the next extension beyond a table handoff. These definitions produce a concrete
+acyclic development graph: the original 69 BASS tasks are imported, with 8 REC,
+7 REI and6 joint tasks added. Physical feedback is an iteration inside an
+integration task. Source authority, inherited scientific acceptance and the
+scope of executed finite checks remain distinct from planned implementation.
+\end{abstract}
+\tableofcontents
+
+\section{Scope, source authority and scientific status}
+\label{sec:authority}
+
+This volume follows the integrated RKTE--BHIF research edition and BASS
+dossier XIII. Dossier XIV develops the REC applications and XV the REI
+applications. Here the aim is the interface between those native programmes
+and their execution from a BASS development controller. No universal coupled
+cosmological solution is inferred from a common schema or a research diagram.
+
+The frozen development baselines are BASS
+\path{63c9df815a2e7e6b02462c61698128e3140eccf9}, REC
+\path{72ff20db50548eb7b2717eecc57ab0bd220b98fc}, and REI
+\path{0fbf72b0accc513b4863496e03662475c4302678}.
+The source manifest records them separately from BASS production dependency
+pins. The divergent REC R160 exporter and REI sibling research branch are
+donors to inspect, not assumed ancestors. Current native source and original
+acceptance records take precedence over older root README snapshots.
+
+We use \st{D} for a derivation with stated hypotheses, \st{R} for a literature
+result, \st{N} for a finite numerical or exact-arithmetic witness, \st{V} for
+an executed implementation check, and \st{O} for an open obligation. The
+accompanying seven exact-arithmetic checks concern finite identities, not
+new production histories. REC's original partial admission and REI's ten
+accepted original AX nodes remain unchanged. BASS FBC 1.3.2 retains status
+\path{HANDOFF_DRAFT_NOT_IMPLEMENTED}.
+
+\subsection{Physical ownership}
+
+\begin{longtable}{L{2.3cm}L{6.0cm}L{6.0cm}}
+\toprule Owner & Native evolution & Interface responsibility\\\midrule
+BASS & Geometry, radiation transport, perturbations and observed products &
+Export the actual background; consume qualified histories and feedback.\\
+REC & Recombination, atomic populations, early thermal and radiation state &
+Supply independent early histories and a qualified initial donor.\\
+REI & Reionization, late thermal/radiation state, sources and absorption &
+Consume the initial donor; evolve its own subsequent histories.\\\bottomrule
+\end{longtable}
+
+Joint radiation--atom--electron evolution has established precedents in
+recombination calculations\cite{AliHaimoudHirata,ChlubaThomas}. Those works
+support the physical need to track these coupled states; they do not establish
+the correctness or general-Bianchi range of the present repositories.
+The REI integrated cosmic-ray and helium work remains owned by REI; this
+programme creates no replacement auxiliary repositories.
+
+\section{Inventory, reaction clocks and a thermal identity}
+\label{sec:inventory}
+
+Use signature $(-,+,+,+)$, physical $c,\hbar,k_B$, and material proper time
+$\tau_m$ unless a conversion is explicitly declared. Proper number densities
+are measured in the matter rest frame. For atomic hydrogen and helium,
+\begin{align}
+ f_{\rm He}&=n_{\rm He}/n_H,&
+ x_{\rm HII}&=n_{\rm HII}/n_H,\\
+ x_{\rm HeII}&=n_{\rm HeII}/n_{\rm He},&
+ x_{\rm HeIII}&=n_{\rm HeIII}/n_{\rm He}.
+\end{align}
+Charge neutrality for this species set gives
+\begin{equation}
+ x_e=\frac{n_e}{n_H}=x_{\rm HII}
+       +f_{\rm He}(x_{\rm HeII}+2x_{\rm HeIII}).
+ \label{eq:charge}
+\end{equation}
+It is therefore incorrect to impose $x_e\leq1$ in a generic H/He interface.
+The hydrogen and helium simplex constraints are separate. Other charged
+species, if present, add their actual charge contributions.
+
+For conserved reference nuclei and material expansion $\theta_m$,
+\begin{equation}
+ \dot n_i+\theta_m n_i=R_i,\qquad
+ \dot n_H+\theta_m n_H=0,
+\end{equation}
+where $R_i$ is a signed volumetric production rate, define the per-H stocks $X_i:=n_i/n_H$. The quotient rule yields
+\begin{equation}
+ \dot X_i=R_i/n_H. \label{eq:quotient}
+\end{equation}
+For the per-helium fractions defined above, instead use
+$\dot x_{\rm HeII}=R_{\rm HeII}/n_{\rm He}$ and
+$\dot x_{\rm HeIII}=R_{\rm HeIII}/n_{\rm He}$.
+\st{D,N} The expansion terms cancel. Adding another dilution term to a
+per-H stock double counts expansion. If the reference inventory itself has a
+source, its quotient contribution must be restored; equation\eqref{eq:quotient}
+does not apply unchanged.
+
+Write $R_i=\sum_r\nu_{ir}\mathcal R_r$, with event rates
+$\mathcal R_r$ in $\mathrm m^{-3}\mathrm s^{-1}$. The finite stoichiometric
+invariants are left null vectors,
+\begin{equation}
+ b_H^T\nu=b_{\rm He}^T\nu=q^T\nu=0.\label{eq:stoich}
+\end{equation}
+The accompanying witness verifies this identity for HI,HII,HeI,HeII,HeIII
+and electrons under three ionization/recombination reaction columns. It
+does not prove that an arbitrary stiff integrator preserves positivity.
+
+\subsection{Changing particle number in the gas energy}
+
+For a nonrelativistic ideal monatomic mixture, fixed nuclear composition and
+shared kinetic temperature $T_m$,
+\begin{equation}
+ n_{\rm tot}=n_H(1+f_{\rm He}+x_e),\quad
+ u_{\rm th}=\tfrac32 n_{\rm tot}k_BT_m,\quad
+ p_{\rm th}=n_{\rm tot}k_BT_m.
+\end{equation}
+Let $Q_{\rm th}$ denote the physical thermal source, after chemical binding
+and other reservoirs have been assigned consistently. Combining
+$\dot u_{\rm th}+(u_{\rm th}+p_{\rm th})\theta_m=Q_{\rm th}$ with
+the particle-number derivative gives
+\begin{equation}
+ \dot T_m=-\frac23\theta_mT_m
+ -\frac{T_m\dot x_e}{1+f_{\rm He}+x_e}
+ +\frac{2Q_{\rm th}}{3k_Bn_{\rm tot}}.
+ \label{eq:thermal}
+\end{equation}
+\st{D,N} Every term has units K/s. For fixed ionization and no thermal source
+in FLRW, $\theta_m=3H$ gives $T_m\propto a^{-2}$. Equation\eqref{eq:thermal}
+requires revision for separate species temperatures, nonthermal particles,
+relativistic equations of state or changing nuclear inventory. It supplies
+an explicit interface test, not a new universal thermal closure.
+
+\subsection{Normal clock versus ray flux}
+
+Let $u^a$ and $n^a$ be material and normal four-velocities, with
+$\gamma=-u\cdot n/c^2$. For homogeneous scalar evolution the relation of
+material and normal clocks introduces $1/\gamma$. A photon along normal-frame
+direction $\mathbf e$ instead sees the collision-flux factor
+\begin{equation}
+ D=\frac{-p\cdot u}{-p\cdot n}
+   =\gamma(1-\boldsymbol\beta\cdot\mathbf e).\label{eq:D}
+\end{equation}
+These factors have different meanings. A sharp frequency delta additionally
+has its own change-of-variable Jacobian. The REC native frame test directly
+distinguishes the scalar and ray factors; a tilted adapter must preserve that
+distinction instead of multiplying all source terms by the same Doppler factor.
+
+\section{A typed history interface}
+\label{sec:history}
+
+The existing BASS homogeneous consumer and REI ionization helper use
+\begin{equation}
+ N=\ln(a/a_{\rm ref})
+  =\ln\!\frac{1+z_{\rm ref}}{1+z},\qquad \dd N=H\,\dd t_n.
+\end{equation}
+This is not conformal time. With dimensionless $a$, conformal time in seconds
+satisfies $\dd\eta_{\rm conf}=\dd t_n/a$, and the streaming phase length is
+$c\int\dd t_n/a$. The scale-factor normalization, reference event and
+interval orientation are part of the coordinate definition. No H-divided
+chart is valid at a turnaround; a qualified proper-time chart is required.
+
+\begin{longtable}{L{3.1cm}L{11.3cm}}
+\toprule Payload information & Required meaning\\\midrule
+Identity and capability & Schema/version; independent-native, supplied-history or
+equilibrium provider; actual producing commit and relevant input identity.\\
+Geometry and clock & Bianchi/frame convention, supplied history, clock kind,
+unit, origin, monotone interval and supported conversion.\\
+Composition and fields & Proper H/He inventory; species denominators; $x_e$,
+$T_m$ in Kelvin, physical $H$, field-specific density/rate/energy units.\\
+Boundary and interpolation & Initial versus final event; supported epoch and
+no extrapolation unless a separately declared physical continuation exists.\\
+Representation and scope & Actual species, tilt, finite resolution and available
+spectral/feedback capability. Missing information is not silently zero.\\\bottomrule
+\end{longtable}
+
+REC uses SI/eV/s/K internally in the inspected integrated module. REI uses
+cgs rates and densities together with per-H photon/energy stocks. Thus
+$1\,\mathrm{cm}^{-3}=10^6\,\mathrm m^{-3}$,
+$1\,\mathrm{cm}^3\mathrm s^{-1}=10^{-6}\,\mathrm m^3\mathrm s^{-1}$ and
+$1\,\mathrm{eV}=1.602176634\times10^{-19}\,\mathrm J$ enter explicit field
+conversions. A label ``rate'' cannot distinguish a coefficient from an event
+rate or an energy deposition rate.
+
+The current BASS legacy table is headed \path{eta xe_per_H}, begins at eta 0,
+and uses positive emitting density and $H$. The newer redshift/electron/temperature
+consumer is a distinct path. The divergent R160 REC exporter must be qualified
+before being advertised on the selected REC baseline.
+
+\subsection{Initial donor and optical depth}
+
+The admitted independent REC-to-REI mode supplies the initial slice only.
+Later REC samples must not impose REI's evolution. Its H-only quasi-steady
+HMLA plus temperature, neutral helium and zero ionizing-stock onset is a
+specific capability. It is not a general radiation-state handoff. The older
+source-conditioned HyRec comparison schema remains disabled; its source and
+target helium ratios are intentionally distinct.
+
+For untilted proper electron density, cumulative optical depth obeys
+\begin{equation}
+ \frac{\dd\tau_{\rm accum}}{\dd t_n}=c\sigma_Tn_e,
+ \qquad \frac{\dd\tau_{\rm accum}}{\dd N}
+       =\frac{c\sigma_Tn_e}{H}.\label{eq:tau}
+\end{equation}
+The depth from an emission time to a fixed observer has the opposite derivative
+with respect to that emission time. The endpoint and orientation must be
+specified. A missing low-redshift donor cannot be filled by an unlabelled
+constant or extrapolation. The local library can prepare parsers and receiver
+tests before a full new cosmological history is available.
+
+\section{Spectral receivers and a finite nonclosure result}
+\label{sec:spectral}
+
+Let $u_{\nu\Omega}$ be energy density per frequency and solid angle in the
+absorber rest frame, $\sigma_i(\nu)$ a cross section, and $I_i=h\nu_i$,
+where $h=2\pi\hbar$. The per-target rate and primary excess-energy source are
+\begin{align}
+ \Gamma_i&=\int_{\nu_i}^{\infty}\!\dd\nu\,\dd\Omega\,
+        \frac{c\sigma_i(\nu)u_{\nu\Omega}}{h\nu},\label{eq:gamma}\\
+ \mathcal H_i&=n_i\int_{\nu_i}^{\infty}\!\dd\nu\,\dd\Omega\,
+        c\sigma_i(\nu)u_{\nu\Omega}\frac{h\nu-I_i}{h\nu}.
+        \label{eq:heat}
+\end{align}
+Their units are $\mathrm s^{-1}$ and $\mathrm J\,\mathrm m^{-3}\mathrm s^{-1}$.
+Secondary ionization, excitation and heating require their energy- and
+state-dependent partition or explicit secondary transport\cite{FurlanettoStoever}.
+A source injection rate is not already the receiving $\Gamma_i$.
+
+\begin{proposition}[Number and energy do not determine the receivers]
+\label{prop:nonclosure}
+For the manufactured nonnegative cross section
+$\sigma(E)=\sigma_0(I/E)^3$ at $E\geq I$, two positive spectra per H with
+identical photon number and energy can have different ionization and heating
+rates.
+\end{proposition}
+\begin{proof}
+Take spectrum A to be one photon at $2I$, and spectrum B to be half a photon
+at each of $I$ and $3I$. Both have $N=1$ and $U=2I$. Equations
+\eqref{eq:gamma}--\eqref{eq:heat} give
+\begin{center}
+\begin{tabular}{lcc}
+\toprule Receiver & A & B\\\midrule
+$\Gamma/(cn_H\sigma_0)$ & $1/8$ & $\tfrac12(1+1/27)=14/27$\\
+$\mathcal H/(n_icn_H\sigma_0I)$ & $1/8$ & $\tfrac12(0+2/27)=1/27$\\\bottomrule
+\end{tabular}
+\end{center}
+The differences are nonzero although both number and energy agree. All
+quantities are positive or nonnegative and the threshold endpoint is declared
+included. This proves the finite assertion.
+\end{proof}
+
+\st{D,N} The exact rational witness is reproducible. It is not an atomic
+cross-section fit, a new production benchmark or an arbitrary closure-error
+bound. It identifies what the next tests must measure: the actual receivers.
+
+REI's inspected \path{Stock} contains number $N$ and invariant-frequency
+moment $Q$, with physical energy $QD$. Its transport uses $E=qD$, so a
+physical threshold moves in $q$. Receiver refinement therefore tracks the
+threshold, finite support and boundary photon/energy flux, as well as number
+and energy. Positivity and matching $N,U$ are useful constraints; they do not
+make an arbitrary reconstruction exact. General finite tilt similarly moves
+the rest-frame threshold through equation\eqref{eq:D}.
+
+\section{Reaction allocation and represented conservation}
+\label{sec:exchange}
+
+For a represented closed stress system,
+\begin{equation}
+ \nabla_aT_A^{ab}=Q_A^b,\qquad \sum_AQ_A^b=0.\label{eq:stress}
+\end{equation}
+At a finite event, after separating geometric work and boundary flux,
+\begin{equation}
+ \Delta E_\gamma+\Delta E_{\rm th}+\Delta E_{\rm chem}
+ +\Delta E_{\rm other}=0.\label{eq:event}
+\end{equation}
+Chemical binding and nonthermal energy may not disappear into a thermal
+residual by naming convention. An externally prescribed bath remains an
+external reservoir and cannot be used as evidence of a closed Einstein source.
+
+REI's native atomic feedback assigns ground-continuum Milne emission as a
+disjoint part of the Case-A recombination ledger. An adapter must not count
+the full Case-A event and then count that ground event again. Indeed, adding
+a balanced exchange pair twice still gives zero in equation\eqref{eq:event}.
+Therefore record process leg, emitting/receiving owner, interval, event count
+and receiving state change. Conservation of the summed residual alone cannot
+detect duplication.
+
+The REC owner-swap task retains its original demand for the residual, JVP,
+ledger, restart and parity evidence in the same physical change. A general
+adjoint certificate is not a universal prerequisite for that forward swap;
+the required derivative is the derivative of the residual actually changed.
+No primitive atomic rate is replaced merely to improve agreement of a
+representation or to hide source mismatch.
+
+\section{Initial hidden preparation, causal memory and goal error}
+\label{sec:memory}
+
+For a finite linear split with continuous coefficients,
+\begin{equation}
+ \dot x=A(t)x+B(t)y+f(t),\qquad
+ \dot y=C(t)x+D(t)y+g(t),
+\end{equation}
+let $U_D(t,s)$ be the fundamental solution of the hidden block. Variation of
+constants gives
+\begin{align}
+ \dot x={}&A(t)x+f(t)+B(t)U_D(t,t_0)y_0\nonumber\\
+ &+\int_{t_0}^{t}B(t)U_D(t,s)[C(s)x(s)+g(s)]\,\dd s.
+ \label{eq:memory}
+\end{align}
+\st{D} This exact finite identity separates hidden initial preparation from
+retarded response. States with the same retained $x$ and different $y_0$ can
+produce different derivatives. A general restart or epoch handoff therefore
+needs the relevant hidden state/history, or a scoped demonstration that its
+effect on the chosen receiver is negligible. RKTE does not make a Markov or
+quasi-steady replacement exact.
+
+Native accepted history must be appended once; a rejected step appends
+nothing. Event rollback and restart preserve the same boundary and state.
+A local response calculation that freezes old accepted history cannot certify
+the derivative of an entire delayed trajectory. REC.R5 and REI.R6 state the
+corresponding native extensions; the present document does not implement them.
+
+For a finite error equation and goal,
+\begin{equation}
+ M\dot e+Ke=r,\qquad
+ J(e)=g^*e(T)+\int_{t_0}^{T}q^*e\,\dd t,
+\end{equation}
+choose the adjoint
+\begin{equation}
+ -\frac{\dd}{\dd t}(M^*z)+K^*z=q,\qquad M^*(T)z(T)=g.
+ \label{eq:adjoint}
+\end{equation}
+Integration by parts gives
+\begin{equation}
+ J(e)=z(t_0)^*M(t_0)e(t_0)+\int_{t_0}^{T}z^*r\,\dd t.
+ \label{eq:goal}
+\end{equation}
+\st{D} The derivative of $M$ and the initial term are essential. Time,
+projection, source, interpolation and memory residuals enter the actual
+$r$; delayed terms also require their proper history boundaries. A finite
+identity becomes a continuum error bound only with the necessary residual
+and stability control. REC.R6 and REI.R6 therefore retain separate finite,
+discrete-trajectory and continuum status.
+
+\section{Three capability levels and six integration tasks}
+\label{sec:levels}
+
+History consumption supplies a matched background and imports native
+$x_e,T_m$ and composition. Spectral feedback supplies the information needed
+by equations\eqref{eq:gamma}--\eqref{eq:heat}. Dynamical feedback represents
+the full chosen reservoir exchange in equations\eqref{eq:stress}--\eqref{eq:event}.
+Success at the first level does not establish either later level.
+
+\begin{longtable}{L{1.5cm}L{4.9cm}L{8.0cm}}
+\toprule Task & Prerequisites & Physical result and scope\\\midrule
+C1 & Independent start & Typed clock, composition, geometry/history and
+spectral fixtures; native implementation still required.\\
+C2 & X3.2, REC.R2, REI.R3 & Initial donor and history consumption on matched
+geometry and inventory; legacy and newer BASS consumers remain distinct.\\
+C3 & C2, Q6.1, REC.R4, REI.R4 & Spectral/threshold receiver exchange with actual
+ionization/heating and nonduplicate reaction allocation.\\
+C4 & C3, X3.3, REC.R7, REI.R5 & Represented dynamic exchange, accepted history,
+restart/JVP and finite feedback evidence.\\
+C5 & C2, X3.3 & History-qualified product and reviewable production-pin
+proposal; advanced adjoint research does not block it.\\
+C6 & C4, REC.R8, REI.R6, REI.R7 & Extended H/He, geometry/tilt, spectral and
+goal claims, each restricted to its actually validated range.\\\bottomrule
+\end{longtable}
+
+Full task IDs are \path{JOINT.C1} through \path{JOINT.C6}. Their precise
+files, outputs and acceptance text are in \path{JOINT_NODES.json}. Existing
+scientific criteria govern; none is replaced by a new invented tolerance.
+
+\section{An acyclic development graph with physical feedback}
+\label{sec:dag}
+
+The authority is \path{DEVELOPMENT-DAG.json}. It imports the unchanged
+69 core task IDs and internal dependency edges, and reads REC 8, REI 7 and
+joint 6 node manifests. The resulting 90-task graph is a development structure,
+not a system of differential equations. The core milestone titles M2/M5/M6
+are repaired as full strings after a YAML comma serialization defect.
+
+Additional dependencies bind REC.R2 to C1; X3.2 to C1 and both native adapters;
+X3.3 to C2; and the joint history closeout X11.1 to C5. REI.R3 waits for the
+actual REC.R2 donor, not for the complete REC H/He research programme.
+Advanced C6 does not block the earlier history release or independent core tasks.
+
+Inside the self-consistency task, a finite execution may iterate
+\begin{equation}
+ B^{(k+1)}=\Phi(B^{(k)}).
+\end{equation}
+The backgrounds and provider results carry iteration indices and actual
+identities. Existing SCI19 criteria decide the scoped result. This repeated
+physical calculation creates no backward edge between development tasks.
+A decreasing residual on a finite sample is not a general contraction theorem;
+that claim would require a derivative/norm bound and its own hypotheses.
+
+Default empty progress dispatches X0.1, REC.R1 and REI.R1, one writer per
+repository. C1 and REC.R3 are also independently ready alternatives. A blocked
+repo does not stop unrelated ready work. Code workers receive frozen physical
+instructions, paths and tests; the controller resolves scientific choices.
+
+The utility \path{scripts/tri_repo_plan.py} validates the combined graph,
+reports readiness, inspects actual workspaces and creates nonoverwriting task
+briefs. It neither launches scientific jobs nor grants product admission.
+Actual agents are dispatched by the controller. Completion requires an explicit
+commit, evidence and acceptance attestation with completed predecessors;
+partial, failed and blocked results cannot satisfy a dependency.
+
+\section{Verification boundaries and release meaning}
+\label{sec:verification}
+
+The revision preserves 70 tolerance records,83 validation rows, all required
+families, adaptive multipole rules, CPU-only execution and existing
+production dependency pins. The user's current request authorizes scoped
+development within REC and REI; it supersedes the old external-edit prohibition.
+It does not equate a development source lock with a production pin adoption.
+
+The accompanying execution report distinguishes document/graph tests,
+seven exact finite witnesses and native interface regressions. The REC
+ray/worldline test and REI ionization helper tests are useful actual baselines;
+they are not new full-history or all-Bianchi campaigns. A sparse-checkout
+fixture omission is an environment failure, preserved together with its
+bounded recovery, rather than classified as an error in atomic theory.
+
+All new scientific tasks remain planned until their actual outputs satisfy
+their existing criteria. General H/He evolution, tilted spectral coupling,
+full accepted-history derivatives and continuum goal control remain explicit
+research/development obligations. Editable native sources, current entry
+points and draft review branches make this programme executable without
+misrepresenting those open obligations as completed physics.
+
+\begin{thebibliography}{9}
+\bibitem{AliHaimoudHirata}
+Y. Ali-Ha\"imoud and C. M. Hirata,
+``HyRec: A fast and highly accurate primordial hydrogen and helium
+recombination code,'' Phys. Rev. D \textbf{83},043513 (2011),
+\href{https://arxiv.org/abs/1011.3758}{arXiv:1011.3758}.
+\bibitem{ChlubaThomas}
+J. Chluba and R. M. Thomas,
+``Towards a complete treatment of the cosmological recombination problem,''
+Mon. Not. R. Astron. Soc. \textbf{412},748--764 (2011),
+\href{https://arxiv.org/abs/1010.3631}{arXiv:1010.3631}.
+\bibitem{FurlanettoStoever}
+S. R. Furlanetto and S. Johnson Stoever,
+``Secondary ionization and heating by fast electrons,''
+Mon. Not. R. Astron. Soc. \textbf{404},1869--1878 (2010),
+\href{https://arxiv.org/abs/0910.4410}{arXiv:0910.4410}.
+\end{thebibliography}
+\end{document}

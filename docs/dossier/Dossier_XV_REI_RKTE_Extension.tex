@@ -1,0 +1,700 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\numberwithin{equation}{section}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\He}{\mathrm{He}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\eps}{\varepsilon}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\title{BASS Research Dossier XV\\[4pt]
+\large REI\_Bianchi: RKTE radiation--matter transfer,\\
+spectral feedback and coordinated development}
+\author{BASS--REC--REI research programme}
+\date{5 December 2026}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{4.5pt}
+\begin{document}
+\maketitle
+\begin{abstract}
+Reionization couples a transported photon spectrum to evolving hydrogen,
+helium and gas energy. This volume transfers the RKTE--BHIF treatment of
+clocks, physical measures, weak exchange and retarded response to that
+specific problem. The starting point is the existing REI solver and its
+published threshold-remapping, thermal-feedback and time-integration
+experiments. We derive the reaction and energy bookkeeping needed to join
+REC initial data to REI evolution and BASS observables, while retaining the
+different spectral information required by photoionization and bolometric
+Thomson transport. A positive two-moment representation need not preserve
+future absorption, and a frozen-history reverse receiver is not the adjoint
+of the coupled gas solver. These distinctions determine seven bounded
+development tasks. Their first task reproduces and integrates the published
+native patches independently of the other repositories; typed handoffs are
+joined only after the participating producers and consumers are ready.
+No new full-history numerical result or original-node acceptance is claimed
+by this dossier.
+\end{abstract}
+\tableofcontents
+
+\section{Source identity, scientific scope and existing authority}
+
+The REI baseline is commit
+\path{0fbf72b0accc513b4863496e03662475c4302678} on
+\path{research/igm-lya-rt-publication-20261202}. It includes the native
+solver at \path{50fa4aeeb506692ce072573abf54fd3b28141fc1} and the
+subsequent publication package. The final commit changes the contact-sheet
+shear normalization and direct-beam interpretation; its parent
+\path{24110a1bd1d50ea480453bef012ee9eb1e80725b} already contains the
+solver patches and research status. The newer publication branch is the
+documentary baseline, but its packaged patches are not thereby installed
+in the default native path. This distinction controls the first development
+task below.\cite{repo,pub}
+
+The theory donor is the RKTE--BHIF REVTeX edition of 5 December 2026,
+PDF SHA-256
+\path{c27921611236c10444b1df956643af1a16df671232e0273ca8a83f132ecadf62}.
+Its Sections 6 and 11 provide the clock, weak-source, moving-basis and
+receiver identities. BASS Dossier XIII records the corresponding transfer
+contract. The original Dossier IV, \emph{Reionization and Nonthermal Matter},
+provides the earlier event-measure, material-age and optical-column
+formulation; the present volume specializes those principles to the
+inspected REI implementation and extends its development plan. It does
+not replace the original dossier or infer that all of its multistate and
+nonthermal models have been implemented in REI.\cite{rkte,dossieriv}
+
+We use \st{D} for identities derived with stated hypotheses, \st{L} for
+literature-supported modelling, \st{P} for prior finite numerical evidence,
+\st{I} for an implementation present in the pinned tree, and \st{O} for an
+open obligation. Reading a module establishes its presence and semantics;
+it does not establish a newly executed test. The original AX00--AX16
+programme retains its recorded 10 accepted nodes out of 17. The publication
+package reports scoped AX10--AX13 evidence and explicitly does not recalculate
+that count. Root documents still containing the August microstep status or
+the earlier unresolved spectral comparison need a current pointer, while
+their historical results remain intact.\cite{dag,pub}
+
+The currently selected physical problem is homogeneous, non-tilted LRS
+Bianchi I, with a primary ionizing source, H/He chemistry and thermal gas
+over mean redshift $20\geq\bar z\geq4$. Its principal source and rate
+identities are \path{MD14_Z002_FESC_BB50K_13P6_100_V1} and
+\path{AXBI_GRACKLE_3_4_1_CASE_A_POINT_V1}; the rate donor is pinned to
+Grackle \path{af7939494ce65007887ada7b98d1813df6843346}.
+The declared source band is $13.6$--$100\,\mathrm{eV}$ and the selected
+rate domain is $1$--$10^6\,\mathrm K$. A larger momentum-storage range is
+not a larger physical source domain. These are model choices, rather than
+universal reionization assumptions.\cite{repo}
+
+\section{The state, radiation measure and reaction ledger}
+
+\subsection{Fractions and the thermal variable}
+
+Use signature $(-,+,+,+)$ and retain $c$, $\hbar$ and $k_B$. In the
+baseline gas frame, $n_{\HH}$ and $n_{\He}$ are proper nucleus densities,
+$f_{\He}=n_{\He}/n_{\HH}$, and the evolved fractions are
+$x_{\HH\mathrm{II}}$ per hydrogen nucleus and
+$x_{\He\mathrm{II}},x_{\He\mathrm{III}}$ per helium nucleus. Then
+\begin{align}
+ x_e&=x_{\HH\mathrm{II}}+
+ f_{\He}(x_{\He\mathrm{II}}+2x_{\He\mathrm{III}}),
+ & n_e&=n_{\HH}x_e,\label{eq:xe}\\
+ g&=1+f_{\He}+x_e,
+ &\eps_{\rm th}&=\frac32 k_BT_m g.\label{eq:eos}
+\end{align}
+The complement states are $x_{\HH\mathrm I}=1-x_{\HH\mathrm{II}}$ and
+$x_{\He\mathrm I}=1-x_{\He\mathrm{II}}-x_{\He\mathrm{III}}$.
+They must satisfy the physical simplex without clipping. The native
+\path{IgmGasState::w_erg_per_h} is thermal energy in erg per H nucleus,
+whereas the integrated transport ledger also uses eV per H. The explicit
+conversion uses $1\,\mathrm{eV}=1.602176634\times10^{-12}\,\mathrm{erg}$;
+neither variable is a proper energy density until multiplied by
+$n_{\HH}$.\cite{repo}
+
+For a nonrelativistic monatomic gas sharing one temperature and with fixed
+nuclear abundance ratio, $\dot n_{\HH}+\Theta n_{\HH}=0$ and
+$P_g=n_{\HH}g k_BT_m$. The per-H first law gives
+\begin{equation}
+ \dot\eps_{\rm th}=-\Theta gk_BT_m+Q_{\rm th},\qquad
+ \dot T_m=-\frac{2\Theta}{3}T_m-
+ \frac{T_m}{g}\dot x_e+\frac{2Q_{\rm th}}{3k_Bg}.
+ \label{eq:thermal}
+\end{equation}
+Here $Q_{\rm th}$ has units erg per H per proper second. For the baseline
+flow $\Theta=3H$. The particle-number term follows by differentiating
+\eqref{eq:eos}; omitting it confuses heating with the temperature change
+caused by ionization. At fixed fractions and $Q_{\rm th}=0$, the solution
+is $T_m\propto a^{-2}$, matching the existing adiabatic map. Relativistic
+electrons, different species temperatures or additional particles require
+a new EOS and additional energy owners, rather than reuse of
+\eqref{eq:thermal}. \st{D,I}
+
+\subsection{Stoichiometry before rates}
+
+Write all six number abundances per H nucleus as
+\begin{equation}
+ y=(x_{\HH\mathrm I},x_{\HH\mathrm{II}},
+ f_{\He}x_{\He\mathrm I},f_{\He}x_{\He\mathrm{II}},
+ f_{\He}x_{\He\mathrm{III}},x_e)^T.
+\end{equation}
+For the three forward ionization events the stoichiometric matrix is
+\begin{equation}
+ S=\begin{pmatrix}
+ -1&0&0\\1&0&0\\0&-1&0\\0&1&-1\\0&0&1\\1&1&1
+ \end{pmatrix},\qquad
+ A=\begin{pmatrix}
+ 1&1&0&0&0&0\\0&0&1&1&1&0\\0&1&0&1&2&-1
+ \end{pmatrix},\qquad AS=0.
+ \label{eq:stoich}
+\end{equation}
+The rows of $A$ encode hydrogen nuclei, helium nuclei and charge. Reverse
+recombination events use the opposite columns. Collisional and radiative
+ionization can share the same composition column while owning different
+energy transfers. Thus $\dot y=S r$ preserves the invariants for every
+admissible rate vector $r$; a correct invariant alone does not establish
+the correct rates or the correct event multiplicity. \st{D}
+
+For a photoabsorption of energy $E$ by species $a$, one photon disappears,
+one chemical ionization occurs, binding energy $\chi_a$ is stored and
+$E-\chi_a$ enters the specified kinetic/thermal channel. Fit thresholds
+in a cross-section formula and binding energies in the chemical ledger
+must remain separately named when they differ. A ground-state
+recombination photon transported explicitly reassigns a part of the
+existing Case-A escape energy; it is not a second recombination event.
+The native \path{atomic_feedback.rs} already follows this allocation
+principle for its opt-in local-window calculation.\cite{receiver}
+
+This choice also separates explicit diffuse transport from an
+on-the-spot/Case-B approximation. Helium recombination radiation can be
+absorbed by hydrogen, so replacing the rate coefficients alone does not
+reproduce the same coupled model. Multifrequency transfer calculations
+provide the relevant physical comparison, with both their chemistry and
+their photon treatment matched.\cite{friedrich}
+
+\subsection{A spectral source cannot be replaced by a bolometric moment}
+
+Let $\Phi(E,\Omega,t)\,\dd E\,\dd\Omega$ count photons per H nucleus
+in physical energy and physical angle. It is not the dimensionless
+phase-space occupation. In the isotropic absorber rest frame,
+\begin{align}
+ \Gamma_a&=c n_{\HH}\int\sigma_a(E)\Phi(E,\Omega)\,
+              \dd E\,\dd\Omega,\label{eq:gamma}\\
+ Q_a&=c n_{\HH}y_a\int\sigma_a(E)(E-\chi_a)\Phi(E,\Omega)\,
+              \dd E\,\dd\Omega.\label{eq:heat}
+\end{align}
+Here $y_a=n_a/n_{\HH}$, $\Gamma_a$ is per absorber per second,
+and $Q_a$ is energy per H per second. The energy in
+\eqref{eq:heat} must be converted to erg when entering
+\eqref{eq:thermal}. The spectral cross section vanishes below its physical
+threshold. The native ray sum for $\Gamma_a$ is precisely the discrete
+form of \eqref{eq:gamma}.\cite{repo}
+
+The bolometric brightness $J$ or a pair $(N,U)$ supplies neither integral
+in general. For example, choose $0<3\delta<\chi$ and positive measures
+\begin{equation}
+ \Phi_A=N\delta_D(E-\chi+\delta),\qquad
+ \Phi_B=\frac N2\delta_D(E-\chi+3\delta)
+       +\frac N2\delta_D(E-\chi-\delta).
+ \label{eq:counter}
+\end{equation}
+Both have photon count $N$ and mean energy $\chi-\delta$, but only
+$\Phi_B$ has photons above $\chi$. For a nonzero above-threshold cross
+section their photoionization rates differ. The same construction may be
+localized near a helium edge inside an otherwise ionizing band. Positive
+moment preservation is therefore a useful conservation property, not a
+closed spectral-feedback model. \st{D}
+
+\section{Covariant clocks, anisotropic redshift and retarded sources}
+
+\subsection{One physical clock for all exchange terms}
+
+Let $U^aU_a=-c^2$, let $p^a=\dd x^a/\dd\lambda$ denote the photon
+momentum with a correspondingly normalized affine parameter, and define
+$E=-U_ap^a>0$. Along a ray the gas-frame path time is
+\begin{equation}
+ \dd t_g=-\frac{U_a\dd x^a}{c^2}
+        =\frac{E}{c^2}\dd\lambda.
+ \label{eq:clock}
+\end{equation}
+Thus the affine kinetic equation $\mathcal L f=C[f]+S$ is converted
+to this ray clock by multiplying the complete equation by $c^2/E$.
+Scaling streaming but leaving collision or injection unscaled changes
+the physical model. For the native non-tilted homogeneous case $t_g$
+along the ray agrees with cosmological proper time. A donor normalized
+by $n^an_a=-1$ in $x^0=ct$ must be converted by $U^a=cn^a$;
+the two normalizations are not interchangeable.\cite{rkte,dag}
+
+The cold-electron Thomson depth is consequently
+\begin{equation}
+ \dd\tau_T=-\frac{\sigma_T}{c}\,n_e U_a\dd x^a
+           =\sigma_T n_e c\,\dd t_g.
+ \label{eq:tau}
+\end{equation}
+It is dimensionless. The thermal/nonthermal scattering generalization
+needs its own electron distribution and collision kernel; an electron
+column alone cannot supply those corrections. In the baseline homogeneous
+case, fixed proper-time endpoints give the same $\tau_T$ on every
+direction even when anisotropic redshift makes fixed observed-redshift
+endpoints different.\cite{receiver}
+
+\subsection{The implemented LRS characteristic}
+
+The current geometry uses
+\begin{equation}
+ \dd s^2=-c^2\dd t^2+a^2e^{-2b}(\dd x^2+\dd y^2)
+                     +a^2e^{4b}\dd z^2,
+ \quad H=\dot a/a,\quad s=\dot b.
+ \label{eq:lrs}
+\end{equation}
+For conserved covariant momentum labels, and $b(t_0)=0$,
+\begin{align}
+ E&=qD(t,\mu_0),&
+ D&=\frac{a_0}{a}r,&
+ r^2&=e^{2b}(1-\mu_0^2)+e^{-4b}\mu_0^2,\\
+ \mu^2&=\frac{e^{-4b}\mu_0^2}{r^2},&
+ \frac{\dot D}{D}&=-H-s(3\mu^2-1),&
+ \dd\Omega&=r^{-3}\dd\Omega_0.
+ \label{eq:ray}
+\end{align}
+Differentiating $r^2$ proves the energy derivative. The angular Jacobian
+follows from the determinant-one anisotropic map on the momentum sphere.
+The factor $a_0/a$ supplies isotropic redshift separately. These are the
+operations returned by \path{transport::Point::ray}; $q$ is a photon
+momentum label, not a spatial Fourier eigenvalue. For $b=s=0$, the
+Jacobian is one and $E\propto a^{-1}$. \st{D,I}\cite{repo}
+
+The stress-free family obeys $s\propto a^{-3}$,
+$\sigma^2=3s^2$ and $H^2=H_{\rm FLRW}^2+s^2$ at fixed physical
+density. The campaign parameter $q_{\rm ref}=s_*/H_{\rm FLRW}(a_*)$
+differs from instantaneous $s/H$. The publication comparison uses
+$q_{\rm ref}=0.01$ at $\bar z=20$; the \path{SAME_H} comparison is a
+separately labelled counterfactual. No exact scalar symmetry under
+$s\mapsto-s$ is implied. Radiation backreaction on the prescribed
+geometry remains bounded only at its separately demonstrated scope.
+\cite{dag,pub}
+
+\subsection{Birth time and a retarded spectral kernel}
+
+On a fixed gas and geometry history, let $N_q$ be photon count per H
+in a conserved-ray cell. Dilution is already removed by that normalization.
+With absorption rate $\kappa_q=c\sum_a n_a\sigma_a(E_q)$ and
+source $S_q$ per H per second,
+\begin{align}
+ \dot N_q&=-\kappa_qN_q+S_q,\\
+ N_q(t)&=G_q(t,t_0)N_q(t_0)
+       +\int_{t_0}^tG_q(t,u)S_q(u)\,\dd u,\qquad
+ G_q(t,u)=\exp\!\left[-\int_u^t\kappa_q(v)\,\dd v\right].
+ \label{eq:retarded}
+\end{align}
+Every emitted cohort starts at its own birth time $u$. Assigning every
+photon the whole-step age changes absorption and heating even when the
+injected count and energy are correct. The REI transport splits
+characteristics at moving photoionization thresholds and retains the
+source-age integration of its declared approximation.\cite{repo,receiver}
+
+Substitution of \eqref{eq:retarded} into \eqref{eq:gamma} gives the
+retarded kernel
+\[
+ c n_{\HH}(t)\sigma_a(E_q(t))G_q(t,u).
+\]
+Its dependence on the
+intervening ionization and temperature history is physical memory.
+Once $n_a$ and $T_m$ respond to the same photons, this is a nonlinear
+history dependence, not a known linear kernel. A bolometric BASS output
+can drive a spectral REI source only after an explicitly declared spectral
+lift has supplied the missing energy dependence and its error. An assumed
+SED is a model input, not a reconstruction theorem. \st{D,O}
+
+\section{Energy exchange and the published native improvements}
+
+\subsection{A checkable radiation--matter first law}
+
+For a chosen binding-energy convention define
+\begin{equation}
+ \eps_{\rm bind}=\chi_{\HH}x_{\HH\mathrm{II}}+
+ f_{\He}\!\left[\chi_{\He I}x_{\He\mathrm{II}}+
+  (\chi_{\He I}+\chi_{\He II})x_{\He\mathrm{III}}\right].
+\end{equation}
+All terms here use the same energy unit. If $u_\gamma=n_{\HH}\eps_\gamma$
+and $\pi_\gamma^{ij}$ is the physical radiation anisotropic stress,
+the homogeneous photon work per H is
+\begin{equation}
+ \dot W_\gamma=H\eps_\gamma+
+    \frac{\sigma_{ij}\pi_\gamma^{ij}}{n_{\HH}},\qquad
+ \dot W_g=\frac{\Theta P_g}{n_{\HH}}.
+\end{equation}
+The photon expression follows by dividing
+$\dot u_\gamma+4Hu_\gamma+\sigma_{ij}\pi_\gamma^{ij}=Q_\gamma$
+by $n_{\HH}$ and using $\dot n_{\HH}=-3Hn_{\HH}$. It agrees with the
+sum of the energy derivatives in \eqref{eq:ray}. A finite-domain ledger
+then has residual
+\begin{equation}
+ \mathcal R_E=\eps_{\rm th}+\eps_{\rm bind}+\eps_\gamma
+ +E_{\rm esc}+W_g+W_\gamma-E_{\rm ext}-E_{\rm CMB}-E_{\rm initial}.
+ \label{eq:ledger}
+\end{equation}
+The sign of each work term follows its definition above; boundary escape,
+the prescribed source and the CMB reservoir remain explicit. A stationary
+closed-box limit sets those external terms to zero and leaves only
+internal energy exchange. \st{D}
+
+The integrated solver already records photon count, photon energy,
+thermal/binding exchange, work, escape and source contributions. Its
+opt-in ground-continuum path counts an internally emitted energy in both
+gross source and gross escape, then subtracts the same internal amount
+from each to obtain the physical external ledger. This preserves
+\eqref{eq:ledger} while assigning the photon once. A residual alone would
+not detect adding a balanced source/sink pair twice; event identities and
+individual exchange legs must also agree.\cite{receiver,rkte}
+
+The default Case-A gas provider, represented ground continuum,
+free--free photons and any future He charge-transfer contribution must
+therefore retain disjoint event ownership. The prior HeIII+HI charge-
+transfer comparison reports substantially different nominal rates and
+does not admit a photon-energy moment or a thermal source. It supplies
+no licence to turn an unresolved channel on. The legacy BASS\_CR,
+BASS\_HE and WU088\_HH concerns belong to the existing REI microphysics
+modules, rather than newly recreated repositories.\cite{receiver,repo}
+
+\subsection{Threshold remapping, time integration and thermal feedback}
+
+\begin{longtable}{L{0.22\linewidth}L{0.33\linewidth}L{0.36\linewidth}}
+\toprule
+Component & Pinned native or publication location & Meaning of the evidence\\
+\midrule
+\endhead
+Positive cells & \path{rust/rei_integrated/src/receiver_cells.rs}
+& Native mode 1 preserves unchanged quadrature labels; cell positivity
+and number/energy moments do not prove absorption convergence.\\
+Threshold bands & \path{upgrade/solver/threshold.patch}
+& Packaged mode 8 preserves old-time physical-band moments; keeps mode 1
+as its comparison and includes a forced point-fallback test.\\
+Independent time control & \path{upgrade/vigilode/rei_vigilode.patch}
+& Opt-in \path{vig-imex} uses the pinned VigilODE LU/residual routines
+and a distinct Compton update. It is not a default solver replacement.\\
+Thermal accounting & \path{upgrade/thermal/thermal_hook.rs.inc}
+& Records 17 signed increments from accepted native updates, including
+composition changes and expansion.\\
+HII cooling response & \path{upgrade/thermal/rkte_gaunt_table.rs.inc}
+& Changes the hydrogen bolometric free--free cooling coefficient and
+re-evolves gas/radiation; it is not full spectral free--free transport.\\
+\bottomrule
+\end{longtable}
+Paths beginning with \path{upgrade/} are relative to
+\path{research/igm_lya_reionization_20261202/}.
+The source pin and replay instructions belong to that package.\cite{pub}
+
+The original positive projection can move photons across an absorption
+edge while preserving a cell's $N$ and $U$. Mode 8 constrains each
+old-time threshold band separately. If a nonnegative quadrature cannot
+realize the required mean, a point carrier represents it; clipping would
+alter the constraint. This directly addresses the mechanism illustrated
+by \eqref{eq:counter}, but a finite band representation still needs
+receiver convergence inside each band. \st{D,I,P}
+
+The earlier native AX11 record reported remaining spectral failures.
+The later publication package resolves the active signed coordinates in
+its tested threshold and IMEX ladders and supplies matched stronger-source
+and warmer-IC comparisons. These statements concern the declared two
+backgrounds, grids, clocks and field floors. They do not close all shear
+families, spatial structure or atomic uncertainty. The warm-IC/shear
+double differences are all below their field floors; a relative
+convergence rate for that interaction is unmeasurable, not infinitely
+accurate. The source's strict active-response criterion remains a change
+below $10\%$, with fixed-$a$ fraction floor $10^{-7}$, electron floor
+$1.243904055128545\times10^{-7}$ and temperature floor $0.01\,\mathrm K$;
+the actual per-coordinate records govern both clocks.\cite{screen,pub}
+
+An integral Gaunt-factor correction tests a thermal coefficient. A full
+free--free spectral feedback calculation additionally needs the emitting
+and absorbing kernel on sufficient energy support. The prior local REI
+experiment explicitly found that a narrow represented band covered only
+part of the gross emission. Replacing the entire bolometric energy by
+that partial spectral integral manufactured heating. A consistent
+Kirchhoff relaxation,
+$f_{\rm new}=f_{\rm eq}+(f_{\rm old}-f_{\rm eq})e^{-\Delta\tau}$,
+is positive, but its finite-band energy and unrepresented tail still need
+an explicit ledger. Spectral emission and thermal cooling must not be
+added as independent copies of one exchange.\cite{receiver}
+
+\section{REC initial data and BASS receiver contracts}
+
+\subsection{An initial boundary is not a prescribed later history}
+
+The existing \path{DriverConfig} accepts initial HII, HeII, HeIII,
+temperature and a donor identity. A matched REC boundary is labelled
+\path{REC_HMLA_<donor SHA256>}; \path{run_owned.py} validates its
+scenario, inventory and initial values. REI then evolves its own gas and
+radiation: later donor samples do not drive the integrator. The original
+conditional AX01 initial state remains a legitimate separately labelled
+comparison and need not wait for a new REC run.\cite{runtime}
+
+The independent C2G donor is a declared H-only QSS-plus-temperature model
+with neutral helium, rather than a general independently evolved H/He
+recombination history. Supplied HyRec and Saha-derived states keep their
+own provider classes; the historical source-conditioned boundary is not
+activated merely by introducing the new schema.\cite{recboundary}
+
+At the shared boundary, the producer and consumer must agree on physical
+$n_{\HH}$, $n_{\He}$, fractions, $T_m$, energy convention and clock.
+Agreement of $x_e$ alone is insufficient: different helium inventories
+can produce the same electron fraction with different heat capacities.
+The existing \path{rec_plateau} diagnostic already exposes the difference
+between the REC helium/hydrogen mass ratio $3.97153$ and the AX08 value
+$4$ when these conventions are used. The repair is a declared common
+inventory or a physical-density conversion, not silently replacing the
+donor's $x_e$ normalization.\cite{repo}
+
+The proposed typed handoff adds a small explicit record around these
+existing APIs. Its mandatory semantics are producer commit and model;
+nuclear inventory; $a$ and the available proper-time reference with its
+origin, or an explicit absence of that reference; density and energy
+units; the three evolved ion fractions; $x_e$ per H; $T_m$ and
+$\eps_{\rm th}$; support endpoints; source/closure identifiers; and
+which fields are conditional. A radiation payload, when present, also
+needs its energy coordinate, physical angular measure, spectral support,
+normalization and boundary fluxes. The record is a planned interface;
+these fields are not asserted to exist in one current serialized schema.
+A time origin absent from a single slice is not inferred from that slice;
+any subsequent relative-clock conversion must use the actual shared background.
+\st{O}
+
+\subsection{Existing electron-history stitching}
+
+The native \path{bass_ionization.rs} already implements
+\path{merge}, \path{merge_with_physical_tail}, \path{Continuation}
+and \path{MergeReport}. Its BASS clock is
+\begin{equation}
+ \eta=\log\frac{1+z_{\rm emit}}{1+\bar z}=\log\frac{a}{a_{\rm emit}},
+ \qquad \dd\eta=H\,\dd t.
+ \label{eq:eta}
+\end{equation}
+This dimensionless e-fold coordinate is not conformal time. The history
+uses REC for $\bar z>z_{\rm high}$ and native REI on
+$z_{\rm low}\leq\bar z\leq z_{\rm high}$. The high boundary belongs
+to REI; the difference from REC interpolated there is reported, not
+smoothed away.\cite{repo}
+
+Below $z_{\rm low}$ the existing default continuation is a conditional
+tanh shape reaching $1+2f_{\He}$ today. It does not establish an
+astrophysical low-redshift source history. The alternative physical-tail
+API requires an exact shared endpoint, strictly decreasing mean redshift
+and coverage to $z=0$; it neither forces final ionization nor infers the
+source provenance from the rows. The new development plan reuses these
+owners and adds explicit tests for the typed boundaries. A missing
+physical tail leaves the total optical depth conditional; it does not
+prevent evaluation of the supported REI interval.\cite{repo}
+
+For a monotone observed-redshift branch the cold visibility density is
+\begin{equation}
+ g_z=\frac{c\sigma_Tn_e e^{-\tau}}
+ {(1+z_{\rm obs})[H+s(3\mu^2-1)]}.
+ \label{eq:visibility}
+\end{equation}
+This expression assumes the denominator is positive; more generally use
+the absolute Jacobian on each monotone branch. A turning point requires
+finite-bin or branch-resolved integration, not division by zero. The
+native finite-observer calculation uses an observer at $a=0.2$ and
+actual direction-dependent endpoints. Calling this a present-day full
+CMB prediction would change the observable.\cite{receiver,dossieriv}
+
+The publication's Lyman-$\alpha$ result is likewise a surviving direct
+beam through a prescribed IGM and cavity. Its finite-angle scattering
+control does not supply aperture-resolved transfer through the evolving
+patchy medium. BASS may consume the supported opacity history and
+compare a matched receiver, while a full observed spectrum requires its
+own source, scattering and aperture problem. This distinction is made
+explicit in the final baseline contact sheet.\cite{pub}
+
+\section{Memory, signed responses and the coupled adjoint}
+
+\subsection{What elimination of unresolved photons actually gives}
+
+For a frozen or linearized finite system, split retained variables $x$
+from omitted spectral variables $z$:
+\begin{equation}
+ \dot x=A_{xx}x+A_{xz}z+s_x,\qquad
+ \dot z=A_{zx}x+A_{zz}z+s_z.
+\end{equation}
+Let $U_{zz}(t,u)$ solve the homogeneous second equation. Direct
+substitution gives
+\begin{align}
+ \dot x(t)={}&A_{xx}(t)x(t)+s_x(t)
+ +A_{xz}(t)U_{zz}(t,t_0)z_0\nonumber\\
+ &+\int_{t_0}^t A_{xz}(t)U_{zz}(t,u)
+                 [A_{zx}(u)x(u)+s_z(u)]\,\dd u.
+ \label{eq:memory}
+\end{align}
+This is an exact identity under the stated finite linear hypotheses.
+Discarding the initial-slip and memory terms is an approximation with
+an observable-dependent error. It is not justified solely because the
+instantaneous radiation stress uses angular ranks at most two or because
+the cell representation preserves two spectral moments. \st{D}
+
+In the existing receiver experiment, a prescribed gas/geometry history
+gives per-step survival $A_j$ and integrated species count/heat kernel
+$K_j$. The reverse relation
+\begin{equation}
+ \lambda_j=K_j+A_j\lambda_{j+1}
+ \label{eq:reverse}
+\end{equation}
+has a prior forward/reverse agreement at the reported finite precision.
+It preserves cross terms in signed species combinations. It does not
+differentiate live chemistry, source allocation or adaptive compression.
+The successful late-window receiver compression and the unresolved
+whole-history experiment are separate evidence.\cite{receiver}
+
+For a signed receiver $R=\sum_a w_aR_a$, its squared norm is
+$\sum_{ab}w_aw_b\langle R_a,R_b\rangle$.
+Discarding $a\neq b$ terms changes the observable error, even when each
+individual species norm is positive. The REI transfer of this Gram
+identity concerns classical response vectors; it makes no additional
+quantum interpretation of the gas.\cite{receiver}
+
+\subsection{A goal derivative must include gas feedback and moving coordinates}
+
+Linearization of the complete discrete or continuous model about an
+accepted trajectory may be written
+\begin{equation}
+ M(t)\,\delta\dot y+K_{\rm eff}(t)\delta y=B(t)\delta\theta.
+\end{equation}
+The state $y$ includes the gas and represented spectrum.
+$K_{\rm eff}$ includes derivatives of state-dependent rates and, when
+present, state dependence of the mass matrix. For
+$\delta\mathcal J=\ell_T^T\delta y(T)+\int\ell^T\delta y\,\dd t$,
+integration by parts yields
+\begin{equation}
+ -\frac{\dd}{\dd t}(M^Tz)+K_{\rm eff}^Tz=\ell,
+ \qquad M^T(T)z(T)=\ell_T.
+ \label{eq:adjoint}
+\end{equation}
+The covector $q=M^Tz$ instead obeys
+$\dot q=K_{\rm eff}^TM^{-T}q-\ell$. Omitting $\dot M$ from the
+first form or adding it again to the second form gives the wrong
+equation. These are real-coordinate forms of the RKTE adjoint
+identity.\cite{rkte}
+
+For moving cells or threshold events the derivative also depends on
+the event time, interpolation and active support. A smooth fixed-topology
+test should precede any claim about an adaptive nonlinear adjoint.
+The planned comparison is a signed tangent/adjoint identity and a
+controlled finite perturbation of the same source/IC on the same physical
+clock. A frozen receiver test remains useful as its first limit, without
+being promoted to the full test. \st{D,O}
+
+\section{Seven development tasks and their executable order}
+
+The accompanying Korean plan and machine-readable node list use
+\path{REI.R1}--\path{REI.R7}. They coordinate work without replacing
+the original AX task IDs. The following order permits useful native
+work before cross-repository joins.
+
+\begin{longtable}{L{0.08\linewidth}L{0.43\linewidth}L{0.40\linewidth}}
+\toprule
+Node & Deliverable & Necessary predecessors and scientific scope\\
+\midrule
+\endhead
+R1 & Reproduce the published threshold/IMEX path; adopt opt-in changes
+with unchanged baseline controls. & REI source and packaged patches
+only. Existing smoke then needed refinements; no BASS or REC barrier.\\
+R2 & Bind the existing gas and electron-history APIs to the shared
+typed boundary; run narrow local contract tests. & Current REI API and
+agreed schema. Runs beside R1 and REC preparation.\\
+R3 & Consume a physically matched REC initial state and retain the
+conditional-IC control. & R2 and a valid REC donor. Only the initial
+boundary is imported.\\
+R4 & Extend the explicit spectral exchange ledger and opt-in feedback,
+including support and source-age errors. & R1; matching source and
+provider domains. BASS bolometric output is insufficient input.\\
+R5 & Export supported REI histories to BASS and compare matched optical
+receivers. & R3 and a compatible BASS consumer; conditional-only
+receiver development may proceed from existing native fixtures.\\
+R6 & Extend memory/receiver compression and the adjoint from frozen
+history to the declared live coupled system. & R1 and the chosen R4
+feedback contract; retain a held-out direct comparison.\\
+R7 & Close only justified original AX11--AX16 obligations and prepare
+the associated abundance/thermal publication products. & R1 for the
+baseline numerical comparison; optional new-physics results need their
+own R4/R6 evidence. The original goal does not wait for full CMB.\\
+\bottomrule
+\end{longtable}
+
+The first cheap executable interface check is
+\begin{quote}\small\ttfamily
+cargo test --manifest-path rust/rei\_microphysics/Cargo.toml \textbackslash\\
+--lib bass\_ionization::tests
+\end{quote}
+It addresses existing local stitching semantics, not AX11 physical
+convergence. Publication-patch reproduction uses the supplied
+\path{upgrade/vigilode/reproduce.py} with a new output directory and
+\path{--suite smoke}; the full recorded suite is a later bounded
+calculation. Package requirements and raw outputs remain attached to
+that execution. No new run is asserted here.\cite{pub}
+
+The original active signed-response floors, local conservation criteria
+and domain checks remain where their source defines them. The
+$10^{-12}$ screen energy criterion is not a universal tolerance for
+every photon/gas ledger, and empirical refinement is not an interval
+certificate. CPU Rust owns the current proper-time trajectory and
+acceptance; independent cases can execute concurrently. Any GPU path
+must first reproduce the same declared operator and event sums before
+it can substitute for that owner. It is an optional acceleration task,
+not a prerequisite for this coordination.\cite{screen,runtime}
+
+At each join, the next calculation follows a finite decision: accept the
+scoped result, repair the concrete discrepancy, or retain the unsupported
+claim as open. A transport improvement does not certify a different
+atomic model; a correct typed adapter does not certify the donor
+cosmology; a plotting replay does not rerun the solver. The useful
+outcome is a traceable path from the same physical source and conserved
+events to ion fractions, temperature and a specified observable, with
+each numerical and physical approximation visible at the point where
+it enters.
+
+\begin{thebibliography}{10}
+\bibitem{repo} REI\_Bianchi repository, baseline
+\path{0fbf72b0accc513b4863496e03662475c4302678},
+\url{https://github.com/cosmosapjw-quantum/rei_bianchi/tree/0fbf72b0accc513b4863496e03662475c4302678}.
+Native consumers: \path{rust/rei_integrated/src/{transport,receiver_cells,atomic_feedback}.rs}
+and \path{rust/rei_microphysics/src/{igm_state,bass_ionization,axbi_rates,axbi_sources}.rs}.
+\bibitem{pub} REI publication package at the same baseline,
+\path{research/igm_lya_reionization_20261202/upgrade/RESEARCH_STATUS.md},
+\path{solver/README.md}, \path{vigilode/README.md},
+\path{thermal/README.md} and \path{paper/contact_sample.tex};
+paths after the first are relative to \path{upgrade/} (3 December 2026).
+\bibitem{dag} REI original AX programme evidence view,
+\path{research/rei_igm_sync_20261116/GOAL_DAG.json};
+original DAG commit \path{1865fcec018ba0d2478321c9c2fac39490669697}.
+\bibitem{runtime} REI,
+\path{docs/REI_RUNTIME_OWNERSHIP.md} and
+\path{research/r118c2g_owned_history/run_owned.py}, at the pinned baseline.
+\bibitem{recboundary} REC\_Bianchi,
+\path{docs/REC_REI_INDEPENDENT_BOUNDARY.md} and
+\path{docs/REC_RUNTIME_OWNERSHIP.md}, source baseline
+\path{72ff20db50548eb7b2717eecc57ab0bd220b98fc};
+\url{https://github.com/cosmosapjw-quantum/rec_bianchi/tree/72ff20db50548eb7b2717eecc57ab0bd220b98fc}.
+\bibitem{receiver} REI,
+\path{research/rei_receiver_cells_20261202/REPORT.md}, at the pinned baseline.
+\bibitem{screen} REI,
+\path{research/rei_ax11_screen_20261202/METHOD.md}, at the pinned baseline;
+its earlier unresolved spectral result is retained beside the later
+publication-package comparison.
+\bibitem{rkte} RKTE--BHIF integrated research edition (5 December 2026),
+Sections 6 and 11; \path{editorial/bhif.tex},
+\path{tex/bhif/F11_error_protocol.tex}; BASS Dossier XIII and
+\path{THEORY_TRANSFER_REQUIREMENTS.json} specify the transfer identity.
+\bibitem{dossieriv} BASS Research Dossier IV,
+\emph{Reionization and Nonthermal Matter: Abundances, spectra, thermal
+evolution and observations} (14 October 2026), Sections 1--2.
+\bibitem{friedrich} M. M. Friedrich, G. Mellema, I. T. Iliev and
+P. R. Shapiro, \emph{Radiative transfer of energetic photons: X-rays and
+helium ionization in C2-Ray}, Mon. Not. R. Astron. Soc. \textbf{421},
+2232--2250 (2012), \url{https://doi.org/10.1111/j.1365-2966.2012.20449.x},
+\url{https://arxiv.org/abs/1201.0602}.
+\end{thebibliography}
+\end{document}

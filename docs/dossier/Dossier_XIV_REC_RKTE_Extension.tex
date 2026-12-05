@@ -1,0 +1,634 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\numberwithin{equation}{section}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\emergencystretch}{2em}
+\title{REC\_BIANCHI Research Dossier XIV\\[4pt]
+\large RKTE reaction, radiation and history contracts\\
+for joint BASS--REC--REI development}
+\author{REC\_BIANCHI research programme}
+\date{5 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We specialize the RKTE--BHIF transport structure to the existing independent
+REC\_BIANCHI recombination programme. The specialization retains the native
+atomic source owners and distinguishes material proper time from the photon
+ray clock, proper abundances from normal-frame densities, and spectral
+photoionization from bolometric readout. Positive capture measures give a
+conditional thermal susceptibility identity; finite angular absorption gives
+a contraction result whose scope does not include pointwise positivity.
+Accepted causal history and a variable-mass adjoint supply distinct obligations
+for forward evolution and goal error. These statements connect to actual native
+paths, historical source data and eight planned development tasks. The current
+hydrogen-only and prescribed-geometry results remain bounded research evidence.
+No original owner-swap obligation or full hydrogen--helium, all-Bianchi, or
+Einstein--Boltzmann production claim is closed by this dossier.
+\end{abstract}
+\tableofcontents
+
+\section{Authority, scope and source ownership}
+\label{sec:authority}
+
+The scientific planning baseline is
+\path{research/rec-thermal-twopath-20261202}, commit
+\path{72ff20db50548eb7b2717eecc57ab0bd220b98fc}, tree
+\path{c6397aa3a878236db5ab64899cce0c97cf789969}.
+It contains twenty commits after the independent native predecessor
+\path{946199bfb2fbc536779f9a946d721757d87df6eb}.
+The thermal research record, its original-DAG delta and the runtime-ownership
+document are the immediate authorities \cite{Thermal,Autonomous,Runtime}.
+The original
+\path{PR-05C2C1B2B1E1C} remains
+\path{PARTIAL_ADVANCE_NOT_ADMITTED}; its completed-node delta remains zero.
+The old v0.75 lead text records the physical owner conflict, but does not
+describe all later independent native work.
+
+The separate R160 donor, commit
+\path{f8edced996c12efa2084ba36af3b7858a038fdee}, adds a
+\texttt{--columns z} option to \path{rec_early_history.rs}.
+It is divergent and is not part of the selected baseline.
+The baseline exporter joins a supplied history to an early Saha solution and
+writes an e-fold clock and $x_e$ per hydrogen nucleus.
+An isolated export port may be useful, but cannot transform a supplied-history
+provider into independent native evolution.
+
+The theory donors are the atomic-process Dossier III \cite{AtomicDossier}
+and the RKTE--BHIF final edition of 5 December 2026 \cite{RKTE}.
+The latter has PDF SHA-256
+\path{c27921611236c10444b1df956643af1a16df671232e0273ca8a83f132ecadf62}.
+The effective multilevel-atom separation of atomic rates and cosmological
+evolution is a literature input \cite{EMLA,HyRec}; the particular native
+implementation and its qualification remain REC responsibilities.
+
+We distinguish \st{D} derived identities with explicit hypotheses,
+\st{L} literature-supported inputs, \st{N} historical finite numerical evidence,
+\st{V} previously recorded implementation checks, and \st{P} planned work.
+No new numerical physics campaign is reported here.
+
+The independent-runtime requirement permits immutable, source-identified
+atomic constants and rate tables. Production populations, temperature,
+radiation, initial data and boundary data are evolved by REC.
+A supplied geometric background is a physical input.
+A HyRec executable, a C/FFI reference solve or a sampled $x_e/T_m$ history is an
+optional comparator, not the native production owner \cite{Runtime}.
+The latest native autonomous module contains 313 population variables and
+314 outgoing history channels, a hydrogen-only atom and prescribed geometry.
+The separate reduced \texttt{rec\_owned\_history} binary covers
+$900\le z_{\rm end}<z_{\rm start}\le1600$,
+$|\sigma/H_{\rm FLRW,start}|\le0.02$, neutral helium and an LRS-I background.
+These are distinct capabilities.
+
+\section{Conventions and reacting matter}
+\label{sec:reaction}
+
+\subsection{Physical clocks and proper densities}
+
+Use signature $(-,+,+,+)$ and dimensionless unit four-velocities
+$n^an_a=u^au_a=-1$, with $x^0=ct$.
+Here $n^a$ is the normal observer and $u^a$ the material velocity.
+Set
+\begin{equation}
+ u^a=\gamma(n^a+\beta^i e_i{}^a),\qquad
+ \gamma=(1-|\boldsymbol\beta|^2)^{-1/2},\qquad
+ \Theta_u=c\nabla_a u^a .
+ \label{eq:velocity}
+\end{equation}
+The material derivative is $\dot X=c u^a\nabla_aX$ and
+$\Theta_u$ has units $\mathrm{s}^{-1}$. Number densities $n_s$ below are
+proper densities in $\mathrm{m}^{-3}$. For reactions with stoichiometric
+coefficients $\nu_{sr}$ and signed net rates
+$\mathcal R_r$ in $\mathrm{m}^{-3}\mathrm{s}^{-1}$,
+\begin{equation}
+ c\nabla_a(n_su^a)=\dot n_s+\Theta_u n_s
+    =R_s,\qquad R_s=\sum_r\nu_{sr}\mathcal R_r .
+ \label{eq:species}
+\end{equation}
+The radiation and thermal channels must use the same reaction occurrence.
+
+In a homogeneous normal-time chart with unit lapse, the spatial derivative
+of a scalar vanishes. Thus
+\begin{equation}
+ \frac{\dd n_s}{\dd t}
+       =\frac{R_s-\Theta_u n_s}{\gamma}.
+ \label{eq:scalarclock}
+\end{equation}
+This is the actual contract of
+\path{frame.rs::MaterialVelocity::scalar_source_normal_time}.
+It does not assert $\Theta_u=3H$ or $\Theta_u=3\gamma H$ for arbitrary tilt.
+Those equalities require additional kinematic conditions.
+When hydrogen nuclei share $u^a$ and have no nuclear source,
+$n_H$ satisfies \eqref{eq:species} with $R_H=0$, and
+\begin{equation}
+ x_s=\frac{n_s}{n_H},\qquad
+ \frac{\dd x_s}{\dd t}=\frac{R_s}{\gamma n_H}.
+ \label{eq:fractionclock}
+\end{equation}
+Relative species drifts or diffusion require additional fluxes and are not
+covered by this homogeneous single-material formula.
+
+The e-fold chart is $N=\ln(a/a_{\rm ref})$, $\dd N=H\,\dd t$.
+The conformal clock instead obeys $\dd\eta_{\rm conf}=\dd t/a$.
+The name \texttt{eta} in an exported file does not establish the second meaning.
+The baseline early exporter uses the first.
+Division by $H$ is valid only on a supported chart with $H\ne0$.
+At recollapse the local rates remain regular; a qualified time or
+D-normalized formulation must replace the singular e-fold chart.
+
+\subsection{Composition and exact source identities}
+
+Let $f_{\rm He}=n_{\rm He}/n_H$, and use helium charge fractions
+$y_{\rm HeII},y_{\rm HeIII}$ per helium nucleus. Charge neutrality is
+\begin{equation}
+ x_e=x_{\rm HII}
+        +f_{\rm He}(y_{\rm HeII}+2y_{\rm HeIII}).
+ \label{eq:charge}
+\end{equation}
+If helium fractions are stored per H instead, omit the extra $f_{\rm He}$.
+Given a mass fraction $Y_{\rm He}$, the conversion is
+$f_{\rm He}=Y_{\rm He}m_H/[(1-Y_{\rm He})m_{\rm He}]$ under a two-nucleus
+inventory. The chosen nuclear masses are part of the input.
+
+The native research already found a meaningful normalization mismatch:
+classical and native $n_{H0}$ were respectively
+$0.18971712352134673$ and $0.18998716926412007\ \mathrm{m}^{-3}$, while
+$f_{\rm He}$ was $0.08188416223421702$ and $0.08170738009237702$.
+These numbers explain why matching nominal cosmological labels alone is
+insufficient \cite{Autonomous}. They are not interchangeable constants.
+
+For closed elementary reactions the stoichiometric identities are
+\begin{equation}
+ \sum_s A_sR_s=0,\qquad \sum_s Z_sR_s=0,
+ \qquad Q_\gamma^a+Q_{\rm matter}^a=0,
+ \label{eq:conservation}
+\end{equation}
+where $A_s$ counts the relevant conserved nucleus and $Z_s$ charge.
+Binding energy, gas heat, photons and any retained nonthermal electrons
+must all be present in the last identity. A prescribed bath is an external
+reservoir until its opposite source is evolved. A vanishing total residual
+does not detect two identical copies of an already balanced event;
+the ledger therefore needs process identity and each exchange leg.
+
+\section{Spectral radiation and material-frame reaction rates}
+\label{sec:spectrum}
+
+\subsection{Why the spectral source is indispensable}
+
+Let $I_E(E,\omega)$ be specific energy intensity per photon energy in the
+material frame, with $E$ measured in joules in this subsection.
+For a rest-frame photoionization cross section $\sigma_s(E)$ and threshold
+$\chi_s$, the per-target rate and volumetric excess-energy rate are
+\begin{align}
+ \Gamma_s&=\int\dd\omega\int_{\chi_s}^{\infty}
+                   \frac{\sigma_s(E) I_E(E,\omega)}{E}\,\dd E,
+ \label{eq:photo}\\
+ \mathcal H_s&=n_s\int\dd\omega\int_{\chi_s}^{\infty}
+       \frac{\sigma_s(E)I_E(E,\omega)}{E}(E-\chi_s)\,\dd E .
+ \label{eq:heat}
+\end{align}
+Their units are $\mathrm{s}^{-1}$ and
+$\mathrm{J\,m}^{-3}\mathrm{s}^{-1}$.
+Equation \eqref{eq:heat} is an excess-electron source. Identifying it with
+immediate thermal heat additionally assumes prompt local deposition.
+A retained nonthermal electron distribution requires its own evolution.
+
+Bolometric angular brightness integrates $I_E$ over $E$.
+Its weighting is not the weighting in \eqref{eq:photo} or \eqref{eq:heat}.
+Even at zero tilt, two positive spectra with equal integrated intensity may
+lie on opposite sides of a threshold and have different reaction rates.
+A spectrum shape, sufficiently resolved groups, or explicitly qualified
+spectral moments are therefore needed. Replacing the radiation field by one
+bolometric $J$ is a closure assumption, not a consequence of RKTE.
+
+\subsection{Doppler, collision clock and line Jacobian}
+
+For a normal-frame photon direction $\omega_N$,
+\begin{equation}
+ D=\gamma(1-\boldsymbol\beta\cdot\omega_N)>0,\qquad
+ E_u=D E_N,\qquad
+ \dd\omega_u=D^{-2}\dd\omega_N,\qquad
+ I_{E,u}=D^3I_{E,N}.
+ \label{eq:doppler}
+\end{equation}
+The intensity law applies at corresponding energies and directions.
+Changing variables in \eqref{eq:photo} gives a $D$-weighted integrand.
+For an absorbing ray crossing material with proper target density $n_s$,
+the normal-time attenuation coefficient is
+\begin{equation}
+ \kappa_{N,s}=c\,n_sD\,\sigma_s(D E_N).
+ \label{eq:opacity}
+\end{equation}
+Its units are $\mathrm{s}^{-1}$. The ray factor $D$ differs from
+the homogeneous species factor $1/\gamma$ in \eqref{eq:scalarclock}.
+For a sharp line,
+$\delta(D E_N-E_\star)=D^{-1}\delta(E_N-E_\star/D)$.
+This extra delta Jacobian occurs once, after the smooth collision-clock
+conversion; it is not a second generic clock factor.
+
+These operations already have separate native methods in
+\path{MaterialVelocity} and \path{MaterialRay}.
+The test
+\path{ray_and_worldline_factors_scale_distinct_sources}
+uses $\beta=0.6$ to distinguish the two factors.
+A material four-force must likewise be transformed as the full signed
+four-vector, not as energy alone. The existing
+\path{signed_four_vectors_roundtrip_preserve_metric_and_balance}
+test uses this distinction.
+
+\section{Native source matching and positive thermal measures}
+\label{sec:source}
+
+The effective multilevel-atom method separates expensive internal atomic
+network calculations from cosmological evolution \cite{EMLA}.
+At fixed radiation temperature, radiative cascade probabilities in the
+specified QSS model are independent of the electron temperature.
+This is the premise used in the existing REC thermal comparison; it is not
+valid for an arbitrarily distorted, dynamically coupled radiation bath.
+
+\begin{proposition}[Fixed-bath successful capture susceptibility]\st{D}
+Fix a finite atomic model, radiation bath and successful-capture channel $i$.
+Suppose its nonnegative energy measure $W_i$ is independent of $T_m$ and
+has the required finite exponential moments on an open temperature interval.
+For a Maxwellian nonrelativistic electron gas, let
+\begin{equation}
+ Z_i(\beta_T)=T_m^{3/2}\alpha_i(T_m)
+     =C_i\int_0^\infty e^{-\beta_T E}W_i(\dd E),
+ \qquad \beta_T=(k_BT_m)^{-1},
+ \label{eq:laplace}
+\end{equation}
+with $C_i$ independent of $T_m$.
+Assume $0<Z_i<\infty$ on this interval, so the logarithm and normalized
+capture measure exist. Then
+\begin{align}
+ \frac{\dd\ln Z_i}{\dd\beta_T}&=-\langle E\rangle_i,&
+ \frac{\dd^2\ln Z_i}{\dd\beta_T^2}&=\Var_i(E),\label{eq:variance}\\
+ \frac{\dd\langle E\rangle_i}{\dd T_m}
+     &=\frac{\Var_i(E)}{k_BT_m^2},&
+ \frac{\dd\ln\alpha_i}{\dd\ln T_m}
+     &=-\frac32+\frac{\langle E\rangle_i}{k_BT_m}.
+ \label{eq:thermalderivative}
+\end{align}
+\end{proposition}
+\begin{proof}
+Normalize $e^{-\beta_TE}W_i$ by its integral and differentiate under the
+integral. The first derivative of $\ln Z_i$ is its negative first moment.
+Differentiating the normalized first moment gives minus its variance.
+Finally $\dd\beta_T/\dd T_m=-1/(k_BT_m^2)$ and
+$\ln\alpha_i=\ln Z_i-\tfrac32\ln T_m$.
+\end{proof}
+
+One may use eV and $k_B$ in $\mathrm{eV/K}$ consistently in these formulas.
+Then $\dd\langle E\rangle_i/\dd T_m$ has units eV/K.
+The original table supplies $\alpha$ in $\mathrm{cm}^3/\mathrm{s}$,
+whereas the microscopic finite atom uses $\mathrm{m}^3/\mathrm{s}$:
+the multiplier is exactly $10^{-6}$.
+Its energy rate is in $\mathrm{eV\,m}^3/\mathrm{s}$.
+
+The proof fails for a signed net return, and varying $T_r$ changes $W_i$.
+The canonical comparison has the recorded domain $T_m/T_r\le1$.
+The existing finite-shell return is a separate signed quantity.
+At $N_{\rm shell}=48$ and 192 Laguerre nodes, the two recorded successful
+capture differences from the canonical bath are $-1.94962\%$ and
+$-2.76610\%$ \st{N}. They cannot be relabelled as angular truncation error
+or removed by tuning a closure \cite{Thermal}.
+
+The latest 281/561-node native comparison uses identical initial gas and
+clock vectors, but changes both mesh and central graph grouping.
+After 1150 updates it reports endpoint differences
+$\Delta x_e=7.355916475\times10^{-6}$ and
+$\Delta T_m=5.578893251\times10^{-6}\ \mathrm K$.
+The maximum temperature difference is $6.779805553\times10^{-4}\ \mathrm K$.
+These are finite configuration differences, not separated time-step errors
+or an infinite-shell bound. Source-matched $N=40/48$ or higher live trajectories
+remain planned.
+
+\section{Angular closure, contraction and physical error}
+\label{sec:closure}
+
+Consider a fixed neutral-H proper-density column $N_H$ in $\mathrm{m}^{-2}$,
+normal-frame photon energy $E_0$, and constant speed $\beta$ along the polar
+axis. Here $N_H=n_Hc\Delta t$ uses the normal-time flight interval and the
+proper target density; it is not a second Doppler-transformed path length. Let
+\begin{equation}
+ a(\mu)=N_HD(\mu)\sigma_H(D(\mu)E_0),\quad
+ D(\mu)=\gamma(1-\beta\mu),\qquad
+ f(1,\mu)=e^{-a(\mu)}f_0(\mu).
+ \label{eq:directional}
+\end{equation}
+This bounded local cell has no emission or scattering.
+For $p_\ell=\sqrt{2\ell+1}P_\ell$ orthonormal in
+$\langle g,h\rangle=\tfrac12\int_{-1}^1\bar g h\,\dd\mu$, define
+\begin{equation}
+ A_{\ell j}=\langle p_\ell,a p_j\rangle,\qquad
+ \frac{\dd y}{\dd s}=-Ay,\quad 0\le s\le1.
+ \label{eq:angularmatrix}
+\end{equation}
+
+\begin{proposition}[Finite Galerkin absorption]\st{D}
+For nonnegative measurable $a$ whose finite matrix entries exist,
+$A=A^\dagger\ge0$ and
+$\|e^{-sA}y_0\|_2\le\|y_0\|_2$ for $s\ge0$.
+\end{proposition}
+\begin{proof}
+$y^\dagger Ay=\langle\sum_\ell y_\ell p_\ell,
+a\sum_jy_jp_j\rangle\ge0$.
+Hence $\dd\|y\|_2^2/\dd s=-2y^\dagger Ay\le0$.
+\end{proof}
+
+Pointwise positivity follows for the exact multiplier
+$e^{-sa}f_0$ when $f_0\ge0$.
+It does not follow from the finite matrix norm inequality.
+At $\beta=0$, $A=aI$ and all represented modes decay by the same factor.
+At nonzero $\beta$, a threshold can divide the direction sphere.
+Quadrature must split at the actual material-frame crossing, and the case
+$\beta=0$ must not be implemented through division by $\beta$.
+
+The recorded smooth 20 eV, $\beta=0.1$ experiment approaches roundoff by
+$\ell_{\max}=8$ for its monopole. In contrast the 13.7 eV,
+$\beta=0.02$ threshold case retains an absolute monopole discrepancy
+$0.00631$ on a signal $0.29375$ at $\ell_{\max}=48$ \st{N}.
+The source already contains counterexample tests for exactly transparent
+opacity at enormous finite column and for exactly threshold photons with
+$\beta=\pm10^{-20}$ \st{V}. These tests must survive future adapters.
+
+A useful closure error split is obtained with a physical projection $P$:
+\begin{equation}
+ f-\widetilde f_L=(I-P)f+(Pf-f_L)+(f_L-\widetilde f_L).
+ \label{eq:errorsplit}
+\end{equation}
+The terms respectively describe unresolved content, retained dynamics and
+reconstruction or numerical error. Source mismatch, atomic truncation,
+time integration and detector tails require their own entries.
+Small conserved-quantity residuals or agreement of two cutoffs are not
+general upper bounds on \eqref{eq:errorsplit}.
+
+\section{Causal history and the scope of response}
+\label{sec:memory}
+
+An eliminated radiation or cascade subsystem generally leaves a memory term,
+schematically
+\begin{equation}
+ \dot x(t)=F(x(t),t)+
+       \int_{t_0}^{t}K(t,s;x)\,S(x(s),s)\,\dd s+I_{\rm hist}(t).
+ \label{eq:memory}
+\end{equation}
+The initial-history term represents times before $t_0$ and boundary injection.
+Setting it to zero is a physical initialization choice.
+A positive delay measure for emitted photons can coexist with a signed detector
+or receiver. Positivity of one does not imply positivity of every response.
+
+The native history module exposes
+\path{actual_memory_audit}, \path{memory_audit} and
+\path{positive_history}; the solver exposes \path{local_response_audit}.
+The latter differentiates a local implicit response while old accepted history
+is fixed. A derivative of the complete trajectory must also differentiate
+all earlier accepted states and their source weights.
+The known zero-preparation refusal and finite-preparation dependence remain
+scientific evidence, not errors to hide with an undeclared bath.
+
+Accepted history is transactional: trial steps do not append physical memory;
+accepted steps append once; rejection, event rollback and restart preserve the
+same source/clock identity. A full JVP must specify whether an interpolation
+stencil and an event branch are fixed. At a branch change a piecewise derivative
+or a separately justified sensitivity is needed.
+A memory-free closure additionally requires an output-specific remainder
+estimate on a stated time interval. A fast kernel is not such an estimate.
+
+\section{Goal adjoint: finite identity and conditional bound}
+\label{sec:adjoint}
+
+For a supported finite trajectory or a properly linearized error equation,
+write
+\begin{equation}
+ M(t)\dot e+K(t)e=r,\qquad
+ \Delta J=\ell_T^\dagger e(T)+
+                  \int_0^T\ell^\dagger e\,\dd t .
+ \label{eq:error}
+\end{equation}
+Here $M$ is the actual weak clock/mass matrix; it is not an atomic rest mass.
+A singular DAE mass matrix requires a constrained formulation, not an
+unjustified inverse. Assume sufficient regularity for the following pairing.
+
+\begin{proposition}[Variable-mass finite-system goal identity]\st{D}
+If
+\begin{equation}
+ -\frac{\dd}{\dd t}(M^\dagger z)+K^\dagger z=\ell,\qquad
+ M(T)^\dagger z(T)=\ell_T,
+ \label{eq:adjoint}
+\end{equation}
+then
+\begin{equation}
+ \Delta J=z(0)^\dagger M(0)e(0)+
+                      \int_0^T z^\dagger r\,\dd t .
+ \label{eq:goalidentity}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The product rule and \eqref{eq:adjoint} give
+$\dd(z^\dagger Me)/\dd t=-\ell^\dagger e+z^\dagger r$.
+Integrate and apply the terminal condition.
+\end{proof}
+
+When $M$ is invertible, $q=M^\dagger z$ satisfies
+$\dot q=K^\dagger M^{-\dagger}q-\ell$.
+There is no additional $\dot M$ term in that covector equation.
+In the $z$ equation, however,
+$M^\dagger\dot z=(K^\dagger-\dot M^\dagger)z-\ell$.
+The distinction matters when clocks or bases vary \cite{RKTE}.
+
+A positive Gram matrix $G$ gives the conditional estimate
+\begin{equation}
+ |\Delta J|\le
+ \|q(0)\|_{G(0)^{-1}}\|e(0)\|_{G(0)}
+ +\int_0^T\|z\|_G\|r\|_{G^{-1}}\,\dd t.
+ \label{eq:bound}
+\end{equation}
+For dimensionless $M,G$, all terms have the goal units $[J]$ when
+$[z]=[J]/[e]$ and $[r]=[e]/\mathrm s$.
+A numerical evaluation is an estimator until adjoint, residual and quadrature
+uncertainty are controlled. A continuum claim needs the finite-reference,
+source, projection, history and detector-tail errors as well.
+For nonlinear equations the actual mean-value or linearized operator and
+remainder must replace an unrelated toy system.
+The frozen-history local test is therefore neither a full discrete adjoint
+test nor a continuum certificate.
+
+\section{Non-overlapping owner replacement and tri-repo exchange}
+\label{sec:owners}
+
+The original split-domain problem is concrete.
+Canonical point spikes 136--143 lie in the COM interior; the diffusion
+crossings are $(135,136)$ and $(143,144)$.
+About 98 percent of the recorded $A_{\rm up}/A_{\rm dn}$ rate mass lies in
+that support. Adding a full native operator to the COM interior duplicates
+physical owners \cite{SplitPlan,Roadmap}. The required partition is
+native exterior, COM interior and a single interface owner.
+
+No legacy term may be disabled until the same qualified change supplies the
+replacement residual, analytic JVP, number/energy/four-force ledger, restart,
+primitive/direct/Schur parity, interface-off parity and FLRW-limit parity.
+Pure representation crossing has zero atom source and opposite photon number
+and transported-energy entries on the two sides.
+The opt-in autonomous research implementation is useful evidence toward this
+gate, not automatic admission of the entire original macro.
+
+The joint programme should exchange capabilities, not ambiguous arrays.
+A background payload identifies geometry, observer/frame, clock, density
+normalization, validity interval and source commit.
+A thermochemistry payload identifies $x_e$ convention, $T_b$, composition,
+atomic model, initial history, provider class and actual support.
+An angle/frequency radiation payload additionally identifies measure,
+energy bins or basis, normalization, thresholds and detectors.
+
+The historical
+\path{schemas/rec_primordial_rei_boundary_v1.schema.json}
+is specifically an original-HyRec FLRW $z=20$, $q/H=0$ comparison.
+It locks a scenario and source archive, records different source/target helium
+inventories, and has activation disabled. It must remain unchanged.
+The independent C2G donor instead supplies an H-only QSS HMLA+$T_m$ state with
+neutral He and the REI AX01 proton-mass H/4He inventory; REI consumes an
+initial slice, while REC retains its history provenance \cite{Boundary}.
+A new generic exchange schema is a separate BASS-coordinated contract.
+
+REC owns recombination evolution and its radiation sources.
+BASS supplies an explicitly admitted background and consumes qualified feedback.
+REI owns its later source-driven ionization and thermal evolution.
+A round trip through their files validates only the supported exchange.
+It cannot establish self-consistent Einstein feedback or full CMB inference
+without the corresponding actual evolution and observables.
+
+\section{Coverage and planned development}
+\label{sec:plan}
+
+All new tasks below are \st{P}. They preserve existing scientific tolerances.
+Commands, inputs, owned paths and completion predicates are specified in
+\path{docs/plans/2026-12-05-rkte-co-development.md}.
+The first wave does not await the full BASS solver.
+
+\begin{longtable}{L{1.6cm}L{3.1cm}L{10.2cm}}
+\toprule
+Task & Prerequisites & Scientific deliverable and admission boundary\\
+\midrule
+\endhead
+REC.R1 & none &
+Fix source/provider authority and qualify the separate R160 export donor.
+Preserve supplied-history versus independently evolved provenance.\\
+REC.R2 & R1 &
+Implement proper-density, composition, clock and background exchange adapters.
+Preserve the historical disabled boundary schema.\\
+REC.R3 & none &
+Match atomic capture and heat sources; separate shell, quadrature, interpolation
+and graph errors; retain exact exterior/interior ownership.\\
+REC.R4 & R2, R3 &
+Qualify spectral/angular closure at finite tilt, with threshold and high-mode
+negative controls and independent directional readout.\\
+REC.R5 & R2, R3 &
+Connect accepted causal memory, actual residual JVP, append/reject/rollback
+and restart; keep initial history explicit.\\
+REC.R6 & R4, R5 &
+Build a full finite-trajectory goal adjoint and an honest error budget.
+A continuum bound is a separate claim.\\
+REC.R7 & R3, R4, R5 &
+Qualify a single-owner coupled residual and one bounded BASS/REI exchange.
+Forward admission does not universally wait for R6.\\
+REC.R8 & R6, R7 &
+Extend dynamic H/He and geometry coverage, respecting the original FLRW,
+II, class-B, exceptional VI$_{-1/9}$ and all-11/IX progression.\\
+\bottomrule
+\end{longtable}
+
+Saha H/He equilibrium, LTE helium continuum tracers, neutral-He hydrogen
+evolution and full time-dependent He I/II/III feedback are different
+capabilities. Existing local frame and threshold tests do not establish all
+Bianchi families. Curved or class-B geometry needs its actual characteristic,
+constraints, domain and measure. A homogeneous local atomic rate receives
+geometry through physical radiation and state evolution; it is not changed
+merely by a Bianchi label.
+
+Performance work retains the admitted numerical precision, source identity,
+reduction semantics and tolerances. CPU/GPU or language changes need measured
+same-input correctness and performance; neither this dossier nor successful
+typesetting changes an execution backend or a physics owner.
+A task is complete only for its named source, domain, comparator and goal.
+The original all-Bianchi and coupled H/He objectives remain active.
+
+\begin{thebibliography}{99}
+\bibitem{RKTE}
+RKTE--BHIF research programme,
+\emph{Final REVTeX research edition}, 5 December 2026.
+Common transport contracts: Sections 6 and 11;
+\path{editorial/bhif.tex};
+goal identity and error protocol:
+\path{tex/bhif/F11_error_protocol.tex}, Eqs.\ (11.99)--(11.109).
+PDF identity is given in Section~\ref{sec:authority}.
+
+\bibitem{AtomicDossier}
+BASS research programme,
+\emph{Dossier III: Atomic Processes and Collisional Ionization},
+14 October 2026, Sections 1.4--1.12 and 2.7--2.10.
+The original PDF is retained as a source; this volume does not replace it.
+
+\bibitem{EMLA}
+Y. Ali-Ha\"imoud and C. M. Hirata,
+\emph{Ultrafast effective multi-level atom method for primordial hydrogen
+recombination}, Phys.\ Rev.\ D \textbf{82}, 063521 (2010),
+\href{https://arxiv.org/abs/1006.1355}{arXiv:1006.1355v2},
+\href{https://doi.org/10.1103/PhysRevD.82.063521}
+{doi:10.1103/PhysRevD.82.063521}.
+The fixed-bath success-probability specialization used here is identified
+in the REC thermal source record.
+
+\bibitem{HyRec}
+Y. Ali-Ha\"imoud and C. M. Hirata,
+\emph{HyRec: A fast and highly accurate primordial hydrogen and helium
+recombination code}, Phys.\ Rev.\ D \textbf{83}, 043513 (2011),
+\href{https://arxiv.org/abs/1011.3758}{arXiv:1011.3758v2},
+\href{https://doi.org/10.1103/PhysRevD.83.043513}
+{doi:10.1103/PhysRevD.83.043513}.
+
+\bibitem{Thermal}
+REC\_BIANCHI, commit
+\path{72ff20db50548eb7b2717eecc57ab0bd220b98fc},
+\path{research/rec_thermal_twopath_20261202/LOOP.md} and
+\path{ORIGINAL_DAG_DELTA.json}; local implementations in
+\path{rust/rec_microphysics/src/rec_integrated/autonomous/thermal_twopath.rs}
+and \path{tests/thermal_twopath.rs}.
+Historical numerical and implementation evidence, not rerun by this dossier.
+
+\bibitem{Autonomous}
+REC\_BIANCHI, same cumulative baseline,
+\path{research/rec_autonomous_rust_20261202/REPORT.md};
+\path{rust/rec_microphysics/src/rec_integrated/autonomous/}.
+Independent finite native source, history and local continuum evidence.
+
+\bibitem{Runtime}
+REC\_BIANCHI, same baseline,
+\path{docs/REC_RUNTIME_OWNERSHIP.md}.
+Independent production ownership and immutable atomic-input contract.
+
+\bibitem{SplitPlan}
+REC\_BIANCHI, same baseline,
+\path{docs/PR05C2C1B2B1E1C_SPLIT_DOMAIN_REPLACEMENT_PLAN.md}.
+Exact support registry and same-change owner-swap requirements.
+
+\bibitem{Roadmap}
+REC\_BIANCHI, same baseline,
+\path{docs/ROADMAP_12PR.md}.
+Original twelve-PR programme and preserved admission history.
+
+\bibitem{Boundary}
+REC\_BIANCHI, same baseline,
+\path{docs/REC_REI_INDEPENDENT_BOUNDARY.md} and
+\path{schemas/rec_primordial_rei_boundary_v1.schema.json}.
+Independent C2G boundary and distinct historical fixed-scenario contract.
+\end{thebibliography}
+\end{document}
+

@@ -1,6 +1,6 @@
 # Full Boltzmann Completion (FBC) Implementation Plan
 
-Integration revision: **2026-12-05 / FBC 1.3.1**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. All **69** tasks remain. Read `PLAN-NEXT.md` and `docs/RKTE-BHIF-INTEGRATION.md` before resuming a task. This bounded revision does not complete M0–M6.
+Integration revision: **2026-12-05 / FBC 1.3.2**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. All **69** tasks remain. Read `PLAN-NEXT.md`, `DEVELOPMENT-DAG.json` and `docs/plans/2026-12-05-three-repository-co-development.md` before resuming a task. This file remains the69-task core; the effective graph adds native REC/REI and joint prerequisites. This bounded revision does not complete M0–M6.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -14,7 +14,9 @@ Integration revision: **2026-12-05 / FBC 1.3.1**, source R166 `4d27a99516a4efb2f
 
 **Contract:** `docs/FULL-BOLTZMANN-CONTRACT.md` and `docs/full-boltzmann-contract.json`
 
-**DAG, validation matrix, protocol:** `research/r162_full_boltzmann_completion/DAG.yaml`, `VALIDATION_MATRIX.md`, `SUBAGENT_PROTOCOL.md`
+**Effective DAG:** `DEVELOPMENT-DAG.json`; core69 edges below are imported unchanged.
+
+**Core DAG, validation matrix, protocol:** `research/r162_full_boltzmann_completion/DAG.yaml`, `VALIDATION_MATRIX.md`, `SUBAGENT_PROTOCOL.md`
 
 ## Global Constraints
 
@@ -27,7 +29,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Tolerances come only from `docs/full-boltzmann-contract.json` through the X0.2 loaders. A test gated on a TBD key is committed with the ignore marker `FBC TBD <key>`. Never invent a tolerance inline; never relax a FIXED value; a PROVISIONAL value is set only by a controller ruling naming a RESULTS file. Keys with a `question` field stay TBD until the user answers.
 - Existing tests are never deleted or weakened. Legacy Strang paths stay selectable and bit-identical (SW6).
 - Witnesses (`_rustcore/src/homogeneous_sky/`, `bianchi/matter/`, `scripts/p1_reference.py`) are read, not modified, unless the task says so.
-- Do not edit `legacy/`, rec_bianchi, rei_bianchi, or the pinned revisions in `_rustcore/Cargo.toml`. Do not lift the transport core freeze (no Kompaneets, Klein-Nishina, Faraday).
+- Do not edit `legacy/` or change the production pins in `_rustcore/Cargo.toml` without the existing decision. Scoped REC/REI development is authorized by the2026-12-05 co-development request; dispatch their owned tasks through DEVELOPMENT-DAG.json. Do not lift the transport core freeze (no Kompaneets, Klein-Nishina, Faraday).
 - Environment: from `_rustcore`, `cargo test --release --locked` needs `rust/bass_integrated` in the checkout (the `receiver_probe` example embeds its data). The Python extension is built as in `bootstrap.sh` (maturin 1.14.1 wheel with `--release --locked`, then pip install with `requirements.lock`). Long runs go to the background with logs under `research/r162_full_boltzmann_completion/RESULTS/logs/`.
 - Test hygiene: tests assert physics or contracts, not implementation details; diagnostics that print tables are `#[ignore]` tests named `debug_fbc_*`; asserting tests stay under one minute each in release mode unless marked `#[ignore]` with a reason and run at milestone gates.
 - Commits: one or more commits per task, message prefix `FBC <task id>: `. Push the working branch after each task. Implementers never dispatch subagents.
@@ -204,7 +206,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 - [ ] Write failing tests: schema round trip of both files; `import_table` rejects a table whose provenance SHA-256 differs from the history it claims, or that lacks provenance, with an error naming the field (SW4); the FlrwControl path is unchanged.
 - [ ] Fields follow spec D18: the history carries eta, z, H, Sigma_ab, N_ab, A_a, the Omega of every species, the photon temperature, the photon anisotropy needed by the directional Sobolev escape and the baryon tilt; the table carries x_e, T_b, helium fractions and provenance.
-- [ ] The two handoff notes state, for the owners of rec_bianchi and rei_bianchi, the schemas, the loop of SCI17 and SCI19 and the acceptance they need to meet. BASS does not edit those repositories.
+- [ ] The two handoff notes state, for the owners of rec_bianchi and rei_bianchi, the schemas, the loop of SCI17 and SCI19 and the acceptance they need to meet. Native REC/REI workers implement their own sides under the current co-development plan; BASS remains the controller and history consumer.
 - [ ] Commit `FBC X3.2: ionization exchange schemas and handoffs`.
 
 **Acceptance:** SCI17, REP2, SW4
