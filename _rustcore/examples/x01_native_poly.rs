@@ -4,6 +4,7 @@ use bianchi_rustcore::kinetic::{
     collide_exact::Kernel, qevolve::QState, radial::Tail, sphere::SphereGrid,
 };
 use bianchi_rustcore::ode::imex::{Control, Tableau};
+use rayon::prelude::*;
 use std::cell::Cell;
 use std::f64::consts::PI;
 
@@ -155,35 +156,82 @@ fn error(a: &[f64], b: &[f64], scaled: bool) -> f64 {
         .fold(0.0, f64::max)
 }
 
-fn main() {
-    println!("nu0\tntheta\trtol\troute\tars_windows\tark_windows\tswitches\taccepted\trejected\trate_calls\tselector_calls\tgoal_error\tstate_error\tmax_gauss\tshear\tomega\tpi_zz\tln_h");
-    for nu0 in [4.0, 35.0, 200.0] {
-        let reference = run(nu0, 8, 1e-10, Route::Ark);
-        let low_grid = run(nu0, 6, 1e-10, Route::Ark);
-        let high_grid = run(nu0, 10, 1e-10, Route::Ark);
-        let show = |grid: usize, tol: f64, route: &str, x: &Run, full: bool| {
-            let goal = error(&x.goal, &reference.goal, false);
-            let state = if full {
-                error(&x.state, &reference.state, true)
-            } else {
-                f64::NAN
-            };
-            println!("{nu0}\t{grid}\t{tol:e}\t{route}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{goal:e}\t{state:e}\t{:e}\t{:e}\t{:e}\t{:e}\t{:e}",
-                     x.ars,x.ark,x.switches,x.accepted,x.rejected,x.calls,x.probes,x.gauss,
-                     x.goal[0],x.goal[1],x.goal[2],x.goal[3]);
-            goal <= GOAL_BUDGET && (!full || state <= STATE_BUDGET)
-        };
-        assert!(show(6, 1e-10, "angular", &low_grid, false));
-        assert!(show(10, 1e-10, "angular", &high_grid, false));
-        assert!(show(8, 1e-10, "reference", &reference, true));
-        if nu0 == 4.0 {
-            // Coarse temporal tolerance fails the physical goal budget on this input.
-            let coarse = run(nu0, 8, 1e-5, Route::Adaptive);
-            assert!(!show(8, 1e-5, "coarse_miss", &coarse, true));
+#[derive(Clone, Copy)]
+struct Case {
+    angular: usize,
+    tol: f64,
+    route: Route,
+    label: &'static str,
+}
+
+struct Measurement {
+    case: Case,
+    run: Run,
+}
+
+fn cases(nu0: f64) -> Vec<Case> {
+    let mut cases = Vec::with_capacity(10);
+    for (angular, label) in [(6, "angular"), (10, "angular"), (8, "reference")] {
+        cases.push(Case {
+            angular,
+            tol: 1e-10,
+            route: Route::Ark,
+            label,
+        });
+    }
+    if nu0 == 4.0 {
+        cases.push(Case {
+            angular: 8,
+            tol: 1e-5,
+            route: Route::Adaptive,
+            label: "coarse_miss",
+        });
+    }
+    for tol in [1e-8, 1e-9] {
+        for (route, label) in [
+            (Route::Adaptive, "adaptive"),
+            (Route::Ars, "ars"),
+            (Route::Ark, "ark"),
+        ] {
+            cases.push(Case {
+                angular: 8,
+                tol,
+                route,
+                label,
+            });
         }
-        for tol in [1e-8, 1e-9] {
-            let adaptive = run(nu0, 8, tol, Route::Adaptive);
-            assert!(show(8, tol, "adaptive", &adaptive, true));
+    }
+    cases
+}
+
+fn report(nu0: f64, rows: &[Measurement]) {
+    let reference = &rows
+        .iter()
+        .find(|r| r.case.label == "reference")
+        .expect("reference case")
+        .run;
+    let mut adaptive: Option<&Run> = None;
+    for row in rows {
+        let Case {
+            angular,
+            tol,
+            label,
+            ..
+        } = row.case;
+        let x = &row.run;
+        let goal = error(&x.goal, &reference.goal, false);
+        let same_grid = angular == 8;
+        let state = if same_grid {
+            error(&x.state, &reference.state, true)
+        } else {
+            f64::NAN
+        };
+        println!("{nu0}\t{angular}\t{tol:e}\t{label}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{goal:e}\t{state:e}\t{:e}\t{:e}\t{:e}\t{:e}\t{:e}",
+            x.ars,x.ark,x.switches,x.accepted,x.rejected,x.calls,x.probes,x.gauss,
+            x.goal[0],x.goal[1],x.goal[2],x.goal[3]);
+        let passed = goal <= GOAL_BUDGET && (!same_grid || state <= STATE_BUDGET);
+        assert_eq!(passed, label != "coarse_miss");
+        if label == "adaptive" {
             let expected = if nu0 == 4.0 {
                 (12, 0, 0)
             } else if nu0 == 35.0 {
@@ -191,13 +239,45 @@ fn main() {
             } else {
                 (0, 12, 0)
             };
-            assert_eq!((adaptive.ars, adaptive.ark, adaptive.switches), expected);
-            for (route, label) in [(Route::Ars, "ars"), (Route::Ark, "ark")] {
-                let twin = run(nu0, 8, tol, route);
-                assert!(show(8, tol, label, &twin, true));
-                assert!(error(&adaptive.goal, &twin.goal, false) <= GOAL_BUDGET);
-                assert!(error(&adaptive.state, &twin.state, true) <= STATE_BUDGET);
-            }
+            assert_eq!((x.ars, x.ark, x.switches), expected);
+            adaptive = Some(x);
+        } else if label == "ars" || label == "ark" {
+            let pair = adaptive.expect("adaptive control on same grid and tolerance");
+            assert!(error(&pair.goal, &x.goal, false) <= GOAL_BUDGET);
+            assert!(error(&pair.state, &x.state, true) <= STATE_BUDGET);
         }
+    }
+}
+
+fn main() {
+    // Bound in-flight Q states on large machines; an explicit Rayon budget wins.
+    let workers = match std::env::var("RAYON_NUM_THREADS") {
+        Ok(value) => value
+            .parse::<std::num::NonZeroUsize>()
+            .expect("RAYON_NUM_THREADS must be a positive integer")
+            .get(),
+        Err(std::env::VarError::NotPresent) => {
+            std::thread::available_parallelism().map_or(1, |count| count.get().min(4))
+        }
+        Err(err) => panic!("invalid RAYON_NUM_THREADS: {err}"),
+    };
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(workers)
+        .build()
+        .expect("create worker pool");
+    println!("nu0\tntheta\trtol\troute\tars_windows\tark_windows\tswitches\taccepted\trejected\trate_calls\tselector_calls\tgoal_error\tstate_error\tmax_gauss\tshear\tomega\tpi_zz\tln_h");
+    for nu0 in [4.0, 35.0, 200.0] {
+        // Indexed collection preserves the archived TSV order. Releasing a rate
+        // group before the next bounds storage to at most ten terminal states.
+        let rows = pool.install(|| {
+            cases(nu0)
+                .into_par_iter()
+                .map(|case| {
+                    let result = run(nu0, case.angular, case.tol, case.route);
+                    Measurement { case, run: result }
+                })
+                .collect::<Vec<_>>()
+        });
+        report(nu0, &rows);
     }
 }
