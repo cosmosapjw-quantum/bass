@@ -3,3 +3,9 @@
 The 90-task development DAG at e95b6bea7d5debe16087a0b3cbdbb139edfee6a7 assigns X0.1 to BASS. Dossier XVI, DEVELOPMENT-DAG.md, PLAN-NEXT.md and the generated X0.1 packet agree. The last coordinator selected narrow suites only. SW1 requires both complete suites, REP3 a machine receipt, NUM1 three named IMEX checks and X0.1 five individually identified diagnostics. R118-C2F admission and its temporal gauge remain separate under BASS-RKTE-15.
 
 Independent question: given a finite transported signed brightness vector and a time-dependent component metric, what residual bounds a method's trajectory error? The experiment compares temporal integrators on identical retained physical moments. Temporal and angular approximation errors are tracked separately.
+
+## R2. Source-to-equation map
+
+bianchi/matter/collision.py::collision_term acts on each multipole with $-\nu(1-\lambda_\ell)J_\ell$. For electrons at rest its retained scalar monopole is conserved, its dipole damping is $\nu$, and its unpolarized quadrupole damping is $0.9\nu$. These are collision-subsystem coefficients. R161 _rustcore/src/ode/imex.rs separates explicit geometry from the stiff collision solve without changing the combined equation. Volume XVI places native scalar histories before spectral and feedback exchange.
+
+VigilODE 2b479928d24ef4cff9a3bb325191af7ab9140618, crates/vigilode/src/selection/frontend.rs, admits an opt-in method plan with work and status evidence. Its declaration-based registry and within-interval switching solver are separate paths. Adapt this separation to same-operator numerical routes. SymBoltz (arXiv:2509.24740, section 2.2 and Appendix A.5) supports symbolic RHS/Jacobian construction. Its hierarchy end condition belongs to its own background. Neither donor supplies a Bianchi closure here.
