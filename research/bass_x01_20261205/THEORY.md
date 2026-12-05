@@ -31,3 +31,7 @@ For a jump add $e^{\int_{t_j}^b\mu}\|z(t_j^+)-z(t_j^-)\|_{G(t_j)}$ for each rest
 Write $x=T(t)y$. Then $A_y=T^{-1}AT-T^{-1}T'$, $q_y=T^{-1}q$, $G_y=T^*GT$. Expanding $G_y'+A_y^*G_y+G_y A_y$ cancels each $T'$ term, giving $T^*BT$. The generalized Rayleigh quotient, residual norm and bound are invariant. For constant $A=-\nu I$, $G=I$, error aligned with a fixed nonnegative residual, direct convolution gives equality. For $A=0$, $T=e^{at}$, transformed $A_y=-a$ and $G_y=e^{2at}$ cancel, so the measured norm has zero growth. Omitting $G_y'$ would produce spurious decay. These checks also fix the sign of $r$.
 
 Independent Wolfram verification used the inverse coordinate convention with B=[[1,t],[0,1]], G=[[2+t^2,t],[t,3]], A=[[-q,k],[-k,-p]]; B^T S_tilde B-S vanished identically, det G=2(3+t^2), det B=1.
+
+## R7. Symbolic discriminating controls
+
+R7_symbolic.txt records an exact SymPy substitution on a time-dependent nonorthogonal shear of components, retaining a positive exponential metric. The transformed energy form satisfies the congruence identity in every entry. The triangular example has spectral abscissa -1 and numerical abscissa +1. Differentiating its explicit propagator's squared norm in the selected unit direction gives 2 at time zero.
