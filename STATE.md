@@ -1,4 +1,15 @@
-# BASS current state —5 December2026
+# BASS, REC and REI · current development state
+
+This wave records **3/90 completed development nodes**. The per-node profile and original admission boundaries are in [the wave result](research/tri_repo_rkte_20261205/wave1/README.md) and [the progress record](research/tri_repo_rkte_20261205/wave1/PROGRESS.json). The next working set is `JOINT.C1`, `REC.R3`, `REI.R4`.
+
+```bash
+python3 scripts/tri_repo_plan.py validate
+python3 scripts/tri_repo_plan.py ready --progress research/tri_repo_rkte_20261205/wave1/PROGRESS.json
+```
+
+## Prior task-branch record
+
+BASS current state —5 December2026
 
 Current development baseline: `63c9df815a2e7e6b02462c61698128e3140eccf9`.
 Current task branch: `research/bass-rkte-co-development-20261205`.
