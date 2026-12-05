@@ -25,3 +25,9 @@ Set $B=G'+A^*G+GA$, $\mu=\tfrac12\lambda_{\max}(G^{-1/2}BG^{-1/2})$. Then $(u^2)
 $$u(b)\le e^{\int_a^b\mu}u(a)+\int_a^b e^{\int_s^b\mu}\|r(s)\|_{G(s)}\,ds.$$
 
 For a jump add $e^{\int_{t_j}^b\mu}\|z(t_j^+)-z(t_j^-)\|_{G(t_j)}$ for each restart. A continuous checkpoint incurs no jump term. $G'$ is required even for conserved physical amplitudes represented in time-dependent components.
+
+## R6. Independent verification in moving coordinates
+
+Write $x=T(t)y$. Then $A_y=T^{-1}AT-T^{-1}T'$, $q_y=T^{-1}q$, $G_y=T^*GT$. Expanding $G_y'+A_y^*G_y+G_y A_y$ cancels each $T'$ term, giving $T^*BT$. The generalized Rayleigh quotient, residual norm and bound are invariant. For constant $A=-\nu I$, $G=I$, error aligned with a fixed nonnegative residual, direct convolution gives equality. For $A=0$, $T=e^{at}$, transformed $A_y=-a$ and $G_y=e^{2at}$ cancel, so the measured norm has zero growth. Omitting $G_y'$ would produce spurious decay. These checks also fix the sign of $r$.
+
+Independent Wolfram verification used the inverse coordinate convention with B=[[1,t],[0,1]], G=[[2+t^2,t],[t,3]], A=[[-q,k],[-k,-p]]; B^T S_tilde B-S vanished identically, det G=2(3+t^2), det B=1.
