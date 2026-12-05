@@ -1,0 +1,1195 @@
+...................s.................................................... [  3%]
+........................................................................ [  7%]
+.................................................................................................. [ 12%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+.....................s.................................................. [ 79%]
+.......................................F................................ [ 82%]
+.......................................F.....................FFFFFFF.... [ 86%]
+..............................................................
+[differential] 측지 z 최대 상대오차 = 0.00e+00
+.......... [ 90%]
+........................................................................ [ 94%]
+..................................................... [ 96%]
+F..............................................................          [100%]
+=================================== FAILURES ===================================
+__________ test_public_lazy_exports_preserve_conventions_and_algebra ___________
+
+    def test_public_lazy_exports_preserve_conventions_and_algebra():
+        from bianchi import algebra, conventions
+    
+        assert bianchi.algebra is algebra
+        assert bianchi.conventions is conventions
+>       assert bianchi.__all__ == ["conventions", "algebra", "__version__"]
+E       AssertionError: assert ['conventions...'__version__'] == ['conventions...'__version__']
+E         
+E         At index 2 diff: 'runtime' != '__version__'
+E         Left contains one more item: '__version__'
+E         Use -v to get more diff
+
+tests/test_rf00_optional_dependencies.py:131: AssertionError
+_ test_real_rf01_adapter_is_repeatable_and_bound_without_timing[runtime_plan_warm_construct-_runtime_plan_warm_construct] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7046bfcb4b60>
+workload_id = 'runtime_plan_warm_construct'
+adapter_name = '_runtime_plan_warm_construct'
+
+    @pytest.mark.parametrize(
+        ("workload_id", "adapter_name"),
+        (
+            ("runtime_plan_warm_construct", "_runtime_plan_warm_construct"),
+            (
+                "runtime_plan_memory_allocation_ffi_overhead",
+                "_runtime_plan_memory_allocation_ffi_overhead",
+            ),
+        ),
+    )
+    def test_real_rf01_adapter_is_repeatable_and_bound_without_timing(
+        monkeypatch, workload_id, adapter_name
+    ):
+        monkeypatch.setenv("RAYON_NUM_THREADS", "1")
+        workload_child._runtime_build_fields.cache_clear()
+        workload_child._runtime_overhead_context.cache_clear()
+    
+        def forbidden_global_probe():
+            raise AssertionError("RF-01 corpus adapter probed the global Rayon pool")
+    
+        monkeypatch.setattr(rust, "rayon_thread_pool_size", forbidden_global_probe)
+        registry = load_registry()
+        workload = next(item for item in registry["workloads"] if item["id"] == workload_id)
+        adapter = getattr(workload_child, adapter_name)
+    
+        first = adapter(workload["inputs"])
+        second = adapter(workload["inputs"])
+        assert first == second
+>       assert _canonical_digest(first) == workload["functional_output_sha256"]
+E       AssertionError: assert '7b718708513a...010440928b26f' == '76d6d0db86a8...557fd1d70fc84'
+E         
+E         - 76d6d0db86a80c0ab01155dd3be2061cfe0c0874bd955b47502557fd1d70fc84
+E         + 7b718708513a04993aaeb61947e090587e327395404c4c0d744010440928b26f
+
+tests/test_rf01_corpus_native.py:56: AssertionError
+_________ test_environment_block_happens_before_any_source_resolution __________
+
+    def test_environment_block_happens_before_any_source_resolution():
+        resolutions: list[str] = []
+>       result = run_protocol(
+            _config(), _host(ClaimLevel.EXPLORATORY_ONLY),
+            live_host_probe=_host(ClaimLevel.EXPLORATORY_ONLY),
+            resolver=_resolver_log(resolutions), collector=_Collector(),
+        )
+
+tests/test_rfbench00_corpus_runner.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+benchmarks/rfbench/runner.py:298: in run_protocol
+    validate_run_config(config)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'schema': 'bass-rfbench-run-config-v1', 'requested_claim_level': 'CONTROLLED_SHARED_PAIRED', 'workload_id': 'startup_cold_backend_import', 'phase': 'tuning', ...}
+
+    def validate_run_config(config: Mapping[str, Any]) -> None:
+        errors: list[str] = []
+        if config.get("schema") != RUN_CONFIG_SCHEMA:
+            errors.append("unexpected run config schema")
+        try:
+            ClaimLevel(config.get("requested_claim_level"))
+        except (TypeError, ValueError):
+            errors.append("requested_claim_level is invalid")
+        if config.get("requested_claim_level") == ClaimLevel.EXPLORATORY_ONLY.value:
+            errors.append("run-paired is an authority path and cannot request EXPLORATORY_ONLY")
+        if config.get("stratum") not in {"strict_1t", "physical_12t"}:
+            errors.append("stratum must be strict_1t or physical_12t")
+        for name in ("baseline", "candidate"):
+            if not isinstance(config.get(name), Mapping):
+                errors.append(f"{name} source is missing")
+            else:
+                if not isinstance(config[name].get("python"), str):
+                    errors.append(f"{name}.python is missing")
+                for digest_name in ("environment_identity_sha256", "native_artifact_sha256"):
+                    value = config[name].get(digest_name)
+                    if not isinstance(value, str) or len(value) != 64:
+                        errors.append(f"{name}.{digest_name} is missing")
+        integer_contract = {
+            "valid_pairs_target": 30,
+            "max_attempts": 90,
+            "bootstrap_replicates": 10_000,
+        }
+        for name, required in integer_contract.items():
+            if config.get(name) != required:
+                errors.append(f"{name} must equal the frozen value {required}")
+        seed = config.get("seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            errors.append("seed must be an integer")
+        if not isinstance(config.get("workload_id"), str):
+            errors.append("workload_id is missing")
+        corpus_sha = config.get("corpus_sha256")
+        if not isinstance(corpus_sha, str) or len(corpus_sha) != 64:
+            errors.append("corpus_sha256 is missing")
+        if config.get("spec_sha256") != EXPECTED_SPEC_SHA256:
+            errors.append("spec_sha256 does not match RF-BENCH-00 authority")
+        if config.get("source_adapter_sha256") != EXPECTED_ADAPTER_SHA256:
+            errors.append("source_adapter_sha256 does not match the runner-owned adapter")
+        common_build = config.get("common_build_identity")
+        common_build_sha = config.get("common_build_identity_sha256")
+        if not isinstance(common_build, Mapping):
+            errors.append("common_build_identity is missing")
+        elif common_build_sha != sha256_json(common_build):
+            errors.append("common_build_identity_sha256 mismatch")
+        if config.get("phase") not in {"tuning", "milestone_closeout"}:
+            errors.append("phase must be tuning or milestone_closeout")
+        if config.get("contamination_limits") != CONTAMINATION_LIMITS:
+            errors.append("contamination_limits must equal the frozen SPEC values")
+        if errors:
+>           raise ValueError("invalid RF-BENCH-00 run config: " + "; ".join(errors))
+E           ValueError: invalid RF-BENCH-00 run config: source_adapter_sha256 does not match the runner-owned adapter
+
+benchmarks/rfbench/runner.py:245: ValueError
+___ test_dedicated_request_rejects_controlled_host_before_source_resolution ____
+
+    def test_dedicated_request_rejects_controlled_host_before_source_resolution():
+        config = _config()
+        config["requested_claim_level"] = "DEDICATED_BARE_METAL"
+        resolutions: list[str] = []
+>       result = run_protocol(
+            config, _host(ClaimLevel.CONTROLLED_SHARED_PAIRED),
+            live_host_probe=_host(ClaimLevel.CONTROLLED_SHARED_PAIRED),
+            resolver=_resolver_log(resolutions), collector=_Collector(),
+        )
+
+tests/test_rfbench00_corpus_runner.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+benchmarks/rfbench/runner.py:298: in run_protocol
+    validate_run_config(config)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'schema': 'bass-rfbench-run-config-v1', 'requested_claim_level': 'DEDICATED_BARE_METAL', 'workload_id': 'startup_cold_backend_import', 'phase': 'tuning', ...}
+
+    def validate_run_config(config: Mapping[str, Any]) -> None:
+        errors: list[str] = []
+        if config.get("schema") != RUN_CONFIG_SCHEMA:
+            errors.append("unexpected run config schema")
+        try:
+            ClaimLevel(config.get("requested_claim_level"))
+        except (TypeError, ValueError):
+            errors.append("requested_claim_level is invalid")
+        if config.get("requested_claim_level") == ClaimLevel.EXPLORATORY_ONLY.value:
+            errors.append("run-paired is an authority path and cannot request EXPLORATORY_ONLY")
+        if config.get("stratum") not in {"strict_1t", "physical_12t"}:
+            errors.append("stratum must be strict_1t or physical_12t")
+        for name in ("baseline", "candidate"):
+            if not isinstance(config.get(name), Mapping):
+                errors.append(f"{name} source is missing")
+            else:
+                if not isinstance(config[name].get("python"), str):
+                    errors.append(f"{name}.python is missing")
+                for digest_name in ("environment_identity_sha256", "native_artifact_sha256"):
+                    value = config[name].get(digest_name)
+                    if not isinstance(value, str) or len(value) != 64:
+                        errors.append(f"{name}.{digest_name} is missing")
+        integer_contract = {
+            "valid_pairs_target": 30,
+            "max_attempts": 90,
+            "bootstrap_replicates": 10_000,
+        }
+        for name, required in integer_contract.items():
+            if config.get(name) != required:
+                errors.append(f"{name} must equal the frozen value {required}")
+        seed = config.get("seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            errors.append("seed must be an integer")
+        if not isinstance(config.get("workload_id"), str):
+            errors.append("workload_id is missing")
+        corpus_sha = config.get("corpus_sha256")
+        if not isinstance(corpus_sha, str) or len(corpus_sha) != 64:
+            errors.append("corpus_sha256 is missing")
+        if config.get("spec_sha256") != EXPECTED_SPEC_SHA256:
+            errors.append("spec_sha256 does not match RF-BENCH-00 authority")
+        if config.get("source_adapter_sha256") != EXPECTED_ADAPTER_SHA256:
+            errors.append("source_adapter_sha256 does not match the runner-owned adapter")
+        common_build = config.get("common_build_identity")
+        common_build_sha = config.get("common_build_identity_sha256")
+        if not isinstance(common_build, Mapping):
+            errors.append("common_build_identity is missing")
+        elif common_build_sha != sha256_json(common_build):
+            errors.append("common_build_identity_sha256 mismatch")
+        if config.get("phase") not in {"tuning", "milestone_closeout"}:
+            errors.append("phase must be tuning or milestone_closeout")
+        if config.get("contamination_limits") != CONTAMINATION_LIMITS:
+            errors.append("contamination_limits must equal the frozen SPEC values")
+        if errors:
+>           raise ValueError("invalid RF-BENCH-00 run config: " + "; ".join(errors))
+E           ValueError: invalid RF-BENCH-00 run config: source_adapter_sha256 does not match the runner-owned adapter
+
+benchmarks/rfbench/runner.py:245: ValueError
+_ test_controlled_runner_closes_baseline_preflight_before_candidate_resolution _
+
+    def test_controlled_runner_closes_baseline_preflight_before_candidate_resolution():
+        resolutions: list[str] = []
+        collector = _Collector(candidate_failures=4)
+>       result = run_protocol(
+            _config(), _host(ClaimLevel.CONTROLLED_SHARED_PAIRED),
+            live_host_probe=_host(ClaimLevel.CONTROLLED_SHARED_PAIRED),
+            resolver=_resolver_log(resolutions), collector=collector,
+        )
+
+tests/test_rfbench00_corpus_runner.py:300: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+benchmarks/rfbench/runner.py:298: in run_protocol
+    validate_run_config(config)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'schema': 'bass-rfbench-run-config-v1', 'requested_claim_level': 'CONTROLLED_SHARED_PAIRED', 'workload_id': 'startup_cold_backend_import', 'phase': 'tuning', ...}
+
+    def validate_run_config(config: Mapping[str, Any]) -> None:
+        errors: list[str] = []
+        if config.get("schema") != RUN_CONFIG_SCHEMA:
+            errors.append("unexpected run config schema")
+        try:
+            ClaimLevel(config.get("requested_claim_level"))
+        except (TypeError, ValueError):
+            errors.append("requested_claim_level is invalid")
+        if config.get("requested_claim_level") == ClaimLevel.EXPLORATORY_ONLY.value:
+            errors.append("run-paired is an authority path and cannot request EXPLORATORY_ONLY")
+        if config.get("stratum") not in {"strict_1t", "physical_12t"}:
+            errors.append("stratum must be strict_1t or physical_12t")
+        for name in ("baseline", "candidate"):
+            if not isinstance(config.get(name), Mapping):
+                errors.append(f"{name} source is missing")
+            else:
+                if not isinstance(config[name].get("python"), str):
+                    errors.append(f"{name}.python is missing")
+                for digest_name in ("environment_identity_sha256", "native_artifact_sha256"):
+                    value = config[name].get(digest_name)
+                    if not isinstance(value, str) or len(value) != 64:
+                        errors.append(f"{name}.{digest_name} is missing")
+        integer_contract = {
+            "valid_pairs_target": 30,
+            "max_attempts": 90,
+            "bootstrap_replicates": 10_000,
+        }
+        for name, required in integer_contract.items():
+            if config.get(name) != required:
+                errors.append(f"{name} must equal the frozen value {required}")
+        seed = config.get("seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            errors.append("seed must be an integer")
+        if not isinstance(config.get("workload_id"), str):
+            errors.append("workload_id is missing")
+        corpus_sha = config.get("corpus_sha256")
+        if not isinstance(corpus_sha, str) or len(corpus_sha) != 64:
+            errors.append("corpus_sha256 is missing")
+        if config.get("spec_sha256") != EXPECTED_SPEC_SHA256:
+            errors.append("spec_sha256 does not match RF-BENCH-00 authority")
+        if config.get("source_adapter_sha256") != EXPECTED_ADAPTER_SHA256:
+            errors.append("source_adapter_sha256 does not match the runner-owned adapter")
+        common_build = config.get("common_build_identity")
+        common_build_sha = config.get("common_build_identity_sha256")
+        if not isinstance(common_build, Mapping):
+            errors.append("common_build_identity is missing")
+        elif common_build_sha != sha256_json(common_build):
+            errors.append("common_build_identity_sha256 mismatch")
+        if config.get("phase") not in {"tuning", "milestone_closeout"}:
+            errors.append("phase must be tuning or milestone_closeout")
+        if config.get("contamination_limits") != CONTAMINATION_LIMITS:
+            errors.append("contamination_limits must equal the frozen SPEC values")
+        if errors:
+>           raise ValueError("invalid RF-BENCH-00 run config: " + "; ".join(errors))
+E           ValueError: invalid RF-BENCH-00 run config: source_adapter_sha256 does not match the runner-owned adapter
+
+benchmarks/rfbench/runner.py:245: ValueError
+_______ test_every_pair_is_bound_to_the_clean_baseline_preflight_output ________
+
+    def test_every_pair_is_bound_to_the_clean_baseline_preflight_output():
+>       result = run_protocol(
+            _config(), _host(ClaimLevel.CONTROLLED_SHARED_PAIRED),
+            live_host_probe=_host(ClaimLevel.CONTROLLED_SHARED_PAIRED),
+            resolver=_resolver_log([]), collector=_Collector(preflight_digest="b" * 64),
+        )
+
+tests/test_rfbench00_corpus_runner.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+benchmarks/rfbench/runner.py:298: in run_protocol
+    validate_run_config(config)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'schema': 'bass-rfbench-run-config-v1', 'requested_claim_level': 'CONTROLLED_SHARED_PAIRED', 'workload_id': 'startup_cold_backend_import', 'phase': 'tuning', ...}
+
+    def validate_run_config(config: Mapping[str, Any]) -> None:
+        errors: list[str] = []
+        if config.get("schema") != RUN_CONFIG_SCHEMA:
+            errors.append("unexpected run config schema")
+        try:
+            ClaimLevel(config.get("requested_claim_level"))
+        except (TypeError, ValueError):
+            errors.append("requested_claim_level is invalid")
+        if config.get("requested_claim_level") == ClaimLevel.EXPLORATORY_ONLY.value:
+            errors.append("run-paired is an authority path and cannot request EXPLORATORY_ONLY")
+        if config.get("stratum") not in {"strict_1t", "physical_12t"}:
+            errors.append("stratum must be strict_1t or physical_12t")
+        for name in ("baseline", "candidate"):
+            if not isinstance(config.get(name), Mapping):
+                errors.append(f"{name} source is missing")
+            else:
+                if not isinstance(config[name].get("python"), str):
+                    errors.append(f"{name}.python is missing")
+                for digest_name in ("environment_identity_sha256", "native_artifact_sha256"):
+                    value = config[name].get(digest_name)
+                    if not isinstance(value, str) or len(value) != 64:
+                        errors.append(f"{name}.{digest_name} is missing")
+        integer_contract = {
+            "valid_pairs_target": 30,
+            "max_attempts": 90,
+            "bootstrap_replicates": 10_000,
+        }
+        for name, required in integer_contract.items():
+            if config.get(name) != required:
+                errors.append(f"{name} must equal the frozen value {required}")
+        seed = config.get("seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            errors.append("seed must be an integer")
+        if not isinstance(config.get("workload_id"), str):
+            errors.append("workload_id is missing")
+        corpus_sha = config.get("corpus_sha256")
+        if not isinstance(corpus_sha, str) or len(corpus_sha) != 64:
+            errors.append("corpus_sha256 is missing")
+        if config.get("spec_sha256") != EXPECTED_SPEC_SHA256:
+            errors.append("spec_sha256 does not match RF-BENCH-00 authority")
+        if config.get("source_adapter_sha256") != EXPECTED_ADAPTER_SHA256:
+            errors.append("source_adapter_sha256 does not match the runner-owned adapter")
+        common_build = config.get("common_build_identity")
+        common_build_sha = config.get("common_build_identity_sha256")
+        if not isinstance(common_build, Mapping):
+            errors.append("common_build_identity is missing")
+        elif common_build_sha != sha256_json(common_build):
+            errors.append("common_build_identity_sha256 mismatch")
+        if config.get("phase") not in {"tuning", "milestone_closeout"}:
+            errors.append("phase must be tuning or milestone_closeout")
+        if config.get("contamination_limits") != CONTAMINATION_LIMITS:
+            errors.append("contamination_limits must equal the frozen SPEC values")
+        if errors:
+>           raise ValueError("invalid RF-BENCH-00 run config: " + "; ".join(errors))
+E           ValueError: invalid RF-BENCH-00 run config: source_adapter_sha256 does not match the runner-owned adapter
+
+benchmarks/rfbench/runner.py:245: ValueError
+________ test_holdout_is_refused_before_source_resolution_during_tuning ________
+
+    def test_holdout_is_refused_before_source_resolution_during_tuning():
+        config = _config()
+        config["workload_id"] = "holdout_q_saha_internal_e2e"
+        resolutions: list[str] = []
+        with pytest.raises(PermissionError, match="holdout"):
+>           run_protocol(
+                config, _host(ClaimLevel.CONTROLLED_SHARED_PAIRED),
+                live_host_probe=_host(ClaimLevel.CONTROLLED_SHARED_PAIRED),
+                resolver=_resolver_log(resolutions), collector=_Collector(),
+            )
+
+tests/test_rfbench00_corpus_runner.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+benchmarks/rfbench/runner.py:298: in run_protocol
+    validate_run_config(config)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'schema': 'bass-rfbench-run-config-v1', 'requested_claim_level': 'CONTROLLED_SHARED_PAIRED', 'workload_id': 'holdout_q_saha_internal_e2e', 'phase': 'tuning', ...}
+
+    def validate_run_config(config: Mapping[str, Any]) -> None:
+        errors: list[str] = []
+        if config.get("schema") != RUN_CONFIG_SCHEMA:
+            errors.append("unexpected run config schema")
+        try:
+            ClaimLevel(config.get("requested_claim_level"))
+        except (TypeError, ValueError):
+            errors.append("requested_claim_level is invalid")
+        if config.get("requested_claim_level") == ClaimLevel.EXPLORATORY_ONLY.value:
+            errors.append("run-paired is an authority path and cannot request EXPLORATORY_ONLY")
+        if config.get("stratum") not in {"strict_1t", "physical_12t"}:
+            errors.append("stratum must be strict_1t or physical_12t")
+        for name in ("baseline", "candidate"):
+            if not isinstance(config.get(name), Mapping):
+                errors.append(f"{name} source is missing")
+            else:
+                if not isinstance(config[name].get("python"), str):
+                    errors.append(f"{name}.python is missing")
+                for digest_name in ("environment_identity_sha256", "native_artifact_sha256"):
+                    value = config[name].get(digest_name)
+                    if not isinstance(value, str) or len(value) != 64:
+                        errors.append(f"{name}.{digest_name} is missing")
+        integer_contract = {
+            "valid_pairs_target": 30,
+            "max_attempts": 90,
+            "bootstrap_replicates": 10_000,
+        }
+        for name, required in integer_contract.items():
+            if config.get(name) != required:
+                errors.append(f"{name} must equal the frozen value {required}")
+        seed = config.get("seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            errors.append("seed must be an integer")
+        if not isinstance(config.get("workload_id"), str):
+            errors.append("workload_id is missing")
+        corpus_sha = config.get("corpus_sha256")
+        if not isinstance(corpus_sha, str) or len(corpus_sha) != 64:
+            errors.append("corpus_sha256 is missing")
+        if config.get("spec_sha256") != EXPECTED_SPEC_SHA256:
+            errors.append("spec_sha256 does not match RF-BENCH-00 authority")
+        if config.get("source_adapter_sha256") != EXPECTED_ADAPTER_SHA256:
+            errors.append("source_adapter_sha256 does not match the runner-owned adapter")
+        common_build = config.get("common_build_identity")
+        common_build_sha = config.get("common_build_identity_sha256")
+        if not isinstance(common_build, Mapping):
+            errors.append("common_build_identity is missing")
+        elif common_build_sha != sha256_json(common_build):
+            errors.append("common_build_identity_sha256 mismatch")
+        if config.get("phase") not in {"tuning", "milestone_closeout"}:
+            errors.append("phase must be tuning or milestone_closeout")
+        if config.get("contamination_limits") != CONTAMINATION_LIMITS:
+            errors.append("contamination_limits must equal the frozen SPEC values")
+        if errors:
+>           raise ValueError("invalid RF-BENCH-00 run config: " + "; ".join(errors))
+E           ValueError: invalid RF-BENCH-00 run config: source_adapter_sha256 does not match the runner-owned adapter
+
+benchmarks/rfbench/runner.py:245: ValueError
+___________ test_missing_live_probe_blocks_before_source_resolution ____________
+
+    def test_missing_live_probe_blocks_before_source_resolution():
+        resolutions: list[str] = []
+>       result = run_protocol(
+            _config(), _host(ClaimLevel.CONTROLLED_SHARED_PAIRED),
+            resolver=_resolver_log(resolutions), collector=_Collector(),
+        )
+
+tests/test_rfbench00_corpus_runner.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+benchmarks/rfbench/runner.py:298: in run_protocol
+    validate_run_config(config)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'schema': 'bass-rfbench-run-config-v1', 'requested_claim_level': 'CONTROLLED_SHARED_PAIRED', 'workload_id': 'startup_cold_backend_import', 'phase': 'tuning', ...}
+
+    def validate_run_config(config: Mapping[str, Any]) -> None:
+        errors: list[str] = []
+        if config.get("schema") != RUN_CONFIG_SCHEMA:
+            errors.append("unexpected run config schema")
+        try:
+            ClaimLevel(config.get("requested_claim_level"))
+        except (TypeError, ValueError):
+            errors.append("requested_claim_level is invalid")
+        if config.get("requested_claim_level") == ClaimLevel.EXPLORATORY_ONLY.value:
+            errors.append("run-paired is an authority path and cannot request EXPLORATORY_ONLY")
+        if config.get("stratum") not in {"strict_1t", "physical_12t"}:
+            errors.append("stratum must be strict_1t or physical_12t")
+        for name in ("baseline", "candidate"):
+            if not isinstance(config.get(name), Mapping):
+                errors.append(f"{name} source is missing")
+            else:
+                if not isinstance(config[name].get("python"), str):
+                    errors.append(f"{name}.python is missing")
+                for digest_name in ("environment_identity_sha256", "native_artifact_sha256"):
+                    value = config[name].get(digest_name)
+                    if not isinstance(value, str) or len(value) != 64:
+                        errors.append(f"{name}.{digest_name} is missing")
+        integer_contract = {
+            "valid_pairs_target": 30,
+            "max_attempts": 90,
+            "bootstrap_replicates": 10_000,
+        }
+        for name, required in integer_contract.items():
+            if config.get(name) != required:
+                errors.append(f"{name} must equal the frozen value {required}")
+        seed = config.get("seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            errors.append("seed must be an integer")
+        if not isinstance(config.get("workload_id"), str):
+            errors.append("workload_id is missing")
+        corpus_sha = config.get("corpus_sha256")
+        if not isinstance(corpus_sha, str) or len(corpus_sha) != 64:
+            errors.append("corpus_sha256 is missing")
+        if config.get("spec_sha256") != EXPECTED_SPEC_SHA256:
+            errors.append("spec_sha256 does not match RF-BENCH-00 authority")
+        if config.get("source_adapter_sha256") != EXPECTED_ADAPTER_SHA256:
+            errors.append("source_adapter_sha256 does not match the runner-owned adapter")
+        common_build = config.get("common_build_identity")
+        common_build_sha = config.get("common_build_identity_sha256")
+        if not isinstance(common_build, Mapping):
+            errors.append("common_build_identity is missing")
+        elif common_build_sha != sha256_json(common_build):
+            errors.append("common_build_identity_sha256 mismatch")
+        if config.get("phase") not in {"tuning", "milestone_closeout"}:
+            errors.append("phase must be tuning or milestone_closeout")
+        if config.get("contamination_limits") != CONTAMINATION_LIMITS:
+            errors.append("contamination_limits must equal the frozen SPEC values")
+        if errors:
+>           raise ValueError("invalid RF-BENCH-00 run config: " + "; ".join(errors))
+E           ValueError: invalid RF-BENCH-00 run config: source_adapter_sha256 does not match the runner-owned adapter
+
+benchmarks/rfbench/runner.py:245: ValueError
+_ test_live_probe_controls_authority_even_when_supplied_receipt_claims_controlled _
+
+    def test_live_probe_controls_authority_even_when_supplied_receipt_claims_controlled():
+        resolutions: list[str] = []
+>       result = run_protocol(
+            _config(), _host(ClaimLevel.CONTROLLED_SHARED_PAIRED),
+            live_host_probe=_host(ClaimLevel.EXPLORATORY_ONLY),
+            resolver=_resolver_log(resolutions), collector=_Collector(),
+        )
+
+tests/test_rfbench00_corpus_runner.py:363: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+benchmarks/rfbench/runner.py:298: in run_protocol
+    validate_run_config(config)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = {'schema': 'bass-rfbench-run-config-v1', 'requested_claim_level': 'CONTROLLED_SHARED_PAIRED', 'workload_id': 'startup_cold_backend_import', 'phase': 'tuning', ...}
+
+    def validate_run_config(config: Mapping[str, Any]) -> None:
+        errors: list[str] = []
+        if config.get("schema") != RUN_CONFIG_SCHEMA:
+            errors.append("unexpected run config schema")
+        try:
+            ClaimLevel(config.get("requested_claim_level"))
+        except (TypeError, ValueError):
+            errors.append("requested_claim_level is invalid")
+        if config.get("requested_claim_level") == ClaimLevel.EXPLORATORY_ONLY.value:
+            errors.append("run-paired is an authority path and cannot request EXPLORATORY_ONLY")
+        if config.get("stratum") not in {"strict_1t", "physical_12t"}:
+            errors.append("stratum must be strict_1t or physical_12t")
+        for name in ("baseline", "candidate"):
+            if not isinstance(config.get(name), Mapping):
+                errors.append(f"{name} source is missing")
+            else:
+                if not isinstance(config[name].get("python"), str):
+                    errors.append(f"{name}.python is missing")
+                for digest_name in ("environment_identity_sha256", "native_artifact_sha256"):
+                    value = config[name].get(digest_name)
+                    if not isinstance(value, str) or len(value) != 64:
+                        errors.append(f"{name}.{digest_name} is missing")
+        integer_contract = {
+            "valid_pairs_target": 30,
+            "max_attempts": 90,
+            "bootstrap_replicates": 10_000,
+        }
+        for name, required in integer_contract.items():
+            if config.get(name) != required:
+                errors.append(f"{name} must equal the frozen value {required}")
+        seed = config.get("seed")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            errors.append("seed must be an integer")
+        if not isinstance(config.get("workload_id"), str):
+            errors.append("workload_id is missing")
+        corpus_sha = config.get("corpus_sha256")
+        if not isinstance(corpus_sha, str) or len(corpus_sha) != 64:
+            errors.append("corpus_sha256 is missing")
+        if config.get("spec_sha256") != EXPECTED_SPEC_SHA256:
+            errors.append("spec_sha256 does not match RF-BENCH-00 authority")
+        if config.get("source_adapter_sha256") != EXPECTED_ADAPTER_SHA256:
+            errors.append("source_adapter_sha256 does not match the runner-owned adapter")
+        common_build = config.get("common_build_identity")
+        common_build_sha = config.get("common_build_identity_sha256")
+        if not isinstance(common_build, Mapping):
+            errors.append("common_build_identity is missing")
+        elif common_build_sha != sha256_json(common_build):
+            errors.append("common_build_identity_sha256 mismatch")
+        if config.get("phase") not in {"tuning", "milestone_closeout"}:
+            errors.append("phase must be tuning or milestone_closeout")
+        if config.get("contamination_limits") != CONTAMINATION_LIMITS:
+            errors.append("contamination_limits must equal the frozen SPEC values")
+        if errors:
+>           raise ValueError("invalid RF-BENCH-00 run config: " + "; ".join(errors))
+E           ValueError: invalid RF-BENCH-00 run config: source_adapter_sha256 does not match the runner-owned adapter
+
+benchmarks/rfbench/runner.py:245: ValueError
+____________ test_the_integrator_runs_at_l_max_4_without_degrading _____________
+
+    def test_the_integrator_runs_at_l_max_4_without_degrading():
+        """★ R5b Rust 커널이 l_max=4 를 그대로 소화한다 — 궤적오차가 l_max=3 과 동급.
+    
+        (H5-e3 측정: l 절단은 이미 포화 — l_max 를 올려도 오차가 거의 안 변한다.
+         여기서는 '나빠지지 않는다' 만 게이트한다.)
+        """
+        from bianchi.matter import tilted_integrate as TI
+        bg = TI.Background()
+        e4 = TI.trajectory_error(bg, MASS, 0.2, 10, l_max=4, i_max=1)
+        e3 = TI.trajectory_error(bg, MASS, 0.2, 10, l_max=3, i_max=1)
+        for k in ("rho", "q", "pi"):
+            assert e4[k] < 2.0 * e3[k] + 1e-12, (k, e3[k], e4[k])
+        # 두 백엔드 일치 (l_max=4 에서도 오라클이 살아 있다)
+        p4 = TI.trajectory_error(bg, MASS, 0.2, 10, l_max=4, i_max=1,
+                                 backend="python")
+        for k in ("rho", "q", "pi"):
+>           assert abs(e4[k] - p4[k]) <= 1e-12 * max(p4[k], 1e-300)
+E           assert 6.730998137333133e-16 <= (1e-12 * 0.00015116820495485983)
+E            +  where 6.730998137333133e-16 = abs((0.00015116820495418673 - 0.00015116820495485983))
+E            +  and   0.00015116820495485983 = max(0.00015116820495485983, 1e-300)
+
+tests/test_v1_high_l_signs.py:93: AssertionError
+=============================== warnings summary ===============================
+tests/test_backend_integration.py::test_ray_batch_paths_agree
+tests/test_backend_integration.py::test_legacy_dispatch_alias
+tests/test_m11_cmb.py::test_bianchi_I_pure_quadrupole
+tests/test_m11_cmb.py::test_isotropic_no_pattern
+tests/test_m11_cmb.py::test_pattern_amplitude_scales_with_shear
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=ray.final_z_batch;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_optical_paths_agree
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=ray.optical_batch;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_chart_rhs_paths_agree
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=background.chart_rhs;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_integrate_background_paths_agree
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=background.integrate;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_integrate_batch_paths_agree
+tests/test_backend_integration.py::test_batch_isolates_failures
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=background.integrate_batch;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_j_moment_both_paths[0]
+tests/test_backend_integration.py::test_backend_j_moment_both_paths[2]
+tests/test_backend_integration.py::test_backend_j_moment_both_paths[4]
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=kinetic.j_moment;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_kinetic_moments_both_paths
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=kinetic.moments;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_hierarchy_integrate_both_paths
+tests/test_backend_integration.py::test_backend_collision_reduces_to_free_at_zero_rate
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=kinetic.hierarchy_integrate;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_thomson_eigenvalue_both_routes_both_paths[analytic]
+tests/test_backend_integration.py::test_backend_thomson_eigenvalue_both_routes_both_paths[numeric]
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=kinetic.thomson_eigenvalue;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_thomson_viscosity_both_paths
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=kinetic.thomson_viscosity;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_stiffness_both_paths
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=kinetic.thomson_stiffness;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_transport_coefficients_both_routes[hierarchy]
+tests/test_backend_integration.py::test_backend_transport_coefficients_both_routes[quadrature]
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=kinetic.transport_coefficients;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_viscous_cross_validate_both_paths[0.0]
+tests/test_backend_integration.py::test_backend_viscous_cross_validate_both_paths[1.0]
+tests/test_backend_integration.py::test_backend_viscous_cross_validate_both_paths[4.0]
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=kinetic.viscous_cross_validate;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_tilted_moment_both_paths[0]
+tests/test_backend_integration.py::test_backend_tilted_moment_both_paths[1]
+tests/test_backend_integration.py::test_backend_tilted_moment_both_paths[2]
+tests/test_backend_integration.py::test_backend_tilted_moment_both_paths[4]
+tests/test_backend_integration.py::test_backend_tilted_moment_both_paths[5]
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted.j_moment;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_moments_tilted_both_paths
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted.moments;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_backend_integration.py::test_backend_boost_shell_both_paths
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend.py:49: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted.boost_shell_residual;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_coverage_matrix.py: 13 warnings
+tests/test_p8_polstate.py: 13 warnings
+tests/test_q11_fast.py: 10 warnings
+tests/test_q17_convergence.py: 2 warnings
+tests/test_q18_golden.py: 13 warnings
+tests/test_q19_history_wiring.py: 14 warnings
+tests/test_q20_lanes.py: 1 warning
+tests/test_q3_sphere.py: 8 warnings
+tests/test_q5_transport.py: 9 warnings
+tests/test_q5b_residual.py: 8 warnings
+tests/test_q6_positivity.py: 5 warnings
+tests/test_q7_collision.py: 3 warnings
+tests/test_q7b_boosted_collision.py: 5 warnings
+tests/test_q7b_modeb.py: 9 warnings
+tests/test_q8_einstein_grid.py: 28 warnings
+tests/test_q9_q16_runtime.py: 11 warnings
+tests/test_q_adaptive_consistency.py: 12 warnings
+tests/test_q_modeb.py: 9 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.sphere.sphere;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_coverage_matrix.py: 13 warnings
+tests/test_p8_polstate.py: 13 warnings
+tests/test_q11_fast.py: 7 warnings
+tests/test_q18_golden.py: 13 warnings
+tests/test_q19_history_wiring.py: 14 warnings
+tests/test_q20_lanes.py: 1 warning
+tests/test_q5b_residual.py: 5 warnings
+tests/test_q8_einstein_grid.py: 28 warnings
+tests/test_q9_q16_runtime.py: 7 warnings
+tests/test_q_adaptive_consistency.py: 12 warnings
+tests/test_q_modeb.py: 2 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.group.curvature;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_coverage_matrix.py: 13 warnings
+tests/test_p8_polstate.py: 13 warnings
+tests/test_q11_fast.py: 7 warnings
+tests/test_q17_convergence.py: 2 warnings
+tests/test_q18_golden.py: 13 warnings
+tests/test_q19_history_wiring.py: 12 warnings
+tests/test_q20_lanes.py: 1 warning
+tests/test_q5b_residual.py: 6 warnings
+tests/test_q7b_modeb.py: 7 warnings
+tests/test_q8_einstein_grid.py: 28 warnings
+tests/test_q9_q16_runtime.py: 7 warnings
+tests/test_q_adaptive_consistency.py: 11 warnings
+tests/test_q_modeb.py: 4 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.comoving.frame_from;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_coverage_matrix.py: 13 warnings
+tests/test_p8_polstate.py: 13 warnings
+tests/test_q11_fast.py: 7 warnings
+tests/test_q18_golden.py: 13 warnings
+tests/test_q19_history_wiring.py: 12 warnings
+tests/test_q20_lanes.py: 1 warning
+tests/test_q5_transport.py: 2 warnings
+tests/test_q5b_residual.py: 5 warnings
+tests/test_q6_positivity.py: 4 warnings
+tests/test_q7b_modeb.py: 4 warnings
+tests/test_q8_einstein_grid.py: 28 warnings
+tests/test_q9_q16_runtime.py: 7 warnings
+tests/test_q_adaptive_consistency.py: 11 warnings
+tests/test_q_modeb.py: 2 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.comoving.moments_log;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_coverage_matrix.py: 13 warnings
+tests/test_q11_fast.py: 6 warnings
+tests/test_q19_history_wiring.py: 12 warnings
+tests/test_q20_lanes.py: 1 warning
+tests/test_q9_q16_runtime.py: 2 warnings
+tests/test_q_adaptive_consistency.py: 2 warnings
+tests/test_q_modeb.py: 2 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.fast.evolve;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_d1b_mixmaster.py: 6 warnings
+tests/test_d1c_gauss_statistics.py: 1 warning
+tests/test_d3_mixed_precision.py: 5 warnings
+tests/test_r4_mixmaster_rust.py: 4 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/analysis/mixmaster.py:142: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=mixmaster.bounce_sequence;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend("mixmaster.bounce_sequence", policy=policy)
+
+tests/test_d2_constraint_propagation.py: 10 warnings
+tests/test_d2b_chart_amplification.py: 2 warnings
+tests/test_k5b_type_v_coupled.py: 9 warnings
+tests/test_k5c_type_v_structure.py: 6 warnings
+tests/test_r1r2_typev_rust.py: 4 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/type_v_coupled.py:50: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=type_v.evolve_coupled;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    return select_backend(route_id, policy=policy, **domain)
+
+tests/test_f1_type_routing.py: 12 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=routing.roundtrip;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_f1_type_routing.py: 18 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=routing.ic_template;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_g1b_rust_grid.py::test_kernel_parity_and_conservation
+tests/test_g1b_rust_grid.py::test_expm_taylor_parity_and_invariants
+tests/test_i2c_grid_coupled.py::test_weak_anisotropy_collisional_regime
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=collision_ladder.thomson_matrix_rust;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_g1b_rust_grid.py::test_expm_taylor_parity_and_invariants
+tests/test_g1b_rust_grid.py::test_refined_grid_restores_thomson_rates
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=collision_ladder.collide_rust;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_g1b_rust_grid.py::test_strang_loop_whole_parity_and_speed
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=collision_ladder.strang_evolve_rust;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_h1_hierarchy.py: 41 warnings
+tests/test_h3_collision.py: 6 warnings
+tests/test_h4_viscous_derived.py: 12 warnings
+tests/test_h5d_tilted_moments.py: 21 warnings
+tests/test_k1_kinetic_einstein.py: 3 warnings
+tests/test_k4_type_v.py: 1 warning
+tests/test_l1_frame_transform.py: 19 warnings
+tests/test_l2_ratio_closure.py: 6 warnings
+tests/test_r5c_quadrature_routing.py: 2 warnings
+tests/test_rustcore_differential.py: 26 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/hierarchy.py:203: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=hierarchy.J_moment;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_h1_hierarchy.py::test_rhs_matches_exact_quadrature_derivative[4-0]
+tests/test_h1_hierarchy.py::test_rhs_output_is_pstf
+tests/test_h1_hierarchy.py::test_lmax_convergence_massless[6-1e-07]
+tests/test_l1_frame_transform.py::test_coefficients_refit_matches_hardcoded[0]
+tests/test_l1_frame_transform.py::test_coefficients_refit_matches_hardcoded[1]
+tests/test_l1_frame_transform.py::test_coefficients_refit_matches_hardcoded[2]
+tests/test_l1_frame_transform.py::test_control_sources_are_zero
+tests/test_r5c_quadrature_routing.py::test_a_custom_f0_falls_back_to_numpy
+tests/test_r5c_quadrature_routing.py::test_out_of_range_l_falls_back
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/hierarchy.py:203: RuntimeWarning: hierarchy.J_moment: legacy_python_transitional (rank or distribution is not encodable by the native route)
+    selected = select_backend(
+
+tests/test_h5d_residual.py: 19 warnings
+tests/test_h5e2_tilted_mass.py: 7 warnings
+tests/test_h5e3_tilted_integrate.py: 5 warnings
+tests/test_j2b_tilted_coeff.py: 2 warnings
+tests/test_k2_tilted_frame.py: 3 warnings
+tests/test_l3_massive_closure.py: 2 warnings
+tests/test_r5a_tilted_terms_rust.py: 6 warnings
+tests/test_r5b_tilted_hier_rust.py: 16 warnings
+tests/test_v1_high_l_signs.py: 5 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_terms.py:82: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted_terms.perp_dot;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    return select_backend(route_id, policy=policy)
+
+tests/test_h5d_residual.py: 18 warnings
+tests/test_h5e2_tilted_mass.py: 7 warnings
+tests/test_h5e3_tilted_integrate.py: 5 warnings
+tests/test_j2b_tilted_coeff.py: 2 warnings
+tests/test_k2_tilted_frame.py: 3 warnings
+tests/test_l3_massive_closure.py: 2 warnings
+tests/test_r5a_tilted_terms_rust.py: 3 warnings
+tests/test_r5b_tilted_hier_rust.py: 16 warnings
+tests/test_v1_high_l_signs.py: 5 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_terms.py:82: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted_terms.div_contracted;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    return select_backend(route_id, policy=policy)
+
+tests/test_h5d_residual.py: 17 warnings
+tests/test_h5e2_tilted_mass.py: 7 warnings
+tests/test_h5e3_tilted_integrate.py: 5 warnings
+tests/test_j2b_tilted_coeff.py: 2 warnings
+tests/test_k2_tilted_frame.py: 3 warnings
+tests/test_l3_massive_closure.py: 2 warnings
+tests/test_r5a_tilted_terms_rust.py: 3 warnings
+tests/test_r5b_tilted_hier_rust.py: 16 warnings
+tests/test_v1_high_l_signs.py: 5 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_terms.py:82: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted_terms.div_free_index;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    return select_backend(route_id, policy=policy)
+
+tests/test_h5d_tilted_moments.py: 25 warnings
+tests/test_h5e3_tilted_integrate.py: 18 warnings
+tests/test_k2_tilted_frame.py: 14 warnings
+tests/test_k2b_tilt_admissibility.py: 2 warnings
+tests/test_k4c_type_v_tilted.py: 3 warnings
+tests/test_l1_frame_transform.py: 15 warnings
+tests/test_l2_ratio_closure.py: 5 warnings
+tests/test_l3_massive_closure.py: 23 warnings
+tests/test_r3_hot_paths.py: 1 warning
+tests/test_r5b_tilted_hier_rust.py: 34 warnings
+tests/test_r5c_quadrature_routing.py: 8 warnings
+tests/test_v1_high_l_signs.py: 1 warning
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_moments.py:98: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted_moments.J_moment_tilted;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_h5d_tilted_moments.py: 16 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_moments.py:144: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted_moments.moments_tilted;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_h5e3_tilted_integrate.py: 8 warnings
+tests/test_l1_frame_transform.py: 4 warnings
+tests/test_l2_ratio_closure.py: 3 warnings
+tests/test_l3_massive_closure.py: 8 warnings
+tests/test_r3_hot_paths.py: 1 warning
+tests/test_r5b_tilted_hier_rust.py: 2 warnings
+tests/test_v1_high_l_signs.py: 1 warning
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_integrate.py:219: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted.trajectory_error;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend("tilted.trajectory_error", policy=policy, mode=mode)
+
+tests/test_h5e3_tilted_integrate.py: 9 warnings
+tests/test_l1_frame_transform.py: 4 warnings
+tests/test_l2_ratio_closure.py: 5 warnings
+tests/test_l3_massive_closure.py: 8 warnings
+tests/test_r3_hot_paths.py: 1 warning
+tests/test_r5b_tilted_hier_rust.py: 19 warnings
+tests/test_v1_high_l_signs.py: 1 warning
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_integrate.py:172: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted.integrate;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend("tilted.integrate", policy=policy, mode=mode)
+
+tests/test_i2_mixmaster_matter.py: 5 warnings
+tests/test_i2b_mixmaster_statistics.py: 4 warnings
+tests/test_i3_rust_coupled.py: 3 warnings
+tests/test_q5_transport.py: 1 warning
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=coupled_tilted.rk4_evolve_rust;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_i2_mixmaster_matter.py::test_energy_identity_and_o1_work
+tests/test_i3_rust_coupled.py::test_rhs_parity[0-False-True]
+tests/test_i3_rust_coupled.py::test_rhs_parity[1-False-True]
+tests/test_i3_rust_coupled.py::test_rhs_parity[2-True-True]
+tests/test_i3_rust_coupled.py::test_rhs_parity[2-True-False]
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=coupled_tilted.coupled_rhs_rust;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_j3_coeff_kernel.py::test_lhs_grid_parity_within_geomats_window
+tests/test_j3_coeff_kernel.py::test_lhs_grid_parity_beyond_window_l10
+tests/test_j3_coeff_kernel.py::test_kernel_wall_is_explicit
+tests/test_j3_coeff_kernel.py::test_signs_passthrough
+tests/test_j3_coeff_kernel.py::test_stale_geo_rejected_at_ffi_boundary
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=coeff_kernel.lhs_grid;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_j3_coeff_kernel.py::test_mass_blocks_parity
+tests/test_j3_coeff_kernel.py::test_mass_wall_is_l11_not_l10
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=coeff_kernel.mass_blocks;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_j3_coeff_kernel.py::test_rhs_grid_parity
+tests/test_j3_coeff_kernel.py::test_kernel_wall_is_explicit
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=coeff_kernel.rhs_grid;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_k4_type_v.py: 4 warnings
+tests/test_k4c_type_v_tilted.py: 15 warnings
+tests/test_k5_type_v_einstein.py: 4 warnings
+tests/test_k5b_type_v_coupled.py: 3 warnings
+tests/test_r1r2_typev_rust.py: 4 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/type_v.py:244: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=type_v.back_trace;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_k5b_type_v_coupled.py::test_forward_liouville_matches_backward_characteristics
+tests/test_k5b_type_v_coupled.py::test_the_measure_rule_is_not_decoration
+tests/test_k5b_type_v_coupled.py::test_volume_factor_belongs_outside_the_integrator
+tests/test_r1r2_typev_rust.py::test_forward_vs_backward_gives_the_same_number_on_both_paths
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/type_v_coupled.py:50: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=type_v.forward_vs_backward;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    return select_backend(route_id, policy=policy, **domain)
+
+tests/test_k5b_type_v_coupled.py::test_forward_liouville_matches_backward_characteristics
+tests/test_k5b_type_v_coupled.py::test_the_measure_rule_is_not_decoration
+tests/test_k5b_type_v_coupled.py::test_volume_factor_belongs_outside_the_integrator
+tests/test_r1r2_typev_rust.py::test_flux_rate_agrees_with_the_numpy_oracle
+tests/test_r1r2_typev_rust.py::test_push_nodes_matches_the_python_oracle[True]
+tests/test_r1r2_typev_rust.py::test_push_nodes_matches_the_python_oracle[False]
+tests/test_r1r2_typev_rust.py::test_forward_vs_backward_gives_the_same_number_on_both_paths
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/type_v_coupled.py:50: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=type_v.push_nodes;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    return select_backend(route_id, policy=policy, **domain)
+
+tests/test_l1_frame_transform.py::test_coefficients_refit_matches_hardcoded[0]
+tests/test_l1_frame_transform.py::test_coefficients_refit_matches_hardcoded[1]
+tests/test_l1_frame_transform.py::test_coefficients_refit_matches_hardcoded[2]
+tests/test_l1_frame_transform.py::test_control_sources_are_zero
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_moments.py:98: RuntimeWarning: tilted_moments.J_moment_tilted: legacy_python_transitional (rank or distribution is not encodable by the native route)
+    selected = select_backend(
+
+tests/test_m11_cmb.py::test_bianchi_I_pure_quadrupole
+tests/test_m11_cmb.py::test_isotropic_no_pattern
+tests/test_m11_cmb.py::test_pattern_amplitude_scales_with_shear
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/observables/cmb_pattern.py:46: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=observable.cmb_pattern_diag;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_m9_relics.py::test_lsoda_fails_stiff_radau_succeeds
+  /home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/scipy/integrate/_ivp/lsoda.py:161: UserWarning: lsoda: Repeated convergence failures (perhaps bad Jacobian or tolerances).
+    solver._y, solver.t = integrator.run(
+
+tests/test_p8_polstate.py: 10 warnings
+tests/test_q11_fast.py: 3 warnings
+tests/test_q18_golden.py: 13 warnings
+tests/test_q19_history_wiring.py: 7 warnings
+tests/test_q5b_residual.py: 6 warnings
+tests/test_q8_einstein_grid.py: 26 warnings
+tests/test_q9_q16_runtime.py: 4 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.residual.residual_step;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_p8_polstate.py::test_p8_freestream_intensity_is_bitwise_scalar_path[IX-N1-A1]
+tests/test_p8_polstate.py::test_p8_freestream_intensity_is_bitwise_scalar_path[VIII-N2-A2]
+tests/test_p8_polstate.py::test_p8_freestream_intensity_is_bitwise_scalar_path[V-N3-A3]
+tests/test_p8_polstate.py::test_p8_freestream_generates_no_polarization[IX-N1-A1]
+tests/test_p8_polstate.py::test_p8_freestream_generates_no_polarization[VIII-N2-A2]
+tests/test_p8_polstate.py::test_p8_freestream_generates_no_polarization[V-N3-A3]
+tests/test_p8_polstate.py::test_p8_freestream_polarization_converges_in_dtau
+tests/test_p8_polstate.py::test_p8_number_conserved_and_strang_runs
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.polstate.residual_step;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_p8_polstate.py: 1 warning
+tests/test_q11_fast.py: 3 warnings
+tests/test_q17_convergence.py: 2 warnings
+tests/test_q18_golden.py: 13 warnings
+tests/test_q19_history_wiring.py: 7 warnings
+tests/test_q6_positivity.py: 4 warnings
+tests/test_q7_collision.py: 1 warning
+tests/test_q7b_boosted_collision.py: 3 warnings
+tests/test_q7b_modeb.py: 3 warnings
+tests/test_q8_einstein_grid.py: 2 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.comoving.collide_log;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_p8_polstate.py::test_p9c_modeb_rust_matches_python_and_mode_a
+tests/test_p8_polstate.py::test_p9c_modeb_zero_x_is_identity_and_rejects_negative
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/q/polstate.py:285: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.polstate.collide_modeb;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selection = select_backend(
+
+tests/test_q11_fast.py: 1 warning
+tests/test_q_adaptive_consistency.py: 9 warnings
+tests/test_q_modeb.py: 1 warning
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.fast.diagnostics;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q11_fast.py::test_ensemble_is_bitwise_identical_to_serial
+tests/test_q11_fast.py::test_ensemble_is_thread_count_invariant
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.fast.ensemble;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q11_fast.py::test_reduce_det_fixed_order
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.fast.reduce_det;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q11_fast.py: 3 warnings
+tests/test_q4_radial.py: 7 warnings
+tests/test_q7b_boosted_collision.py: 3 warnings
+tests/test_q9_q16_runtime.py: 1 warning
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.transport.radial;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q11_fast.py::test_mode_b_residual_is_identity_for_bianchi_I
+tests/test_q11_fast.py::test_mode_b_residual_moves_anisotropic_f
+tests/test_q11_fast.py::test_mode_b_residual_radial_shift_is_the_R2_rate
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.fast.residual_mode_b;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q17_convergence.py: 2 warnings
+tests/test_q19_history_wiring.py: 1 warning
+tests/test_q7b_modeb.py: 9 warnings
+tests/test_q_adaptive_consistency.py: 1 warning
+tests/test_q_modeb.py: 7 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.modeb.evolve;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q1_group.py: 14 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.group.classify;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q1_group.py: 12 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.group.jacobi_residual;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q1_group.py::test_structure_constants_match_python
+tests/test_q1_group.py::test_zero_n_components_stay_exactly_zero
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.group.structure_constants;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q1_group.py::test_ricci3_matches_general_chart
+tests/test_q1_group.py::test_R3_matches_independent_closed_form
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.group.ricci3;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q2_characteristics.py::test_reduces_to_i1a_class_a
+tests/test_q2_characteristics.py::test_rust_matches_python_reference_bitwise_grade
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.characteristics.rhs_p;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q2_characteristics.py::test_rust_matches_python_reference_bitwise_grade
+tests/test_q2_characteristics.py::test_massless_direction_flow_is_momentum_independent
+tests/test_q2_characteristics.py::test_nterm_multipole_selection_rule_T4
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.characteristics.rhs_split;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q2_characteristics.py::test_unit_norm_preserved_by_n_and_a_terms
+tests/test_q2_characteristics.py::test_rk4_convergence_order
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.characteristics.direction_map;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q5_transport.py: 6 warnings
+tests/test_q6_positivity.py: 5 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.comoving.frame;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q5_transport.py::test_fixed_frame_stencil_is_partition_of_unity
+tests/test_q5_transport.py::test_fixed_frame_isotropic_expansion_is_analytic
+tests/test_q5_transport.py::test_falsification_record_fixed_frame_cannot_represent_deep_collapse
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.transport.plan;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q7_collision.py::test_eigenvalues_are_recomputed_not_hardcoded
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.collide.kernel_eigenvalues;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q7_collision.py::test_matches_dense_matrix_exponential
+tests/test_q7_collision.py::test_no_switching_stiff_limit_exact
+tests/test_q7_collision.py::test_isotropization_rates_match_analytic
+tests/test_q7_collision.py::test_number_conserved_and_positive
+tests/test_q7_collision.py::test_rust_matches_python_reference
+tests/test_q7_collision.py::test_bgk_ladder_conserves_what_it_claims
+tests/test_q7_collision.py::test_modeb_applies_same_operator_to_every_radial_slice
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.collide.collide;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q7_collision.py::test_modeb_applies_same_operator_to_every_radial_slice
+tests/test_q7b_boosted_collision.py::test_nonperturbative_y_distortion_matches_second_order_theory[0.05]
+tests/test_q7b_boosted_collision.py::test_nonperturbative_y_distortion_matches_second_order_theory[0.1]
+tests/test_q7b_boosted_collision.py::test_y_distortion_shows_higher_order_beyond_analytic
+tests/test_q9_q16_runtime.py::test_q16_distortion_requires_convergence_before_reporting
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.collide.collide_modeb;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_q_adaptive_consistency.py: 9 warnings
+tests/test_q_modeb.py: 3 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/backend_policy.py:803: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=q.modeb.diagnostics;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selected = select_backend(
+
+tests/test_r5a_tilted_terms_rust.py::test_spatial_derivative_matches_numpy[0]
+tests/test_r5a_tilted_terms_rust.py::test_spatial_derivative_matches_numpy[1]
+tests/test_r5a_tilted_terms_rust.py::test_spatial_derivative_matches_numpy[2]
+tests/test_r5a_tilted_terms_rust.py::test_spatial_derivative_matches_numpy[3]
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_terms.py:82: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted_terms.spatial_derivative;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    return select_backend(route_id, policy=policy)
+
+tests/test_r5b_tilted_hier_rust.py: 16 warnings
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_rust.py:70: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted.force_and_matrix;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    return select_backend(route_id, mode=mode).native_module
+
+tests/test_r5b_tilted_hier_rust.py::test_bit_exactness_is_lost_only_in_the_linear_solve
+tests/test_r5b_tilted_hier_rust.py::test_former_red_modes_match_on_common_state_operators[frozen]
+tests/test_r5b_tilted_hier_rust.py::test_former_red_modes_match_on_common_state_operators[ratio_scalar]
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/matter/tilted_rust.py:70: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=tilted.rhs;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    return select_backend(route_id, mode=mode).native_module
+
+tests/test_rf01_corpus_native.py::test_real_rf01_adapter_is_repeatable_and_bound_without_timing[runtime_plan_warm_construct-_runtime_plan_warm_construct]
+tests/test_rf01_corpus_native.py::test_real_rf01_adapter_is_repeatable_and_bound_without_timing[runtime_plan_memory_allocation_ffi_overhead-_runtime_plan_memory_allocation_ffi_overhead]
+tests/test_rf01_runtime.py::test_high_level_frontend_uses_the_typed_native_policy
+tests/test_rf01_runtime.py::test_high_level_plan_construction_never_probes_legacy_global_pool
+  /home/cosmosapjw/brr_bass_x01_20261205/source_dev/bianchi/runtime.py:60: UnverifiedNativeDevelopmentWarning: UNVERIFIED_DEVELOPMENT_NATIVE_PAYLOAD:route=runtime.plan;reason=installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json;origin=/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so
+    selection = select_backend(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_rf00_optional_dependencies.py::test_public_lazy_exports_preserve_conventions_and_algebra
+FAILED tests/test_rf01_corpus_native.py::test_real_rf01_adapter_is_repeatable_and_bound_without_timing[runtime_plan_warm_construct-_runtime_plan_warm_construct]
+FAILED tests/test_rfbench00_corpus_runner.py::test_environment_block_happens_before_any_source_resolution
+FAILED tests/test_rfbench00_corpus_runner.py::test_dedicated_request_rejects_controlled_host_before_source_resolution
+FAILED tests/test_rfbench00_corpus_runner.py::test_controlled_runner_closes_baseline_preflight_before_candidate_resolution
+FAILED tests/test_rfbench00_corpus_runner.py::test_every_pair_is_bound_to_the_clean_baseline_preflight_output
+FAILED tests/test_rfbench00_corpus_runner.py::test_holdout_is_refused_before_source_resolution_during_tuning
+FAILED tests/test_rfbench00_corpus_runner.py::test_missing_live_probe_blocks_before_source_resolution
+FAILED tests/test_rfbench00_corpus_runner.py::test_live_probe_controls_authority_even_when_supplied_receipt_claims_controlled
+FAILED tests/test_v1_high_l_signs.py::test_the_integrator_runs_at_l_max_4_without_degrading
+10 failed, 1930 passed, 2 skipped, 1606 warnings, 65 subtests passed in 1841.58s (0:30:41)

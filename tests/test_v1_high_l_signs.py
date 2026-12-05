@@ -74,7 +74,7 @@ def test_sign_flips_blow_up_the_l4_residual(key, min_amp):
 
 
 # ═══════════════════════════════════════ 적분기 접합 (l_max=4)
-def test_the_integrator_runs_at_l_max_4_without_degrading():
+def test_the_integrator_runs_at_l_max_4_without_degrading(monkeypatch):
     """★ R5b Rust 커널이 l_max=4 를 그대로 소화한다 — 궤적오차가 l_max=3 과 동급.
 
     (H5-e3 측정: l 절단은 이미 포화 — l_max 를 올려도 오차가 거의 안 변한다.
@@ -86,8 +86,22 @@ def test_the_integrator_runs_at_l_max_4_without_degrading():
     e3 = TI.trajectory_error(bg, MASS, 0.2, 10, l_max=3, i_max=1)
     for k in ("rho", "q", "pi"):
         assert e4[k] < 2.0 * e3[k] + 1e-12, (k, e3[k], e4[k])
-    # 두 백엔드 일치 (l_max=4 에서도 오라클이 살아 있다)
-    p4 = TI.trajectory_error(bg, MASS, 0.2, 10, l_max=4, i_max=1,
-                             backend="python")
+    # Keep the end-to-end nondegradation check on the independent Python route too.
+    p3 = TI.trajectory_error(bg, MASS, 0.2, 10, l_max=3, i_max=1, backend="python")
+    p4 = TI.trajectory_error(bg, MASS, 0.2, 10, l_max=4, i_max=1, backend="python")
     for k in ("rho", "q", "pi"):
-        assert abs(e4[k] - p4[k]) <= 1e-12 * max(p4[k], 1e-300)
+        assert p4[k] < 2.0 * p3[k] + 1e-12, (k, p3[k], p4[k])
+
+    # Differential integration requires identical initial moments and reference
+    # moments at T. Only quadrature is shared. The Rust and Python RK4/RHS
+    # paths are independently selected by trajectory_error.
+    quadrature = TI.TM.J_moment_tilted
+
+    def oracle_moment(*args, **kwargs):
+        kwargs["backend"] = "python"
+        return quadrature(*args, **kwargs)
+
+    monkeypatch.setattr(TI.TM, "J_moment_tilted", oracle_moment)
+    matched = TI.trajectory_error(bg, MASS, 0.2, 10, l_max=4, i_max=1)
+    for k in ("rho", "q", "pi"):
+        assert abs(matched[k] - p4[k]) <= 1e-12 * max(p4[k], 1e-300)

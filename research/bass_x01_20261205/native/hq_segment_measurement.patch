@@ -1,0 +1,43 @@
+--- a/_rustcore/src/perturb/background.rs
++++ b/_rustcore/src/perturb/background.rs
+@@ -1079,6 +1079,23 @@
+         let (om_q, pi_q, _) = q.sources(&sph);
+         let rel = |a: f64, b: f64| (a - b).abs() / b.abs().max(1e-300);
+         let i = if sd[2] != 0.0 { 2 } else { 1 };
++        // Constant-brightness nullspace of Thomson K-I at the final mapped grid.
++        use crate::kinetic::comoving::{Frame, phys_dirs, ln_phys_weights, real_ylm_l};
++        let frame = Frame { m: q.m };
++        let (dirs, mu) = phys_dirs(&frame, &sph.ehat);
++        let weights: Vec<_> = ln_phys_weights(&frame, &sph.w, &mu).iter().map(|x| x.exp()).collect();
++        let mut k_one = vec![0.0; sph.len()];
++        for (l, kl) in Kernel::Thomson.active() {
++            let harmonics: Vec<_> = dirs.chunks_exact(3)
++                .map(|n| real_ylm_l(l, &[n[0], n[1], n[2]])).collect();
++            for m in 0..(2*l+1) {
++                let integral: f64 = harmonics.iter().zip(&weights).map(|(y, w)| y[m]*w).sum();
++                for (v, y) in k_one.iter_mut().zip(&harmonics) { *v += kl*y[m]*integral; }
++            }
++        }
++        let null_defect = k_one.iter().map(|x| (x-1.0).abs()).fold(0.0_f64, f64::max);
++        eprintln!("HQNULL L={lmax} ntheta={n_theta} seg={seg} max_K1_minus_1={null_defect:.16e}");
++        eprintln!("HQPI L={lmax} ntheta={n_theta} seg={seg:.6} H={:.16e} Q={:.16e} abs={:.16e} rel={:.16e}", pi[i][i], pi_q[i], (pi[i][i]-pi_q[i]).abs(), rel(pi[i][i],pi_q[i]));
+         [rel(p.sigma[i][i], q.s6[i]), rel(om[0], om_q), rel(pi[i][i], pi_q[i]), (p.ln_h - q.ln_h).abs()]
+     }
+ 
+@@ -1100,6 +1117,16 @@
+     }
+ 
+     #[test]
++    #[ignore]
++    fn x01_hq_segmentation() {
++        for (ell, nt, seg) in [(8, 16, 1.0), (8, 16, 0.1), (8, 16, 0.025), (8, 24, 1.0), (12, 16, 1.0)] {
++            let d = hq_fixture_general([0.25, 0.25, -0.5], [0.0; 3], 1e5, ell, nt, seg);
++            assert!(d.iter().all(|x| x.is_finite()));
++            eprintln!("HQDIFF L={ell} ntheta={nt} seg={seg:.6} sigma={:.10e} omega={:.10e} pi={:.10e} lnH={:.10e}", d[0], d[1], d[2], d[3]);
++        }
++    }
++
++    #[test]
+     #[ignore]
+     fn debug_hq_vii0() {
+         for nu0 in [0.0, 2.0, 1e3] {

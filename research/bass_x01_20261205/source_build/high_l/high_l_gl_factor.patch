@@ -1,0 +1,72 @@
+--- a/_rustcore/src/thermo/fd.rs
++++ b/_rustcore/src/thermo/fd.rs
+@@ -27,30 +27,38 @@
+ 
+ /// [-1,1] 위 Gauss-Legendre 노드·가중치 (Newton 반복, Legendre 점화식).
+ pub fn gauss_legendre_nodes(n: usize) -> (Vec<f64>, Vec<f64>) {
++    fn value_and_derivative(n: usize, z: f64) -> (f64, f64) {
++        let (mut p0, mut p1) = (1.0f64, 0.0f64);
++        for j in 0..n {
++            let p2 = p1;
++            p1 = p0;
++            let jj = j as f64;
++            p0 = ((2.0 * jj + 1.0) * z * p1 - jj * p2) / (jj + 1.0);
++        }
++        (p0, n as f64 * (z * p0 - p1) / (z * z - 1.0))
++    }
++
+     let mut x = vec![0.0; n];
+     let mut w = vec![0.0; n];
+     let m = n.div_ceil(2);
+     for i in 0..m {
+         // Chebyshev 초기추정 후 Newton
+         let mut z = (std::f64::consts::PI * (i as f64 + 0.75) / (n as f64 + 0.5)).cos();
+-        let mut pp = 0.0;
+         for _ in 0..100 {
+-            let (mut p0, mut p1) = (1.0f64, 0.0f64);
+-            for j in 0..n {
+-                let p2 = p1;
+-                p1 = p0;
+-                let jj = j as f64;
+-                p0 = ((2.0 * jj + 1.0) * z * p1 - jj * p2) / (jj + 1.0);
+-            }
+-            pp = n as f64 * (z * p0 - p1) / (z * z - 1.0);
+-            let dz = p0 / pp;
++            let (value, derivative) = value_and_derivative(n, z);
++            let dz = value / derivative;
+             z -= dz;
+             if dz.abs() < 1e-15 {
+                 break;
+             }
+         }
++        if n % 2 == 1 && i == n / 2 {
++            z = 0.0;
++        }
+         x[i] = -z;
+         x[n - 1 - i] = z;
++        // Newton updates z after evaluating the slope. Use both at the same root.
++        let (_, pp) = value_and_derivative(n, z);
+         let wi = 2.0 / ((1.0 - z * z) * pp * pp);
+         w[i] = wi;
+         w[n - 1 - i] = wi;
+@@ -125,6 +133,20 @@
+     use super::*;
+ 
+     #[test]
++    fn gauss_weights_use_the_final_legendre_root() {
++        let (x, w) = gauss_legendre_nodes(3);
++        assert_eq!(x[1], 0.0);
++        assert_eq!(x[0], -x[2]);
++        for (exact, value) in [5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0].into_iter().zip(w) {
++            assert!((value - exact).abs() <= 4.0 * f64::EPSILON);
++        }
++        let (odd_nodes, _) = gauss_legendre_nodes(95);
++        assert_eq!(odd_nodes[47], 0.0);
++        assert_eq!(gauss_legendre_nodes(1), (vec![0.0], vec![2.0]));
++        assert_eq!(gauss_legendre_nodes(0), (vec![], vec![]));
++    }
++
++    #[test]
+     fn massless_limit_w_is_one_third() {
+         let (rho, p, w) = neutrino_rho_p(1.0, 0.0, 1.0);
+         assert!(rho > 0.0 && p > 0.0);

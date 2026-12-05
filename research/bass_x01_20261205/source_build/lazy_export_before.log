@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_public_lazy_exports_preserve_conventions_and_algebra ___________
+
+    def test_public_lazy_exports_preserve_conventions_and_algebra():
+        from bianchi import algebra, conventions
+    
+        assert bianchi.algebra is algebra
+        assert bianchi.conventions is conventions
+>       assert bianchi.__all__ == ["conventions", "algebra", "__version__"]
+E       AssertionError: assert ['conventions...'__version__'] == ['conventions...'__version__']
+E         
+E         At index 2 diff: 'runtime' != '__version__'
+E         Left contains one more item: '__version__'
+E         Use -v to get more diff
+
+tests/test_rf00_optional_dependencies.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_rf00_optional_dependencies.py::test_public_lazy_exports_preserve_conventions_and_algebra
+1 failed in 0.94s

@@ -9,6 +9,7 @@ import pytest
 
 from benchmarks.rfbench import workload_child
 from benchmarks.rfbench.corpus import load_registry
+from bianchi.backend_policy import REFERENCE_NATIVE_BUILD, capability_report
 
 
 rust = pytest.importorskip("bianchi_rustcore")
@@ -53,7 +54,23 @@ def test_real_rf01_adapter_is_repeatable_and_bound_without_timing(
     first = adapter(workload["inputs"])
     second = adapter(workload["inputs"])
     assert first == second
-    assert _canonical_digest(first) == workload["functional_output_sha256"]
+    reference_view = first
+    if workload_id == "runtime_plan_warm_construct":
+        policy = capability_report(probe_legacy_global_pool=False)
+        if not policy["installed_native_payload_fingerprint_verified"]:
+            assert policy["native_dispatch_provenance_state"] == "unverified_development_payload"
+            assert policy["development_override_active"]
+            assert not policy["production_native_dispatch_permitted"]
+            assert first["build_profile"] is None
+            assert first["optional_features"] == []
+            # The frozen digest includes r4 build provenance. Check every other
+            # field against it without attributing that provenance to this wheel.
+            reference_view = {
+                **first,
+                "build_profile": REFERENCE_NATIVE_BUILD["build_profile"],
+                "optional_features": list(REFERENCE_NATIVE_BUILD["optional_features"]),
+            }
+    assert _canonical_digest(reference_view) == workload["functional_output_sha256"]
 
     if workload_id == "runtime_plan_memory_allocation_ffi_overhead":
         assert first["ffi_compute_entries"] == 1

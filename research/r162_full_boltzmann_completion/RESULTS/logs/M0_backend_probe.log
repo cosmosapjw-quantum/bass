@@ -1,0 +1,41 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_ray_batch_paths_agree __________________________
+
+    def test_ray_batch_paths_agree():
+        nhats = np.random.default_rng(0).normal(size=(8, 3))
+>       a = backend.ray_final_z_batch(MODEL, nhats, 0.0, -0.25, 400)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_backend_integration.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+bianchi/backend.py:63: in ray_final_z_batch
+    native = _native_for(
+bianchi/backend.py:49: in _native_for
+    selected = select_backend(
+bianchi/backend_policy.py:774: in select_backend
+    _unverified_payload_error(route_id, native_origin, payload_reason)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+route_id = 'ray.final_z_batch'
+native_origin = '/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so'
+reason = 'installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json'
+
+    def _unverified_payload_error(
+        route_id: str, native_origin: str | None, reason: str
+    ) -> NoReturn:
+        origin = native_origin or "unavailable"
+>       raise UnverifiedNativePayloadError(
+            route_id,
+            f"route {route_id!r} refuses native dispatch because the loaded payload "
+            f"is not the verified installed RF-00 artifact ({reason}; origin={origin!r}). "
+            f"Install the documented immutable native wheel. For an intentional local "
+            f"source-build experiment only, set {DEVELOPMENT_OVERRIDE_ENV}=1 and retain "
+            "the emitted development diagnostic; this is not production provenance.",
+        )
+E       bianchi.backend_policy.UnverifiedNativePayloadError: route 'ray.final_z_batch' refuses native dispatch because the loaded payload is not the verified installed RF-00 artifact (installed_file_size_mismatch:bianchi_rustcore-0.1.0.dist-info/sboms/bianchi_rustcore.cyclonedx.json; origin='/home/cosmosapjw/brr_bass_x01_20261205/venv/lib/python3.12/site-packages/bianchi_rustcore/bianchi_rustcore.cpython-312-x86_64-linux-gnu.so'). Install the documented immutable native wheel. For an intentional local source-build experiment only, set BASS_ALLOW_UNVERIFIED_NATIVE_DEV=1 and retain the emitted development diagnostic; this is not production provenance.
+
+bianchi/backend_policy.py:654: UnverifiedNativePayloadError
+=========================== short test summary info ============================
+FAILED tests/test_backend_integration.py::test_ray_batch_paths_agree - bianch...
+1 failed in 0.11s
