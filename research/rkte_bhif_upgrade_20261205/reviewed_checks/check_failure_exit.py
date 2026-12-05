@@ -7,6 +7,7 @@ No result, tolerance or reference value is altered. The original script must
 print H4 FAIL with exit 0; the reviewed script must print H4 FAIL with exit 1.
 This validates failure signalling, not any new mathematical assertion.
 """
+import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -23,7 +24,12 @@ REVIEWED = ROOT / "Dossier_XI_checks/check_plancherel_ix.py"
 
 
 def main():
-    output = ROOT / "results/failure_exit_replay"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path,
+                        help="New output directory, absolute or relative to this script; existing paths are never overwritten")
+    args = parser.parse_args()
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
+    output = (ROOT / (args.output or Path("results") / f"failure_exit_replay_{stamp}")).resolve()
     output.mkdir(parents=True, exist_ok=False)
     env = os.environ.copy()
     env.pop("PYTHONPATH", None)
@@ -52,16 +58,18 @@ def main():
                   "returncode": completed.returncode, "expected_returncode": expected_exit,
                   "elapsed_seconds": time.monotonic() - started,
                   "status_line": re.findall(r"^H4 (PASS|FAIL)\s*$", text, re.M),
-                  "log": str(log.relative_to(ROOT)), "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest()}
+                  "log": os.path.relpath(log, ROOT), "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest()}
         result["matches_expected_control"] = result["status_line"] == ["FAIL"] and completed.returncode == expected_exit
         results.append(result)
         print(f"{label}: {result['status_line']} exit={completed.returncode}; expected exit={expected_exit}", flush=True)
     record = {"schema": "bass.dossier.failure-exit-control.v1",
               "performed_utc": datetime.now(timezone.utc).isoformat(),
+              "output_directory": str(output),
               "python": sys.version, "results": results,
               "passed": all(r["matches_expected_control"] for r in results),
               "nonclaim": "Control-flow defect reproduction only; deliberately forced FAIL is not an observed failure of H4 physics."}
     (output / "RESULTS.json").write_text(json.dumps(record, indent=2) + "\n")
+    print(f"Evidence: {output}", flush=True)
     return 0 if record["passed"] else 1
 
 

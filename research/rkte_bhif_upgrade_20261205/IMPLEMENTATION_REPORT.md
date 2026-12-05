@@ -231,3 +231,9 @@ Dossier의 finite checks는 `reviewed_checks/REPRODUCE.md`, 조판은 `dossier/b
 - `document_build/`: 원문 조판·검증 기록.
 
 외부 게시 후의 branch/PR·Dropbox 경로·최종 파일 SHA는 배포본 publication receipt에 기록한다. 이 보고서의 과학적 결론은 그 게시 상태와 독립적이며, 게시 성공 없이 성공했다고 기록하지 않는다.
+
+## 배포 재현 보완
+
+최근 R166 변경 123개 경로의 분류와 native changed-hunk 검사 범위는 `RECENT_CODE_DELTA_COVERAGE.md/.json`에 기록했다. 기본 ARK324와 ARS222를 명시한 초지평선 회귀시험을 구별한다. source comment의 약 `2.5e−2` ARK momentum residual은 이번에 재측정한 값이 아니다.
+
+동봉된 실패 종료코드 대조 하니스는 고정 결과 경로 때문에 재실행할 때 `FileExistsError`를 냈다. `check_failure_exit.py`가 기본값으로 새 UTC timestamp 경로를 만들도록 고쳤고, `--output`으로 새 상대·절대 경로도 선택할 수 있다. 기존 결과를 덮어쓰지 않는다. 실패를 직접 재현한 뒤 기본 경로 반복 실행과 명시적 외부 경로 실행을 검사했으며, 기존 수치 판정과 원본 byte는 유지했다. 관련 evidence는 `verification/FAILURE_REPLAY_PORTABILITY_RED.json`과 `FAILURE_REPLAY_PORTABILITY_GREEN.json`이다. 추가 native 계산이나 69-task 연구 캠페인을 실행한 것은 아니다.

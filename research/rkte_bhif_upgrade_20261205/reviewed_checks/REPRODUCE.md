@@ -52,7 +52,7 @@ IX script는 명시적인 numerical acceptance predicate가 없으므로 실행 
 python check_failure_exit.py
 ```
 
-이 재현은 원본 경로 `../intake_dropbox/originals/dossier`가 함께 있는 조사 묶음에서 실행한다. 새 실행을 하려면 기존 `results/failure_exit_control`을 별도 위치에 보존한 다음 실행한다. 현재 결과는 원본 `H4 FAIL`, exit 0과 교정본 `H4 FAIL`, exit 1이다. `results/failure_exit_control/RESULTS.json`에 원본·교정본·임시 변형 hash와 output hash를 저장했다. 이 강제 실패는 물리 계산 실패의 관측값이 아니라 종료코드 결함을 판별하는 대조다.
+이 재현은 동봉된 `original_checks/`를 사용하므로 외부 조사 경로가 필요 없다. 기본 실행은 `results/failure_exit_replay_<UTC timestamp>/`에 새 기록을 남긴다. 고정한 새 위치가 필요하면 `python check_failure_exit.py --output results/failure_control_02`처럼 지정한다. 절대 경로도 허용하며 기존 디렉터리는 덮어쓰지 않는다. 현재 결과는 원본 `H4 FAIL`, exit 0과 교정본 `H4 FAIL`, exit 1이다. `results/failure_exit_control/RESULTS.json`에 원본·교정본·임시 변형 hash와 output hash를 저장했다. 이 강제 실패는 물리 계산 실패의 관측값이 아니라 종료코드 결함을 판별하는 대조다.
 
 ## 검산의 범위
 
@@ -74,4 +74,4 @@ VigilODE binary가 확보되면 같은 V1 script에 `R166_VIGIL_BIN`을 지정�
 
 ## 배포본에서 실패 종료코드 대조 재실행
 
-`python check_failure_exit.py`는 동봉된 `original_checks/`와 현재 사본을 비교하여 `results/failure_exit_replay/`에 새 기록을 쓴다. 과거 실행 기록을 덮어쓰지 않는다. 저장소에서 현재 유지보수하는 검사 소스는 각 R163–R166의 `theory/checks/`이며, 이 사본은 이번 실행과 독립 배포를 위한 고정 snapshot이다. 배포 시 두 사본의 변경 소스 hash를 대조했다.
+`python check_failure_exit.py`는 동봉된 `original_checks/`와 현재 사본을 비교하며, 매번 UTC timestamp를 붙인 새 디렉터리를 사용한다. 이전 배포 snapshot의 고정 `results/failure_exit_replay/`는 이미 보존된 결과와 충돌해 실행 전에 실패했다. 이 하니스 경로 결함의 실제 RED와 반복 실행 후 GREEN은 `../verification/FAILURE_REPLAY_PORTABILITY_*.json`에 보존했다. 수치식·허용오차·판정과 기존 결과 byte는 바꾸지 않았다. 저장소에서 현재 유지보수하는 검사 소스는 각 R163–R166의 `theory/checks/`이며, 이 사본은 이번 실행과 독립 배포를 위한 고정 snapshot이다. 배포 시 두 사본의 변경 소스 hash를 대조했다.
