@@ -13,6 +13,16 @@ except ImportError:
 FBC = Path("research/r162_full_boltzmann_completion")
 REV = Path("research/rkte_bhif_upgrade_20261205")
 PLAN = Path("docs/superpowers/plans/2026-12-02-full-boltzmann-completion.md")
+MILESTONE_TITLES = {
+    "M2": "tilt, observer boost, mean sky to l_max, ionization loop",
+    "M5": "extensions (Mode B, exact bases, tilted perturbations)",
+    "M6": "performance, API, closeout",
+}
+ORIGINAL_APPROVAL = "changes to the pinned rec_bianchi or rei_bianchi revisions or to those repositories"
+AUTHORIZED_APPROVAL = (
+    "changes to the pinned rec_bianchi or rei_bianchi production revisions; "
+    "scoped repository development is authorized by the 2026-12-05 co-development request"
+)
 
 def check(root: Path) -> dict:
     errors = []
@@ -21,6 +31,14 @@ def check(root: Path) -> dict:
     plan = (root/PLAN).read_text()
     matrix = (root/FBC/"VALIDATION_MATRIX.md").read_text()
     requirements = json.loads((root/REV/"THEORY_TRANSFER_REQUIREMENTS.json").read_text())
+    milestones = dag.get("milestones", {})
+    for key, milestone in milestones.items():
+        extra = set(milestone) - {"title", "gate_rows"}
+        if extra:
+            errors.append(f"{key}: unknown milestone fields {sorted(extra)} (unquoted title comma?)")
+    for key, expected_title in MILESTONE_TITLES.items():
+        if milestones.get(key, {}).get("title") != expected_title:
+            errors.append(f"{key}: milestone title differs from complete title")
     tasks = re.findall(r"^### Task ([A-Z]\d+\.\d+): ([^\n]+)", plan, re.M)
     ids = [x[0] for x in tasks]
     nodes = dag.get("nodes", [])
@@ -82,11 +100,20 @@ def check(root: Path) -> dict:
         errors.append("angular and bipolar indicators are confused")
     baseline_path = root/REV/"R166_CONTRACT_BASELINE.json"
     protected = {}
+    authorized_exception = None
     if baseline_path.exists():
         old = json.loads(baseline_path.read_text())
         for key in ["families","tolerances","coverage","approval_boundary","change_rules",
                     "external_dependencies","approximation_policy"]:
             protected[key] = old[key] == contract[key]
+            if key == "approval_boundary" and old[key].count(ORIGINAL_APPROVAL) == 1:
+                authorized = [
+                    AUTHORIZED_APPROVAL if item == ORIGINAL_APPROVAL else item
+                    for item in old[key]
+                ]
+                if contract[key] == authorized:
+                    protected[key] = True
+                    authorized_exception = AUTHORIZED_APPROVAL
             if not protected[key]: errors.append(f"protected block changed: {key}")
         before, after = dict(old["conventions"]), dict(contract["conventions"])
         b = before.pop("structure_constants");a = after.pop("structure_constants")
@@ -97,10 +124,13 @@ def check(root: Path) -> dict:
         if a != expected: errors.append("explicit structure-constant expansion is not the corrected native convention")
     else:
         errors.append("missing exact R166 protected-field baseline")
-    return {"status":"PASS" if not errors else "FAIL",
-            "scope":"document/graph identity only; no physics execution or product admission",
-            "contract_version":contract["version"],"nodes":len(nodes),"requirements":len(req_ids),
-            "validation_rows":len(known_rows),"protected_comparisons":protected,"errors":errors}
+    result = {"status":"PASS" if not errors else "FAIL",
+              "scope":"document/graph identity only; no physics execution or product admission",
+              "contract_version":contract["version"],"nodes":len(nodes),"requirements":len(req_ids),
+              "validation_rows":len(known_rows),"protected_comparisons":protected,"errors":errors}
+    if authorized_exception is not None:
+        result["authorized_exception"] = authorized_exception
+    return result
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)

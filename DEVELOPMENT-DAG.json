@@ -1,0 +1,70 @@
+{
+  "schema": "bass.tri_repo_development.v1",
+  "as_of": "2026-12-05",
+  "status": "PLANNED_SCIENCE_WITH_IMPLEMENTED_COORDINATOR",
+  "plan_path": "docs/plans/2026-12-05-three-repository-co-development.md",
+  "core": {
+    "path": "research/r162_full_boltzmann_completion/DAG.yaml",
+    "expected_node_count": 69
+  },
+  "repositories": {
+    "bass": {
+      "baseline_commit": "63c9df815a2e7e6b02462c61698128e3140eccf9",
+      "default_path": "/home/cosmosapjw/worktrees/bass-rkte-co-development-20261205",
+      "current_plan_path": "PLAN-NEXT.md",
+      "parent_plan_path": "docs/plans/2026-12-05-three-repository-co-development.md",
+      "development_branch": "research/bass-rkte-co-development-20261205",
+      "production_pin_change": false
+    },
+    "rec_bianchi": {
+      "baseline_commit": "72ff20db50548eb7b2717eecc57ab0bd220b98fc",
+      "default_path": "/home/cosmosapjw/worktrees/rec-rkte-co-development-20261205",
+      "current_plan_path": "PLAN-NEXT.md",
+      "parent_plan_path": "docs/plans/2026-12-05-three-repository-co-development.md",
+      "development_branch": "research/rec-rkte-co-development-20261205",
+      "production_pin_change": false,
+      "development_head": "5a9dc51fa18fd85c5642086262cd858ab4a57778"
+    },
+    "rei_bianchi": {
+      "baseline_commit": "0fbf72b0accc513b4863496e03662475c4302678",
+      "default_path": "/home/cosmosapjw/worktrees/rei-rkte-co-development-20261205",
+      "current_plan_path": "PLAN-NEXT.md",
+      "parent_plan_path": "docs/plans/2026-12-05-three-repository-co-development.md",
+      "development_branch": "research/rei-rkte-co-development-20261205",
+      "production_pin_change": false,
+      "development_head": "970342f24e806ceb277f1ef358af041519f350f8"
+    }
+  },
+  "node_sets": [
+    "research/tri_repo_rkte_20261205/REC_NODES.json",
+    "research/tri_repo_rkte_20261205/REI_NODES.json",
+    "research/tri_repo_rkte_20261205/JOINT_NODES.json"
+  ],
+  "dependency_extensions": {
+    "REC.R2": [
+      "JOINT.C1"
+    ],
+    "X3.2": [
+      "JOINT.C1",
+      "REC.R2",
+      "REI.R2"
+    ],
+    "X3.3": [
+      "JOINT.C2"
+    ],
+    "X11.1": [
+      "JOINT.C5"
+    ]
+  },
+  "dispatch_priority": [
+    "X0.1",
+    "REC.R1",
+    "REI.R1",
+    "JOINT.C1",
+    "REC.R3",
+    "REI.R2"
+  ],
+  "physical_iteration": "A physical background iteration is internal to X3.3/C4, never a backward development edge.",
+  "completion_policy": "Only explicit task completion attestation with actual commit and acceptance evidence; this graph admits no scientific products.",
+  "source_authority": "research/tri_repo_rkte_20261205/DEVELOPMENT_SOURCES.json"
+}

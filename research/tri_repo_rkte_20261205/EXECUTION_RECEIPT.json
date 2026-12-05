@@ -1,0 +1,90 @@
+[
+  {
+    "file": "COORDINATOR_VALIDATION.json",
+    "command": [
+      "python3",
+      "scripts/tri_repo_plan.py",
+      "validate"
+    ],
+    "exit_code": 0,
+    "scope": "development coordination only"
+  },
+  {
+    "file": "COORDINATOR_READY.json",
+    "command": [
+      "python3",
+      "scripts/tri_repo_plan.py",
+      "ready"
+    ],
+    "exit_code": 0,
+    "scope": "development coordination only"
+  },
+  {
+    "file": "COORDINATOR_TESTS.log",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_tri_repo_plan.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "scope": "development coordination only"
+  },
+  {
+    "file": "WORKSPACE_INSPECTION.json",
+    "command": [
+      "python3",
+      "scripts/tri_repo_plan.py",
+      "inspect",
+      "--workspace",
+      "bass=/home/cosmosapjw/worktrees/bass-rkte-co-development-20261205",
+      "--workspace",
+      "rec_bianchi=/home/cosmosapjw/worktrees/rec-rkte-co-development-20261205",
+      "--workspace",
+      "rei_bianchi=/home/cosmosapjw/worktrees/rei-rkte-co-development-20261205"
+    ],
+    "exit_code": 0,
+    "scope": "development coordination only"
+  },
+  {
+    "task": "X0.1",
+    "command": [
+      "python3",
+      "scripts/tri_repo_plan.py",
+      "packet",
+      "X0.1",
+      "--output-dir",
+      "/home/cosmosapjw/tri_repo_rkte_20261205_task_packets/X0.1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "task": "REC.R1",
+    "command": [
+      "python3",
+      "scripts/tri_repo_plan.py",
+      "packet",
+      "REC.R1",
+      "--output-dir",
+      "/home/cosmosapjw/tri_repo_rkte_20261205_task_packets/REC.R1"
+    ],
+    "exit_code": 0
+  },
+  {
+    "task": "REI.R1",
+    "command": [
+      "python3",
+      "scripts/tri_repo_plan.py",
+      "packet",
+      "REI.R1",
+      "--output-dir",
+      "/home/cosmosapjw/tri_repo_rkte_20261205_task_packets/REI.R1"
+    ],
+    "exit_code": 0
+  }
+]

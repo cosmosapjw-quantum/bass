@@ -1,6 +1,10 @@
+# Current co-development authority
+
+Read `DEVELOPMENT-DAG.json` and `docs/THREE-REPOSITORY-EXCHANGE.md` for the2026-12-05 REC/REI interfaces and cross-repository task prerequisites. The design below remains the core solver specification.
+
 # Full Boltzmann Completion (FBC) — Design
 
-Current revision: **2026-12-05 / FBC 1.3.1**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. D29–D34 and `docs/RKTE-BHIF-INTEGRATION.md` supply the integration requirements; historical starting-point facts remain dated.
+Current revision: **2026-12-05 / FBC 1.3.2**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. D29–D34 and `docs/RKTE-BHIF-INTEGRATION.md` supply the integration requirements; historical starting-point facts remain dated.
 
 Round R162 (cloud, documents only), 2026-12-02. Base: `53f77b5d` on
 `research/r161-cloud-approxfree-dual-20261202`. Contract:
@@ -144,9 +148,9 @@ the grid.
 D9. Ionization. `IonizationTable` gains provenance (source id, SHA-256, kind
 `BASS_BACKGROUND` or `FLRW_CONTROL`). `fullsky::ionization` exports the BASS background and imports x_e and T_b computed
 by rec_bianchi and rei_bianchi through D18, then checks the expansion-history handshake.
-BASS does not integrate those histories. If the REC/REI interfaces cannot
-do this without edits to those repositories, the node stops at the repository boundary
-and FLRW tables remain labelled controls.
+BASS does not integrate those histories. The2026-12-05 co-development request authorizes native REC/REI adapters under
+the effective DAG. Missing provider capability is implemented by its owning repo;
+FLRW supplied tables remain labelled controls and do not substitute for native evidence.
 
 D10. Contract registry. Tests read tolerances from `docs/full-boltzmann-contract.json`
 through `fullsky::contract` (Rust, test-time file read) and `bianchi.full_contract`
@@ -367,7 +371,8 @@ escape, the baryon tilt) and reads an ionization table (`bass.ionization_table/v
 T_b, helium fractions, provenance including the SHA-256 of the history it was computed
 from). The loop background, history, REC/REI, table, background repeats until SCI17 and
 SCI19 hold. The rec_bianchi and rei_bianchi work runs under their own plans; X3.2 writes
-the handoffs for those repositories, X3.3 waits on them (gate `external`).
+the handoffs for those repositories. The effective co-development DAG supplies
+native adapters and C2 history qualification before X3.3.
 
 D19. Performance budget (PERF2; tasks X9.0, H3.2, X9.1, X9.2). The budget is a ratio to a
 CAMB run with the SCI11-high settings on the same host and thread count. Levers that

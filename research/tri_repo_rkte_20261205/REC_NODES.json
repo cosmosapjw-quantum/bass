@@ -1,0 +1,456 @@
+{
+  "schema": "rec.rkte.co_development.nodes.v1",
+  "as_of": "2026-12-05",
+  "baseline_commit": "72ff20db50548eb7b2717eecc57ab0bd220b98fc",
+  "baseline_tree": "c6397aa3a878236db5ab64899cce0c97cf789969",
+  "original_admission": "PARTIAL_ADVANCE_NOT_ADMITTED",
+  "completed_original_nodes_delta": 0,
+  "scope": "Planned research/development nodes; this planning revision executes no new physics campaign.",
+  "nodes": [
+    {
+      "id": "REC.R1",
+      "title": "최신 REC 권위와 history provider/export 계보 고정",
+      "owner_repo": "rec_bianchi",
+      "depends": [],
+      "original_tasks": [
+        "PR-05: BackgroundSnapshot/RadiationFeedback trajectory interface",
+        "PR-11: equation/provenance census",
+        "PR-12: deterministic manifests/release integration"
+      ],
+      "inputs": [
+        "72ff20db50548eb7b2717eecc57ab0bd220b98fc cumulative baseline",
+        "946199bfb2fbc536779f9a946d721757d87df6eb native predecessor",
+        "f8edced996c12efa2084ba36af3b7858a038fdee divergent R160 exporter; parent b4e5017f0700fab4682c903fec8dae453836f406"
+      ],
+      "outputs": [
+        "REC source/provider manifest with exact commits and data hashes",
+        "Explicit decision and isolated port, if qualified, of --columns z donor",
+        "Separate supplied-history, Saha-equilibrium and independently-evolved provider tags"
+      ],
+      "owned_paths": [
+        "PLAN-NEXT.md",
+        "docs/plans/2026-12-05-rkte-co-development.md",
+        "docs/REC_RUNTIME_OWNERSHIP.md",
+        "rust/rec_microphysics/src/bin/rec_early_history.rs",
+        "rust/rec_microphysics/tests/r153_saha.rs"
+      ],
+      "acceptance": [
+        "Confirm cumulative baseline/tree and preserve previous branch/worktree; no silent promotion from README date.",
+        "Read the single-file R160 diff against baseline; document --columns z as absent until an isolated qualified port is committed.",
+        "The eta/xe legacy output keeps its default and exact history knots; any z/xe/Tb export explicitly names clock, x_e per proper H, Tb kelvin, mass convention, interpolation and producing provider.",
+        "An externally supplied HyRec history never receives an independent_native provider tag.",
+        "Preserve original PR-05C2C1B2B1E1C = PARTIAL_ADVANCE_NOT_ADMITTED and completed_original_nodes_delta=0."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test r153_saha early_table_joins_without_smoothing_and_keeps_history_knots -- --exact",
+          "purpose": "Existing supplied-history/Saha join contract; requires tracked 8001-row CSV.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test frame ray_and_worldline_factors_scale_distinct_sources -- --exact",
+          "purpose": "Cheap actual material-clock API contract; no external history.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": [],
+      "resources": "Read-only provenance and bounded test; no full trajectory campaign."
+    },
+    {
+      "id": "REC.R2",
+      "title": "물질 고유시계·조성·배경 및 삼중 repo 교환 계약 구현",
+      "owner_repo": "rec_bianchi",
+      "depends": [
+        "REC.R1"
+      ],
+      "original_tasks": [
+        "PR-05A: typed public schemas and source ownership",
+        "PR-05B2/B3: typed history",
+        "PR-06: FLRW monolithic parity"
+      ],
+      "inputs": [
+        "REC.R1 provider identity",
+        "BASS-owned shared exchange schema/version and pinned fixture",
+        "REC frame.rs and REC_REI_INDEPENDENT_BOUNDARY.md",
+        "Historical rec.primordial.rei_boundary.v1 retained unchanged"
+      ],
+      "outputs": [
+        "REC adapter for explicit geometry/background and thermal-ionization history",
+        "Positive/negative exchange fixtures with source and consumer receipts",
+        "Normalized H/He inventory and proper-density/clock conversion map"
+      ],
+      "owned_paths": [
+        "rust/rec_microphysics/src/frame.rs",
+        "rust/rec_microphysics/src/rec_integrated/geometry.rs",
+        "rust/rec_microphysics/src/tri_repo_exchange.rs",
+        "rust/rec_microphysics/tests/tri_repo_exchange.rs",
+        "docs/REC_REI_INDEPENDENT_BOUNDARY.md"
+      ],
+      "acceptance": [
+        "Use proper n_e and n_H with x_e=n_e/n_H; record helium fractions per H versus per He and exact nuclear-mass convention.",
+        "Scalar homogeneous density source uses (R-theta_U*n)/gamma; photon ray collision uses D=gamma*(1-beta dot n). Sharp-line delta Jacobian is separate and applied once.",
+        "Declare N=ln(a/a_ref), redshift chart, physical normal time and material proper time explicitly; reject missing conversion instead of treating eta as conformal time.",
+        "Mismatch of cosmology, abundance convention, epoch, geometry hash or provider class is rejected; a conversion must be explicit and separately receipted.",
+        "Historical z=20 source-conditioned schema and its disabled activation remain unchanged; shared generic schema is a new capability.",
+        "A singular or recollapsing H chart is refused unless a qualified non-H-divided clock is supplied."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test frame",
+          "purpose": "Existing finite-tilt four-vector, ray/worldline and domain tests.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "proposed_after_implementation",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test tri_repo_exchange",
+          "purpose": "New import/export schema fixtures; command is not yet an existing test target.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": [
+        "Shared schema and pinned exchange fixture supplied by BASS integration task; no full BASS solver completion required."
+      ],
+      "resources": "Small parser and API fixtures; binary64; current tolerances preserved."
+    },
+    {
+      "id": "REC.R3",
+      "title": "원자 포획·열원 source matching과 split-domain 소유권 대조",
+      "owner_repo": "rec_bianchi",
+      "depends": [],
+      "original_tasks": [
+        "PR-05C2C1B2B1E1C/C1-C3: exact support, native exterior, interior atomic deposition",
+        "PR-06: source/Jacobian convergence"
+      ],
+      "inputs": [
+        "72ff20db native original-rate and finite-shell source lanes",
+        "research/rec_thermal_twopath_20261202/LOOP.md and C8.json",
+        "Immutable atomic rate members; finite-shell model explicitly distinct"
+      ],
+      "outputs": [
+        "Source-matched local capture/energy derivatives at fixed Tr and IC",
+        "Separate shell-cutoff, atomic-quadrature, interpolant and graph-comparison receipts",
+        "Native exterior/interior ownership registry retaining original spike support"
+      ],
+      "owned_paths": [
+        "rust/rec_microphysics/src/rec_integrated/autonomous/atom.rs",
+        "rust/rec_microphysics/src/rec_integrated/autonomous/mod.rs",
+        "rust/rec_microphysics/src/rec_integrated/autonomous/thermal_twopath.rs",
+        "rust/rec_microphysics/tests/thermal_twopath.rs",
+        "docs/PR05C2C1B2B1E1C_SPLIT_DOMAIN_REPLACEMENT_PLAN.md"
+      ],
+      "acceptance": [
+        "Compare cm^3/s table capture with m^3/s microscopic capture using exactly 1e-6; energy-rate uses eV m^3/s and explicit eV-to-joule conversion.",
+        "Apply the positive Laplace-measure thermal derivative identity only to successful capture at fixed Tr and a fixed finite atom with finite moments; never to signed net return.",
+        "Do not absorb canonical versus finite-shell mismatch into angular closure or fit away the recorded -1.94962%/-2.76610% N48/q192 differences.",
+        "Matched N40/48 or higher trajectories are a separately authorized scientific node with identical geometry, IC and clocks; recorded 281/561 difference alone is not temporal or infinite-shell error.",
+        "Keep spikes136..143, two crossing edges(135,136)/(143,144), immutable primitive data and single physical owner per channel; no operator disabled by this source comparison."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test thermal_twopath common_tangent_has_proper_normalization_and_collision_sign -- --exact",
+          "purpose": "Existing local fixed-bath tangent/sign test only.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test autonomous_research actual_native_16_source_parity -- --exact",
+          "purpose": "Existing 16-row source parity; replay only when affected input/operator changes.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": [],
+      "resources": "Small source kernels first. Larger shell/graph trajectories are planned and not auto-launched."
+    },
+    {
+      "id": "REC.R4",
+      "title": "주파수 문턱과 유한 tilt를 보존하는 각도 closure",
+      "owner_repo": "rec_bianchi",
+      "depends": [
+        "REC.R2",
+        "REC.R3"
+      ],
+      "original_tasks": [
+        "PR-05C2C0: explicit scalar isotropic-source closure",
+        "PR-05C2C1A/B1: characteristic face and native-spike transfer",
+        "PR-07/08: finite-tilt and class-B regression"
+      ],
+      "inputs": [
+        "REC.R2 material-clock and frame contract",
+        "REC.R3 source-qualified atom/operator",
+        "Full fixed-opacity directional versus Legendre paths from thermal_twopath"
+      ],
+      "outputs": [
+        "Source/detector-matched frequency-angle resolution contract",
+        "Nonclosure witness and threshold-split fixture",
+        "Separate projection, operator, quadrature and reconstruction diagnostics"
+      ],
+      "owned_paths": [
+        "rust/rec_microphysics/src/rec_integrated/autonomous/thermal_twopath.rs",
+        "rust/rec_microphysics/src/rec_integrated/geometry.rs",
+        "rust/rec_microphysics/tests/thermal_twopath.rs",
+        "rust/rec_microphysics/tests/rec_integrated_research.rs"
+      ],
+      "acceptance": [
+        "Keep full spectral cross-section weighting and D-shifted thresholds; bolometric J alone is not a photoionization/heating input.",
+        "Preserve beta=0, transparent opacity with huge finite column, beta=+/-1e-20 at exact threshold, reflected rays and invalid-state negative controls.",
+        "At fixed E0,column,geometry and initial distribution compare exact directional exponential with finite Legendre matrix; record L and quadrature independently.",
+        "Finite positive semidefinite opacity matrix proves L2 contraction only; do not claim reconstructed pointwise positivity or continuum accuracy from it.",
+        "Keep the recorded L48 threshold error0.00631 on signal0.29375 as a failing low-order-accuracy discriminant; no tolerance relaxation or smoothing to remove it."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test thermal_twopath",
+          "purpose": "Six bounded existing threshold, transparency, reflection, positivity-input and tangent tests.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "proposed_after_implementation",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test tri_repo_exchange spectral_threshold_metadata_is_required -- --exact",
+          "purpose": "Future schema/consumer negative control for omitted spectral information.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": [],
+      "resources": "Finite angular cells only; full anisotropic cosmology excluded until downstream coverage task."
+    },
+    {
+      "id": "REC.R5",
+      "title": "인과적 accepted history와 완전 JVP·restart 연결",
+      "owner_repo": "rec_bianchi",
+      "depends": [
+        "REC.R2",
+        "REC.R3"
+      ],
+      "original_tasks": [
+        "PR-05B2/B3: causal characteristic history and XOR ownership",
+        "PR-05C1: exactly-once macro history",
+        "PR-05C2C1B2B1E1C/C5-C6: restart and dynamic macro"
+      ],
+      "inputs": [
+        "REC.R2 time and provider contract",
+        "REC.R3 single-owner sources",
+        "Native 313 populations/314 outgoing-history channels",
+        "Existing actual_memory_audit and local_response_audit"
+      ],
+      "outputs": [
+        "History provenance with initial memory, accepted intervals, boundary and interpolation identity",
+        "JVP for actual delayed coupled residual, including changed history where applicable",
+        "Append/reject/rollback/restart receipts with one accepted write"
+      ],
+      "owned_paths": [
+        "rust/rec_microphysics/src/rec_integrated/autonomous/history.rs",
+        "rust/rec_microphysics/src/rec_integrated/autonomous/solver.rs",
+        "rust/rec_microphysics/tests/autonomous_research.rs",
+        "rust/rec_microphysics/tests/tri_repo_history.rs"
+      ],
+      "acceptance": [
+        "Initial history and finite preparation epoch remain explicit; failed zero-preparation lane is preserved as refusal rather than patched by an undeclared source.",
+        "Distinguish positive delay measure from signed receiver weights and preserve causal support.",
+        "The existing local_response_audit freezes old accepted history; it cannot certify derivatives of the full multistep trajectory.",
+        "Exactly-once append, rejected-step no-append, event rollback and restart equality must be demonstrated for the new coupled history owner before swap.",
+        "No Markov closure is promoted without an estimated or bounded memory remainder for the specified output and time window."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test autonomous_research actual_delayed_sources_and_local_implicit_response -- --exact",
+          "purpose": "Existing delayed source/local response evidence with fixed history; limited scope.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "proposed_after_implementation",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test tri_repo_history",
+          "purpose": "New full accepted-history transaction/JVP tests; target does not yet exist.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": [],
+      "resources": "Short reproducible history fixtures; no full-history campaign by plan creation."
+    },
+    {
+      "id": "REC.R6",
+      "title": "관측량별 유한 궤적 adjoint와 오차 예산",
+      "owner_repo": "rec_bianchi",
+      "depends": [
+        "REC.R4",
+        "REC.R5"
+      ],
+      "original_tasks": [
+        "PR-06: visibility/source/Jacobian convergence",
+        "PR-11: equation/proof/provenance census"
+      ],
+      "inputs": [
+        "REC.R4 spectral/angular error separation",
+        "REC.R5 actual accepted coupled trajectory and derivatives",
+        "RKTE F11 mass-adjoint identity",
+        "Declared targets x_e,Tb,optical depth or detector-weighted spectrum"
+      ],
+      "outputs": [
+        "Finite-system adjoint and residual identity for the actual clock/mass matrix",
+        "Separate local frozen-history, full discrete-trajectory and continuum-bound status",
+        "Goal-error report with IC, history, source, projection, time and detector-tail terms"
+      ],
+      "owned_paths": [
+        "rust/rec_microphysics/src/rec_integrated/autonomous/adjoint.rs",
+        "rust/rec_microphysics/tests/tri_repo_goal_adjoint.rs",
+        "docs/research/REC_GOAL_ERROR_CONTRACT.md"
+      ],
+      "acceptance": [
+        "For M*e_dot+K*e=r use -d(M^T z)/dt+K^T z=ell, with terminal M(T)^T z(T)=ell_T; covector q=M^Tz has no separately added Mdot term.",
+        "Actual nonlinear/DAE residual and accepted-history derivative must replace a toy independent ODE; event or active-branch changes are declared.",
+        "Check a nonconstant mass matrix and independent finite differences on a bounded differentiable trajectory; do not certify a history derivative using the old local_response_audit.",
+        "A computable finite reference estimator is labelled estimate until residual, adjoint, quadrature and reference errors are controlled; continuum certificate additionally needs closure and detector-tail control.",
+        "No new universal numeric tolerance is invented; new goal budget is fixed in the task input before calculation and recorded alongside unchanged original gates."
+      ],
+      "commands": [
+        {
+          "status": "proposed_after_implementation",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test tri_repo_goal_adjoint",
+          "purpose": "New variable-mass/history discrete-adjoint discriminant; no existing execution claimed.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": [
+        "Consumer goal/detector and clock contract; not a prerequisite for every forward-physics integration."
+      ],
+      "resources": "Small finite trajectory first; full inverse/inference campaign remains separate."
+    },
+    {
+      "id": "REC.R7",
+      "title": "비중복 owner swap 및 BASS·REI 유한 결합 실증",
+      "owner_repo": "rec_bianchi",
+      "depends": [
+        "REC.R3",
+        "REC.R4",
+        "REC.R5"
+      ],
+      "original_tasks": [
+        "PR-05C2C1B2B1E1C/C4-C6: crossing, owner-swap, dynamic macro",
+        "PR-06: FLRW monolithic parity",
+        "PR-07: Bianchi-II coupled regression"
+      ],
+      "inputs": [
+        "REC.R3 exterior/interior registry",
+        "REC.R4 physical angular source and REC.R5 causal residual",
+        "BASS explicit geometry provider and feedback consumer",
+        "REI qualified boundary consumer"
+      ],
+      "outputs": [
+        "Single-owner interface packet with exact number/energy/four-force ledger",
+        "One bounded coupled REC background/thermal history and matched reference",
+        "Receipt for REC export consumed by BASS and initial-slice import by REI"
+      ],
+      "owned_paths": [
+        "rust/rec_microphysics/src/rec_integrated/autonomous/solver.rs",
+        "rust/rec_microphysics/src/rec_integrated/line.rs",
+        "rust/rec_microphysics/src/rei_f05_material.rs",
+        "rust/rec_microphysics/tests/tri_repo_owner_swap.rs",
+        "docs/PR05C2C1B2B1E1C_SPLIT_DOMAIN_REPLACEMENT_PLAN.md"
+      ],
+      "acceptance": [
+        "Disable a legacy term only in the same admitted change that supplies replacement residual, analytic JVP, photon number/energy/four-force ledger, restart and primitive/direct/Schur parity.",
+        "Two crossing edges have one owner; pure representation crossing carries zero atomic source and equal/opposite exact transported energy.",
+        "Individual exchange legs and gross scales are checked as well as total balance, since duplicated balanced pairs can leave a zero total residual.",
+        "Interface-off, zero-tilt and FLRW limits must pass original tolerances; preserve the old v0.75 no-go record.",
+        "REC owns independent recombination evolution and radiation. BASS supplies geometry and consumes admitted feedback; REI imports a qualified initial slice without seizing REC radiation ownership.",
+        "A successful bounded fixture advances only its named original obligation; it does not close full H/He, all-Bianchi, Einstein feedback or CMB inference."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test autonomous_research actual_native_16_source_parity -- --exact",
+          "purpose": "Existing source-operator comparator; not a substitute for owner swap.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "proposed_after_implementation",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test tri_repo_owner_swap",
+          "purpose": "New same-residual ownership/JVP/ledger/restart integration checks.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": [
+        "Qualified BASS background and feedback API",
+        "Qualified REI boundary consumer at same composition/epoch"
+      ],
+      "resources": "One scoped source-derived fixture before any extended cosmological campaign."
+    },
+    {
+      "id": "REC.R8",
+      "title": "H/He 시간진화와 Bianchi별 생산 범위 확장",
+      "owner_repo": "rec_bianchi",
+      "depends": [
+        "REC.R6",
+        "REC.R7"
+      ],
+      "original_tasks": [
+        "PR-06: FLRW monolithic parity",
+        "PR-07: Bianchi II",
+        "PR-08: class B V/VII_h",
+        "PR-09: exceptional VI_-1/9",
+        "PR-10: all-11 and IX recollapse",
+        "PR-11: proof/provenance census",
+        "PR-12: performance/restart/release"
+      ],
+      "inputs": [
+        "REC.R7 qualified coupled residual",
+        "REC.R6 goal-specific finite error analysis",
+        "Native H-only and LTE-He tracer scope registry",
+        "Existing original Bianchi and tolerance definitions"
+      ],
+      "outputs": [
+        "Capability matrix for full/reduced atom, He chronology, radiation, geometry and goal",
+        "Ordered family-specific implementation and reference comparisons",
+        "Admitted single-repo and tri-repo release receipts"
+      ],
+      "owned_paths": [
+        "docs/ROADMAP_12PR.md",
+        "docs/research/REC_CAPABILITY_MATRIX.md",
+        "rust/rec_microphysics/src/rec_integrated/material.rs",
+        "rust/rec_microphysics/tests/tri_repo_capabilities.rs"
+      ],
+      "acceptance": [
+        "Qualify dynamic He I/II/III rate feedback separately from Saha equilibrium, LTE continuum tracers, neutral-He H-only evolution and externally supplied histories.",
+        "Preserve the original family sequence FLRW->II->V/VII_h->exceptional VI_-1/9->all11/IX, with exact geometry/constraint/clock support per branch.",
+        "At H=0 keep physical proper-time rate definitions regular; do not continue an N=ln(a) chart through recollapse without a qualified chart change.",
+        "Compare external codes only on genuinely matched physics, constants, thermal inputs, IC/BC and observables; a same-code replay is not an independent comparator.",
+        "CPU/GPU choices and optimization keep existing FP64, tolerances, accumulation and physics ownership; no backend speed claim without matched-workload measurements.",
+        "Claim full CMB/Einstein/inference only when the corresponding BASS consumer and all actual sources are admitted; planning completion changes no science gate."
+      ],
+      "commands": [
+        {
+          "status": "proposed_after_implementation",
+          "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test tri_repo_capabilities",
+          "purpose": "New capability refusal/admission tests; extended family campaigns require their own pinned inputs.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": [
+        "BASS family-specific geometry/observer/LOS capabilities",
+        "REI full-history science where claimed"
+      ],
+      "resources": "Separate finite family tasks; no all11/heavy suite automatically launched by this plan."
+    }
+  ]
+}

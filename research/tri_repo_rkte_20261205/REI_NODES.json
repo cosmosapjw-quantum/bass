@@ -1,0 +1,412 @@
+{
+  "schema": "rei.rkte.co_development.nodes.v1",
+  "as_of": "2026-12-05",
+  "baseline_commit": "0fbf72b0accc513b4863496e03662475c4302678",
+  "native_science_commit": "50fa4aeeb506692ce072573abf54fd3b28141fc1",
+  "original_accepted_nodes": 10,
+  "original_total_nodes": 17,
+  "completed_original_nodes_delta": 0,
+  "scope": "Seven planned native and co-development tasks; prior publication evidence remains prior evidence. No new full-history campaign or physics acceptance is asserted.",
+  "nodes": [
+    {
+      "id": "REI.R1",
+      "title": "출판 threshold/IMEX/thermal 패치 재현과 native opt-in 통합",
+      "owner_repo": "rei_bianchi",
+      "depends": [],
+      "original_tasks": [
+        "AX05 coupled driver",
+        "AX11 signed componentwise convergence"
+      ],
+      "inputs": [
+        "0fbf72b0accc513b4863496e03662475c4302678 publication baseline",
+        "50fa4aeeb506692ce072573abf54fd3b28141fc1 native source pin",
+        "research/igm_lya_reionization_20261202/upgrade/solver/threshold.patch",
+        "research/igm_lya_reionization_20261202/upgrade/vigilode/rei_vigilode.patch",
+        "research/igm_lya_reionization_20261202/upgrade/thermal/thermal_hook.rs.inc",
+        "research/igm_lya_reionization_20261202/upgrade/thermal/rkte_gaunt_table.rs.inc"
+      ],
+      "outputs": [
+        "Unmodified mode-1 baseline and explicit mode-8 option",
+        "Bounded native patch replay with raw histories and componentwise score",
+        "Explicit adopted/not-adopted status for thermal hook and HII cooling replacement"
+      ],
+      "owned_paths": [
+        "rust/rei_integrated/src/receiver_cells.rs",
+        "rust/rei_integrated/src/evolution.rs",
+        "rust/rei_integrated/Cargo.toml",
+        "research/rkte_co_development_20261205/native_patch/"
+      ],
+      "acceptance": [
+        "R1 starts from its own source pin and patch evidence without waiting for a BASS baseline, REC donor, shared schema or full CMB task.",
+        "First reproduce the supplied smoke in a new output directory; adopt patches separately with mode 1 unchanged. Preserve source-specific licenses and VigilODE pin 27840896398b03efe64ba6f3da196741b3421047.",
+        "Then replay only changed numerical components and matched physical cases needed for the original AX11/12 obligation. Fixed-a and fixed-t signed responses use the finer reference, original per-coordinate floors and strict relative error <0.1 on the active mask.",
+        "Fractions 1e-7, electron 1.243904055128545e-7 and T=0.01 K are fixed-a documented floors; load exact fixed-t and per-field records rather than copying these numbers universally.",
+        "Conservation/positivity, point fallback, source age and energy-support checks retain native criteria; screen energy 1e-12 is not a universal gas/photon tolerance.",
+        "Archive replay bytes for provenance but diagnose a numerical mismatch by original residuals/observables and declared environment; do not relabel a byte mismatch alone as scientific failure.",
+        "The publication results already exist, but no fresh PASS or original AX11 acceptance is inferred from planning or patch presence."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --offline --manifest-path rust/rei_integrated/Cargo.toml --lib --tests",
+          "purpose": "Native integrated tests; requires all tracked fixture files and available dependencies.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "python research/igm_lya_reionization_20261202/upgrade/vigilode/reproduce.py REI_REPO NEW_SMOKE_OUTPUT --suite smoke",
+          "purpose": "Existing 256-cell, 4096-step replay; replace REI_REPO and NEW_SMOKE_OUTPUT with frozen absolute paths. Not the cheap scheduler demonstration.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "python research/igm_lya_reionization_20261202/upgrade/vigilode/reproduce.py REI_REPO NEW_CAMPAIGN_OUTPUT --suite all --workers 2",
+          "purpose": "Existing full replay only after assigning finite run budget and when required by changed components; not automatically launched.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": []
+    },
+    {
+      "id": "REI.R2",
+      "title": "기존 gas/history API에 typed clock·inventory 교환 계약 연결",
+      "owner_repo": "rei_bianchi",
+      "depends": [
+        "JOINT.C1"
+      ],
+      "original_tasks": [
+        "AX01 scenario resolution",
+        "AX03 background",
+        "AX05 state/clock/unit contract",
+        "AX09 local electron receiver"
+      ],
+      "inputs": [
+        "BASS-owned JOINT.C1 shared schema and pinned positive/negative fixtures",
+        "rust/rei_microphysics/src/bass_ionization.rs",
+        "rust/rei_microphysics/src/igm_state.rs",
+        "docs/REI_RUNTIME_OWNERSHIP.md"
+      ],
+      "outputs": [
+        "Versioned REI adapter preserving legacy merge and physical-tail APIs",
+        "Explicit producer/model/inventory/clock/energy/radiation-support record",
+        "Local mismatch/duplicate endpoint/missing tail contract fixtures"
+      ],
+      "owned_paths": [
+        "rust/rei_microphysics/src/bass_ionization.rs",
+        "rust/rei_microphysics/src/igm_state.rs",
+        "rust/rei_microphysics/src/tri_repo_exchange.rs",
+        "rust/rei_microphysics/tests/tri_repo_exchange.rs",
+        "docs/REI_RUNTIME_OWNERSHIP.md"
+      ],
+      "acceptance": [
+        "Reuse actual merge, merge_with_physical_tail, MergeReport, IgmGasState and DriverConfig; do not replace them with a parallel fictitious API.",
+        "Name eta=ln[(1+z_emit)/(1+zbar)] as dimensionless e-fold time, proper time in seconds, a and its normalization, and observed ray redshift as distinct coordinates.",
+        "Use x_e=n_e/n_H and helium fractions per He. Derive n_e and thermal energy from a common declared H/He inventory; keep erg/H versus eV/H explicit.",
+        "Validate U.U=-c^2 versus unit n.n=-1 and the clock conversion of collision and source, not just streaming.",
+        "The existing high-z boundary belongs to REI, the REC extrapolated mismatch is reported, the low-z physical tail has one exact shared endpoint and no forced final ionization.",
+        "Existing local tests can run while JOINT.C1 is being prepared; only shared adapter completion waits for the agreed schema. Missing full cosmological histories do not block parser/contract development."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --manifest-path rust/rei_microphysics/Cargo.toml --lib bass_ionization::tests",
+          "purpose": "Cheap existing four-test electron-history interface check; no physical convergence claim.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "proposed_after_implementation",
+          "command": "cargo test --manifest-path rust/rei_microphysics/Cargo.toml --test tri_repo_exchange",
+          "purpose": "Future shared exchange contract tests; test target does not yet exist.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": []
+    },
+    {
+      "id": "REI.R3",
+      "title": "REC 실제 초기상태를 REI 독립 진화에 handoff",
+      "owner_repo": "rei_bianchi",
+      "depends": [
+        "REI.R2",
+        "REC.R2"
+      ],
+      "original_tasks": [
+        "AX01 initial state",
+        "AX05 independent coupled owner",
+        "AX06 bounded first interval"
+      ],
+      "inputs": [
+        "REC.R2 typed adapter and an actual matching independent or explicitly classified boundary donor",
+        "REC_HMLA_<donor SHA256> identity and AX01 H/4He inventory",
+        "research/r118c2g_owned_history/run_owned.py",
+        "research/r118c2g_owned_history/REC_q0_long.cfg"
+      ],
+      "outputs": [
+        "Qualified REC initial-slice receipt and REI initial-state import",
+        "Short matched source/clock evolution with native chemistry/radiation ownership",
+        "Preserved original conditional-IC comparison"
+      ],
+      "owned_paths": [
+        "rust/rei_microphysics/src/axbi_driver.rs",
+        "research/r118c2g_owned_history/run_owned.py",
+        "research/rkte_co_development_20261205/rec_handoff/",
+        "docs/REI_RUNTIME_OWNERSHIP.md"
+      ],
+      "acceptance": [
+        "REC.R2 provides the schema capability; actual donor source/model/domain must still be present. Do not claim a generic independent H/He donor from a supplied or Saha history.",
+        "Compare a, clock origin, cosmology, n_H, n_He, xHII, xHeII, xHeIII, Tm and thermal energy at the same physical slice; the REC 3.97153 and REI 4 mass conventions require explicit common inventory or conversion.",
+        "Only the initial boundary is imported; no later REC samples drive the independent REI gas or photon solver.",
+        "Keep AX01 conditional and source-backed donor states distinctly labelled. The existing conditional family remains executable before a new donor is qualified.",
+        "One short fixed-source interval checks initialization and ledger continuity before a new full history; do not automatically rerun the 12 historical lanes or full z20->4 campaign.",
+        "Positive narrow handoff results do not change the historical 10/17 accepted count or certify AX11 convergence."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo build --release --locked --offline --manifest-path rust/rei_microphysics/Cargo.toml --example axbi_reionization",
+          "purpose": "Existing native independent driver; exact bounded argv/config selected from run_owned.py with a real matching donor.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "proposed_after_implementation",
+          "command": "cargo test --manifest-path rust/rei_microphysics/Cargo.toml --test tri_repo_exchange rec_initial_slice_has_one_owner -- --exact",
+          "purpose": "Future donor-boundary regression target, not an existing executed test.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": [
+        "An actual matching REC donor is an artifact dependency, not a requirement to finish REC.R6/R8 or the full BASS baseline."
+      ]
+    },
+    {
+      "id": "REI.R4",
+      "title": "반응별 photon·thermal ledger와 spectral feedback 확장",
+      "owner_repo": "rei_bianchi",
+      "depends": [
+        "REI.R1"
+      ],
+      "original_tasks": [
+        "AX02 provider domain",
+        "AX04 emissivity/event ownership",
+        "AX05 radiation-gas coupling",
+        "AX12 source/IC variants"
+      ],
+      "inputs": [
+        "R1 native opt-in patch path",
+        "rust/rei_integrated/src/atomic_feedback.rs",
+        "rust/rei_integrated/src/evolution.rs",
+        "rust/rei_microphysics/src/spectral_ff.rs",
+        "research/rei_receiver_cells_20261202/REPORT.md"
+      ],
+      "outputs": [
+        "Disjoint Case-A/ground-continuum/free-free/external-source ownership record",
+        "Live finite-support spectral feedback with birth-time and tail accounting",
+        "Matched baseline/off/on source-specific local comparison"
+      ],
+      "owned_paths": [
+        "rust/rei_integrated/src/atomic_feedback.rs",
+        "rust/rei_integrated/src/evolution.rs",
+        "rust/rei_integrated/src/transport.rs",
+        "rust/rei_microphysics/src/spectral_ff.rs",
+        "research/rkte_co_development_20261205/spectral_feedback/"
+      ],
+      "acceptance": [
+        "Ground-continuum photons reassign already owned Case-A escape energy and do not remove a second electron or create a second recombination event.",
+        "Photon absorption contributes once to species, binding energy and kinetic heat; check event legs as well as total energy residual.",
+        "A bolometric J or conserved N/U pair cannot determine threshold-weighted Gamma or photoheat. Retain energy-resolved photon data, cross sections, angular measure and explicit source age.",
+        "Distinguish HII bolometric Gaunt coefficient replacement from live spectral free-free photons; represented-band energy plus tail and Kirchhoff absorption have one gas owner.",
+        "The existing RCT provider disagreement and unavailable photon-energy moment remain unresolved; no extrapolated or invented RCT feedback.",
+        "No recreation of bass_cr, bass_he or WU088_HH standalone repos. Extend the current rei_microphysics and rei_integrated owners.",
+        "Use existing local conservation and source-domain tolerances; additional source uncertainty is physical model error, not cured by grid refinement."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --offline --manifest-path rust/rei_integrated/Cargo.toml --lib --tests",
+          "purpose": "Bounded existing integrated tests before the declared feedback case; not a full continuum feedback result.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "proposed_after_implementation",
+          "command": "cargo test --manifest-path rust/rei_microphysics/Cargo.toml --test tri_repo_exchange spectral_source_requires_energy_support -- --exact",
+          "purpose": "Future refusal of underspecified bolometric-only feedback.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": []
+    },
+    {
+      "id": "REI.R5",
+      "title": "REI 지원 구간의 BASS history·광학 관측량 연결",
+      "owner_repo": "rei_bianchi",
+      "depends": [
+        "REI.R3"
+      ],
+      "original_tasks": [
+        "AX09 local proper-electron receiver",
+        "AX10 optional optical/ray observables",
+        "AX13 diagnostic figures"
+      ],
+      "inputs": [
+        "R3 qualified initial-boundary history or explicitly separate existing conditional fixture",
+        "rust/rei_microphysics/src/bass_ionization.rs",
+        "BASS X3.2 compatible history/receiver consumer",
+        "research/rei_ax11_screen_20261202/METHOD.md"
+      ],
+      "outputs": [
+        "One-owner REC/REI/low-z-tail electron table with explicit support labels",
+        "Matched proper-time or observed-redshift optical receiver comparison",
+        "Independent direct-beam, screen and full-sky capability labels"
+      ],
+      "owned_paths": [
+        "rust/rei_microphysics/src/bass_ionization.rs",
+        "rust/rei_integrated/src/optical.rs",
+        "rust/rei_integrated/src/optical_screen.rs",
+        "research/rkte_co_development_20261205/bass_receiver/"
+      ],
+      "acceptance": [
+        "Export xe per H on the e-fold clock; density conversion is explicit. A fitted xe history cannot replace the evolved thermal/chemical state in a feedback loop.",
+        "The tanh low-z continuation remains conditional. merge_with_physical_tail requires exact boundary and coverage without inferring source provenance.",
+        "d tau = c sigma_T n_e d t_g uses proper density and the actual electron rest frame. Fixed proper-time and fixed observed-redshift endpoints are different comparisons.",
+        "Preserve observer a=0.2 for the existing screen and direct-beam/aperture distinction; do not label them today/full-CMB results.",
+        "Preserve original screen energy 1e-12 and separate angle/time/history refinements; no all-purpose 1e-12 gas tolerance.",
+        "API and receiver preparation can use existing conditional fixtures before R3; completion of the actual donor-connected lane requires R3 and a compatible BASS consumer."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --manifest-path rust/rei_microphysics/Cargo.toml --lib bass_ionization::tests",
+          "purpose": "Existing local history seam.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "cargo test --release --locked --offline --manifest-path rust/rei_integrated/Cargo.toml --lib --tests",
+          "purpose": "Existing screen/receiver contracts; actual coupled comparison requires agreed data and consumers.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": [
+        "Compatible BASS X3.2 consumer and JOINT.C2 fixture; no REC full adjoint or all-Bianchi prerequisite."
+      ]
+    },
+    {
+      "id": "REI.R6",
+      "title": "memory·signed receiver를 실제 결합 tangent/adjoint로 확장",
+      "owner_repo": "rei_bianchi",
+      "depends": [
+        "REI.R1",
+        "REI.R4"
+      ],
+      "original_tasks": [
+        "AX05 coupled state representation",
+        "AX11 receiver-specific error separation"
+      ],
+      "inputs": [
+        "Native frozen-history reverse receiver and direct window references",
+        "R4 declared nonlinear spectral feedback model",
+        "RKTE finite variable-mass adjoint identity",
+        "A fixed-topology differentiable short trajectory and declared observable"
+      ],
+      "outputs": [
+        "Separated frozen-history and live coupled Jacobian/adjoint capabilities",
+        "Source-age, memory, projection, time and detector error terms",
+        "Held-out direct response and signed cross-term comparison"
+      ],
+      "owned_paths": [
+        "rust/rei_integrated/src/rkte_response.rs",
+        "rust/rei_integrated/tests/rkte_response.rs",
+        "research/rkte_co_development_20261205/goal_response/"
+      ],
+      "acceptance": [
+        "The existing lambda_j=K_j+A_j lambda_(j+1) differentiates frozen gas/geometry transport only; it does not qualify the live chemistry or adaptive source/mesh derivative.",
+        "For M delta_y_dot + K delta_y = B delta_theta use -d(M^T z)/dt + K^T z = ell and terminal M^T z=ell_T; q=M^T z has no extra Mdot.",
+        "Retain signed species cross terms. Same N/U and positivity do not establish future threshold receiver equality.",
+        "Keep initial memory, source birth-time, threshold event-time and moving cell contributions explicit; start with fixed topology before claiming adaptive derivatives.",
+        "Judge the changed representation on a held-out direct source/IC response with the original field floors; late-window success is not whole-history convergence.",
+        "This is optional advanced error-control work, not a prerequisite for every forward native, REC-boundary, BASS-history or JOINT.C4 calculation."
+      ],
+      "commands": [
+        {
+          "status": "proposed_after_implementation",
+          "command": "cargo test --manifest-path rust/rei_integrated/Cargo.toml --test rkte_response",
+          "purpose": "New finite coupled tangent/adjoint tests; target does not yet exist.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": []
+    },
+    {
+      "id": "REI.R7",
+      "title": "기존 AX11–AX16 목표의 근거 갱신과 범위별 마감",
+      "owner_repo": "rei_bianchi",
+      "depends": [
+        "REI.R1"
+      ],
+      "original_tasks": [
+        "AX11 response convergence",
+        "AX12 source/IC variants",
+        "AX13 manuscript workspace",
+        "AX14 abundance/thermal products",
+        "AX15 independent scientific decision",
+        "AX16 publication"
+      ],
+      "inputs": [
+        "R1 matched native/refinement evidence",
+        "research/rei_igm_sync_20261116/GOAL_DAG.json",
+        "research/igm_lya_reionization_20261202/upgrade/RESEARCH_STATUS.md",
+        "Original five-case AX08 histories and declared two-background publication grids"
+      ],
+      "outputs": [
+        "Per-original-node evidence delta and admission decision",
+        "Time-ordered H/He/electron and Tm histories/figures with scope labels",
+        "Release pointer and reproducible claim-limited publication record"
+      ],
+      "owned_paths": [
+        "research/ACTIVE_DAG_PROGRESS.json",
+        "PROJECT_STATE.json",
+        "PLAN-NEXT.md",
+        "docs/plans/2026-12-05-rkte-co-development.md",
+        "research/rkte_co_development_20261205/decision/"
+      ],
+      "acceptance": [
+        "Preserve 10 accepted of 17 and original AX00–16 identities until an actual scoped owner decision justifies a change; document editing adds zero scientific acceptance.",
+        "Do not present the old spectral failures as the newest publication status; retain both historical controls and later threshold/IMEX scoped evidence.",
+        "Keep original five-case physics and publication two-case numerical coverage distinct. Additional signed amplitudes, source/IC cases or angle/model controls are explicitly assigned rather than inferred.",
+        "All warm-IC/shear double differences below their floors imply no measurable relative convergence, not a PASS at arbitrary relative accuracy.",
+        "AX14 plots include all actual H/He/electron states, proper-time order and Tm parameterization without sorting reheating by T or clipping zero abundance for logarithms.",
+        "Conditional baseline AX11–16 closure does not wait for actual REC handoff, R6/full adjoint, full CMB, a physical z<4 tail or all-Bianchi evolution. A new feedback claim separately requires its R4/R6 evidence as applicable.",
+        "One independent scientific decision against original criteria precedes AX16 publication; no recursive optional audit expansion."
+      ],
+      "commands": [
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "python -m json.tool research/rei_igm_sync_20261116/GOAL_DAG.json",
+          "purpose": "Existing authority parse; structural only, not scientific acceptance.",
+          "executed_in_this_plan": false
+        },
+        {
+          "status": "existing_command_proposed_for_execution",
+          "command": "python research/igm_lya_reionization_20261202/upgrade/vigilode/reproduce.py REI_REPO NEW_CAMPAIGN_OUTPUT --suite all --workers 2",
+          "purpose": "Reuse or rerun only when the concrete original scientific decision requires this recorded campaign; no automatic run from planning.",
+          "executed_in_this_plan": false
+        }
+      ],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan",
+      "external_dependencies": []
+    }
+  ]
+}

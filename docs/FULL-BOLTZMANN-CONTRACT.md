@@ -1,6 +1,6 @@
-# FULL-BOLTZMANN-CONTRACT v1.3.1 — completing the H and Q solver families
+# FULL-BOLTZMANN-CONTRACT v1.3.2 — completing the H and Q solver families
 
-Current revision: **1.3.1, 2026-12-05**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. Section 17 and `docs/RKTE-BHIF-INTEGRATION.md` clarify the existing tasks. Coverage, physical conventions, all tolerances and approval boundary remain unchanged. The structure-constant string is corrected to the explicit native expansion; its old transcription is retained in the JSON erratum.
+Current revision: **1.3.2, 2026-12-05**, development baseline BASS `63c9df815a2e7e6b02462c61698128e3140eccf9`. Sections 17–18 and `docs/THREE-REPOSITORY-EXCHANGE.md` govern the RKTE integration and authorized REC/REI co-development. Coverage, conventions and all numerical tolerances are unchanged; the exact scoped repository-development exception is documented in section 18.
 
 Status: `HANDOFF_DRAFT_NOT_IMPLEMENTED` · date 2026-12-02 · base commit `53f77b5d`
 (branch `research/r161-cloud-approxfree-dual-20261202`) · round R162 (cloud, documents only).
@@ -277,12 +277,14 @@ through the loaders of plan task X0.2. Status meanings:
 The implementing agent stops and asks before: a merge into `main` or an integration
 branch; force push, history rewrite or remote branch deletion; any change listed in
 section 0 as needing approval; deleting or weakening an existing test assertion;
-changing the pinned rec_bianchi or rei_bianchi revisions or editing those repositories;
+changing the pinned rec_bianchi or rei_bianchi production revisions;
 lifting the transport core freeze; edits under `legacy/` or commits of `project/`.
 Pushing the working branch and opening or updating a draft PR are allowed
 (`docs/development/PR_AUTOCOMMIT_POLICY.md`).
 
 ## 13. Change log
+
+- v1.3.2 (2026-12-05): section18 authorizes the requested scoped REC/REI development; effective90-task co-development DAG and native dossiers XIV–XVI; no numerical/coverage/pin change.
 
 - v1.0 (2026-12-02, R162): first version, written from the state at `53f77b5d`.
 - v1.1 (2026-12-02, R162b): user decisions of 15:15 KST (section 14): l_max = 2500,
@@ -329,8 +331,9 @@ the contract and need approval to change.
 5. Ionization (Q7): rec_bianchi and rei_bianchi compute x_e and T_b on a BASS background
    history. BASS exports the history and imports their tables through the exchange of task
    X3.2, iterates to self-consistency in task X3.3 (row SCI19), and never integrates an
-   ionization history itself. This program does not edit those repositories; changing
-   their pinned revisions in `_rustcore/Cargo.toml` still needs approval.
+   ionization history itself. The 2026-12-05 co-development request (section 18)
+   authorizes scoped development in both repositories. Changing their production
+   pins in `_rustcore/Cargo.toml` remains a separately qualified decision.
 6. Performance (Q8): PERF2 is FIXED. One complete product run of either family (background,
    mean sky, covariance to l_max; section 15: to l_target, against CAMB at the same
    l_target) takes at most 10 times the CAMB reference run on the same
@@ -524,3 +527,35 @@ PARTIAL is diagnostic-only; GUARDED needs its actual predicate. Existing coverag
 is not relabelled. Dossier theorems, reference checks and product admission remain
 distinct. Missing optional executables are SKIP. This revision does not mark the
 complete FBC program implemented.
+
+## 18. User request of 2026-12-05: BASS-led REC and REI development
+
+The user explicitly requested RKTE theory extensions in REC and REI dossiers, native
+development plans for both, and a revised BASS DAG supporting concurrent work in all
+three repositories. This supersedes only the earlier prohibition on scoped edits to
+REC/REI. BASS still owns geometry and observed products; REC and REI own their own
+ionization, thermal and radiation evolution. Production dependency adoption requires
+actual compatible-provider/coupled-product evidence and the existing pin decision.
+
+FBC 1.3.2 uses `DEVELOPMENT-DAG.json` as the effective development entry. It imports
+the original69-task YAML and adds8 REC,7 REI and6 joint tasks. Original core task IDs,
+internal dependencies and acceptance rows remain. Cross-repository prerequisites
+are explicit additions; the history release includes C5 and its SCI19 evidence.
+The advanced spectral/dynamical/goal branch does not block history-only development.
+The current plan is `docs/plans/2026-12-05-three-repository-co-development.md`; physical
+exchange is specified in `docs/THREE-REPOSITORY-EXCHANGE.md`.
+
+Dossiers XIV and XV bind RKTE reaction, thermal, spectral, memory and adjoint reasoning
+to actual native REC/REI consumers. XVI states the common interface and development
+structure. History, spectral feedback and dynamical feedback are separate capabilities.
+A physical iteration is executed inside a task; it is not a backward development edge.
+
+This revision changes no tolerance, required family, source coverage, approximation
+policy or production Cargo pin. It repairs only the milestone-title serialization
+of M2/M5/M6 and an explicitly authorized repository-development boundary. The
+immutable R166 baseline remains; the checker recognizes the exact documented
+substitution and still rejects every other protected-block change.
+
+Scientific status remains HANDOFF_DRAFT_NOT_IMPLEMENTED. Development-tool checks,
+finite exact witnesses and existing native interface tests retain their own scope.
+They do not complete the90 planned scientific tasks or admit a new product.

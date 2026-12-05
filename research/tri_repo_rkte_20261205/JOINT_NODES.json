@@ -1,0 +1,244 @@
+{
+  "schema": "bass.joint.rkte.nodes.v1",
+  "nodes": [
+    {
+      "id": "JOINT.C1",
+      "title": "시계·조성·이력·스펙트럼 교환 계약과 공통 fixture 구현",
+      "owner_repo": "bass",
+      "depends": [],
+      "original_tasks": [
+        "X3.1",
+        "X3.2",
+        "SCI17",
+        "REP2",
+        "SW4"
+      ],
+      "inputs": [
+        "docs/THREE-REPOSITORY-EXCHANGE.md",
+        "REC.R1 and REI.R1 source declarations; not prerequisite to schema scaffolding"
+      ],
+      "outputs": [
+        "Versioned geometry/history/spectral/reaction definitions and shared reference-validator implementation",
+        "Shared manufactured positive/negative fixtures with explicit units and clock chart"
+      ],
+      "owned_paths": [
+        "docs/schemas/bass_background_history_v1.json",
+        "docs/schemas/bass_ionization_table_v1.json",
+        "docs/schemas/bass_spectral_feedback_v1.json",
+        "docs/THREE-REPOSITORY-EXCHANGE.md",
+        "research/tri_repo_rkte_20261205/fixtures"
+      ],
+      "acceptance": [
+        "Implement the shared fields and capability-specific invariants in the exchange contract; declare metadata-only versus native-verified status.",
+        "Distinguish e-fold clock origin, normal/material proper times and conformal time; preserve xe/H and helium element denominators.",
+        "Fixture admits xe>1 when helium contributes, rejects bad helium simplex, wrong epoch/cosmology/clock and unknown units.",
+        "Source matching checks only fields that change actual physics; do not invent global binary identity gates.",
+        "C1 completes only after the shared reference validator executes the positive/negative manufactured fixtures. Native adapter consumption is REC.R2/REI.R2/X3.2 and coupled qualification C2, not a prerequisite of C1. Reference-fixture verification admits no science."
+      ],
+      "commands": [],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan"
+    },
+    {
+      "id": "JOINT.C2",
+      "title": "REC→REI 초기 경계와 BASS history 소비의 유한 결합 검증",
+      "owner_repo": "bass",
+      "depends": [
+        "X3.2",
+        "REC.R2",
+        "REI.R3"
+      ],
+      "original_tasks": [
+        "X3.2",
+        "SCI17",
+        "REP2",
+        "SW4"
+      ],
+      "inputs": [
+        "Qualified native REC/REI adapters",
+        "One immutable geometry and inventory fixture",
+        "Exact BASS legacy eta/xe consumer and newer z/xe/Tb consumer are separately bound"
+      ],
+      "outputs": [
+        "Epoch-handoff and opacity/thermal output comparisons",
+        "Provider capability receipt recording source commit, interval, density and units"
+      ],
+      "owned_paths": [
+        "_rustcore/src/fullsky/ionization.rs",
+        "_rustcore/tests/tri_repo_history_exchange.rs",
+        "research/tri_repo_rkte_20261205/results/history"
+      ],
+      "acceptance": [
+        "Compare both independent provider outputs on the same geometry and composition, distinguishing supplied-table controls from independent native evolution.",
+        "REC supplies REI initial slice only on the existing admitted mode; later REC samples cannot overwrite REI dynamics.",
+        "Use both sides of actual interpolation/epoch boundaries; reject uncovered intervals rather than fabricate a low-z donor.",
+        "Retain hydrogen/helium/charge bookkeeping and exact history knots; use current matching SCI17/SW4/REP2 rows.",
+        "Thermal/visibility checks do not imply spectral feedback or all-Bianchi completion."
+      ],
+      "commands": [],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan"
+    },
+    {
+      "id": "JOINT.C3",
+      "title": "주파수·각도 복사와 이온화·가열 수신율 결합",
+      "owner_repo": "bass",
+      "depends": [
+        "JOINT.C2",
+        "Q6.1",
+        "REC.R4",
+        "REI.R4"
+      ],
+      "original_tasks": [
+        "Q6.1",
+        "L1.6",
+        "REC PR-05C2",
+        "REI AX11/AX12"
+      ],
+      "inputs": [
+        "Qualified Mode-B spectral owner",
+        "REC threshold/tilt representation",
+        "REI native threshold remap and source allocation"
+      ],
+      "outputs": [
+        "Actual spectral payload and rate/heating receiver adapters",
+        "Threshold/refinement and duplicate-event negative controls"
+      ],
+      "owned_paths": [
+        "_rustcore/src/fullsky/ionization.rs",
+        "_rustcore/src/fullsky/spectral_feedback.rs",
+        "_rustcore/tests/tri_repo_spectral_feedback.rs",
+        "research/tri_repo_rkte_20261205/results/spectral"
+      ],
+      "acceptance": [
+        "Transport frequency and angle representation, units, frame, threshold ownership, supported range and boundary flux.",
+        "Reproduce the equal-N/U unequal-ionization/heating witness; a number-energy match cannot pass as receiver accuracy.",
+        "Keep emission/absorption and Case-A ground legs disjoint; compare event counts and receiving state change as well as summed energy.",
+        "A finite manufactured fixture does not certify continuum or all-frequency error; use existing native convergence criteria for each declared capability.",
+        "L1.6/Q16 temperature semantics remains a separate product question; spectral transport must not wait for an unrelated naming choice."
+      ],
+      "commands": [],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan"
+    },
+    {
+      "id": "JOINT.C4",
+      "title": "물질·복사·배경의 비중복 동역학 피드백",
+      "owner_repo": "bass",
+      "depends": [
+        "JOINT.C3",
+        "X3.3",
+        "REC.R7",
+        "REI.R5"
+      ],
+      "original_tasks": [
+        "X3.3",
+        "SCI19",
+        "REC PR-05C2 history/owner swap",
+        "REI AX15/AX16"
+      ],
+      "inputs": [
+        "Qualified reaction legs and restart histories",
+        "Both sides of matter/radiation stress exchange",
+        "Fixed-method CPU evolution and existing failure types"
+      ],
+      "outputs": [
+        "Finite coupled-iteration and restart/JVP evidence",
+        "Explicit scope of represented reservoirs and prescribed external baths"
+      ],
+      "owned_paths": [
+        "_rustcore/src/fullsky/ionization.rs",
+        "_rustcore/src/fullsky/coupled_microphysics.rs",
+        "_rustcore/tests/tri_repo_coupled_microphysics.rs",
+        "research/tri_repo_rkte_20261205/results/dynamic"
+      ],
+      "acceptance": [
+        "Run feedback inside this node with iteration indices and matched source identities; no backward task edges.",
+        "Require source-leg conservation, transaction/restart behavior and actual perturbed residual tests before physical owner swap.",
+        "Preserve initial hidden radiation/population state or justify receiver insensitivity on the exact declared interval.",
+        "A prescribed background/bath is not a closed Einstein source; report its work explicitly.",
+        "Use SCI19 and applicable native thresholds without relaxing them; exhausted budget is nonconvergence/resource failure, not impossibility."
+      ],
+      "commands": [],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan"
+    },
+    {
+      "id": "JOINT.C5",
+      "title": "history 경로의 제품 검증과 의존 커밋 채택 제안",
+      "owner_repo": "bass",
+      "depends": [
+        "JOINT.C2",
+        "X3.3"
+      ],
+      "original_tasks": [
+        "X3.3",
+        "X10.1",
+        "X11.1",
+        "SCI19",
+        "REP4"
+      ],
+      "inputs": [
+        "Actual history-coupled product receipts",
+        "REC and REI source commits with compatible provider interfaces"
+      ],
+      "outputs": [
+        "Reviewable production dependency-pin proposal and exact validation scope",
+        "Joint closeout table for completed/pending/blocked tasks"
+      ],
+      "owned_paths": [
+        "_rustcore/Cargo.toml",
+        "_rustcore/Cargo.lock",
+        "docs/FULL-BOLTZMANN-CONTRACT.md",
+        "research/tri_repo_rkte_20261205/results/pin_proposal"
+      ],
+      "acceptance": [
+        "Keep all Cargo production revisions unchanged until the scoped coupled-product evidence exists and pin adoption is authorized.",
+        "Development source locks are not production dependency pins.",
+        "Record history-only capability and pending spectral/dynamic branches explicitly; do not require full adjoint research to qualify an otherwise valid history provider.",
+        "Opening a draft PR is allowed; merge and protected numerical changes follow existing authority.",
+        "X11.1 consumes this evidence; original69 task identities and all protected tolerances remain intact."
+      ],
+      "commands": [],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan"
+    },
+    {
+      "id": "JOINT.C6",
+      "title": "확장 RKTE·BHIF 결합 관측량의 범위별 마감",
+      "owner_repo": "bass",
+      "depends": [
+        "JOINT.C4",
+        "REC.R8",
+        "REI.R6",
+        "REI.R7"
+      ],
+      "original_tasks": [
+        "REC PR-11/12",
+        "REI AX11-AX16",
+        "BASS IND-GOAL and relevant existing rows"
+      ],
+      "inputs": [
+        "Completed advanced native capabilities and finite-trajectory goal reports",
+        "Declared Bianchi/tilt/He/epoch/spectral target"
+      ],
+      "outputs": [
+        "Capability-indexed extended scientific report",
+        "Explicit excluded domains and pending continuum/memory obligations"
+      ],
+      "owned_paths": [
+        "docs/dossier/Dossier_XVI_Three_Repository_Development.tex",
+        "research/tri_repo_rkte_20261205/results/extended_scope"
+      ],
+      "acceptance": [
+        "Use goal-error evidence only for the specified output, clock, detector and history.",
+        "Do not interpret native prior accepted counts or publication tests as closure of all new tasks.",
+        "General tilt, H/He, spectral and memory claims require their own actual results.",
+        "This advanced research branch does not block the earlier history-only C5 release or unrelated BASS core tasks."
+      ],
+      "commands": [],
+      "science_status": "planned",
+      "implementation_status": "not_implemented_by_this_plan"
+    }
+  ]
+}

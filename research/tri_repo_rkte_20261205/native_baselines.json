@@ -1,0 +1,103 @@
+{
+  "scope": "Native interface baseline checks only. No plan-task completion or scientific admission.",
+  "device": "edd1b263-56a0-4391-8a2a-677dd00eabf5",
+  "checks": [
+    {
+      "owner": "rec_bianchi",
+      "cwd": "/home/cosmosapjw/worktrees/rec-rkte-co-development-20261205",
+      "command": "cargo test --release --locked --manifest-path rust/rec_microphysics/Cargo.toml --test frame ray_and_worldline_factors_scale_distinct_sources -- --exact",
+      "process_id": 818307,
+      "classification": "executed_pass",
+      "exit_code": 0,
+      "tests": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered_out": 7
+      },
+      "log": [
+        "   Compiling rec_microphysics v0.1.1 (/home/cosmosapjw/worktrees/rec-rkte-co-development-20261205/rust/rec_microphysics)",
+        "    Finished `release` profile [optimized] target(s) in 8.61s",
+        "     Running tests/frame.rs (rust/rec_microphysics/target/release/deps/frame-bdf558c542f32c7f)",
+        "running 1 test",
+        "test ray_and_worldline_factors_scale_distinct_sources ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "owner": "rei_bianchi",
+      "cwd": "/home/cosmosapjw/worktrees/rei-rkte-co-development-20261205",
+      "command": "cargo test --manifest-path rust/rei_microphysics/Cargo.toml --lib bass_ionization::tests",
+      "process_id": 817995,
+      "classification": "blocked_by_sparse_checkout_missing_tracked_compile_fixtures",
+      "exit_code": 101,
+      "tests_run": 0,
+      "compiler_errors": 14,
+      "compiler_warnings": 1,
+      "missing_compile_inputs": [
+        "src/../../../docs/fastest_track_chat/REI-AXBI-GOAL-20261014/OUTPUT_CONTRACT.json",
+        "src/../../../research/axbi_goal_20261014/scenario/SCENARIO_LOCK.json",
+        "src/../../../research/axbi_goal_20261014/scenario/AX05_NUMERICAL_CONTRACT.md",
+        "src/../../../research/flrw_jacobian_columns_20261016/CONTRACT.json",
+        "src/../../../research/r118c3b_ff_balance/gauntff.dat",
+        "src/../../../research/flrw_covariant_transport_20261015/NATIVE_CONTRACT.md",
+        "src/../../../research/flrw_covariant_transport_20261015/INACTIVE_POOL_CONTRACT.md",
+        "src/../../../research/flrw_covariant_transport_20261015/HPC_CONTRACT.md",
+        "src/../../../research/flrw_covariant_transport_20261015/BACKGROUND_CACHE_CONTRACT.md",
+        "src/../../../research/flrw_covariant_transport_20261015/OUTPUT_ALLOCATION_005_CONTRACT.md"
+      ],
+      "log": [
+        "   Compiling rei_microphysics v0.1.0 (/home/cosmosapjw/worktrees/rei-rkte-co-development-20261205/rust/rei_microphysics)",
+        "14 include_str! errors across 10 distinct missing files",
+        "warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency",
+        "warning: `rei_microphysics` (lib test) generated 1 warning",
+        "error: could not compile `rei_microphysics` (lib test) due to 14 previous errors; 1 warning emitted"
+      ]
+    },
+    {
+      "owner": "rei_bianchi",
+      "cwd": "/home/cosmosapjw/worktrees/rei-rkte-co-development-20261205",
+      "command": "cargo test --manifest-path rust/rei_microphysics/Cargo.toml --lib bass_ionization::tests",
+      "process_id": 830900,
+      "classification": "executed_pass_after_sparse_checkout_repair",
+      "exit_code": 0,
+      "checkout_recovery": {
+        "authorized_scope": "New REI co-development worktree only, materialize ten tracked baseline fixtures.",
+        "command": "printf '%s\\n' '/docs/fastest_track_chat/REI-AXBI-GOAL-20261014/OUTPUT_CONTRACT.json' '/research/axbi_goal_20261014/scenario/SCENARIO_LOCK.json' '/research/axbi_goal_20261014/scenario/AX05_NUMERICAL_CONTRACT.md' '/research/flrw_jacobian_columns_20261016/CONTRACT.json' '/research/r118c3b_ff_balance/gauntff.dat' '/research/flrw_covariant_transport_20261015/NATIVE_CONTRACT.md' '/research/flrw_covariant_transport_20261015/INACTIVE_POOL_CONTRACT.md' '/research/flrw_covariant_transport_20261015/HPC_CONTRACT.md' '/research/flrw_covariant_transport_20261015/BACKGROUND_CACHE_CONTRACT.md' '/research/flrw_covariant_transport_20261015/OUTPUT_ALLOCATION_005_CONTRACT.md' | git sparse-checkout add --no-cone --stdin",
+        "patterns": [
+          "/docs/fastest_track_chat/REI-AXBI-GOAL-20261014/OUTPUT_CONTRACT.json",
+          "/research/axbi_goal_20261014/scenario/SCENARIO_LOCK.json",
+          "/research/axbi_goal_20261014/scenario/AX05_NUMERICAL_CONTRACT.md",
+          "/research/flrw_jacobian_columns_20261016/CONTRACT.json",
+          "/research/r118c3b_ff_balance/gauntff.dat",
+          "/research/flrw_covariant_transport_20261015/NATIVE_CONTRACT.md",
+          "/research/flrw_covariant_transport_20261015/INACTIVE_POOL_CONTRACT.md",
+          "/research/flrw_covariant_transport_20261015/HPC_CONTRACT.md",
+          "/research/flrw_covariant_transport_20261015/BACKGROUND_CACHE_CONTRACT.md",
+          "/research/flrw_covariant_transport_20261015/OUTPUT_ALLOCATION_005_CONTRACT.md"
+        ]
+      },
+      "tests": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered_out": 0
+      },
+      "warnings": 1,
+      "log": [
+        "warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency",
+        "warning: `rei_microphysics` (lib test) generated 1 warning (run `cargo fix --lib -p rei_microphysics --tests` to apply 1 suggestion)",
+        "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.91s",
+        "     Running unittests src/lib.rs (rust/rei_microphysics/target/debug/deps/rei_microphysics-43009b60b31b57d0)",
+        "running 4 tests",
+        "test bass_ionization::tests::continuation_is_continuous_and_reaches_full_ionization ... ok",
+        "test bass_ionization::tests::merge_has_single_owners_and_ends_at_z_zero ... ok",
+        "test bass_ionization::tests::z_low_zero_skips_continuation_without_nan_or_duplicate_eta ... ok",
+        "test bass_ionization::tests::early_emission_table_keeps_its_knots_and_reports_the_helium_mismatch ... ok",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    }
+  ]
+}
