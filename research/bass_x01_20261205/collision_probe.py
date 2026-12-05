@@ -29,8 +29,8 @@ def reference(y, dt, nu, omega):
     return np.r_[y[0], np.exp(-nu * dt) * (rot @ y[1:3]), y[3] * np.exp(-.9 * nu * dt)]
 
 
-def measure(policy, rtol):
-    segments = evolve(INTERVALS, INITIAL, operator, policy, rtol)
+def measure(policy, rtol, samples=25):
+    segments = evolve(INTERVALS, INITIAL, operator, policy, rtol, samples=samples)
     y0 = INITIAL.copy()
     max_error = budget = drift = 0.0
     nfev = njev = nlu = 0

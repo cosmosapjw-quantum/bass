@@ -18,10 +18,12 @@ def route(previous, optical_depth):
     return previous
 
 
-def evolve(intervals, y0, operator, policy, rtol):
+def evolve(intervals, y0, operator, policy, rtol, samples=25):
     """Restart at specified physical discontinuities, retaining all components."""
     if policy not in ("auto", "DOP853", "Radau") or not isfinite(rtol) or rtol <= 0:
         raise ValueError("invalid route or tolerance")
+    if not isinstance(samples, int) or samples < 2:
+        raise ValueError("at least two samples per interval required")
     state = np.array(y0, dtype=float, copy=True)
     previous = "DOP853"
     rows = []
@@ -32,7 +34,7 @@ def evolve(intervals, y0, operator, policy, rtol):
         selected = route(previous, width * rate)
         method = selected if policy == "auto" else policy
         rhs = operator(rate, omega)
-        grid = np.linspace(t, t + width, 25)
+        grid = np.linspace(t, t + width, samples)
         solution = solve_ivp(rhs, (t, t + width), state, method=method,
                              rtol=rtol, atol=rtol * 1e-3, t_eval=grid)
         if not solution.success or not np.isfinite(solution.y).all():
