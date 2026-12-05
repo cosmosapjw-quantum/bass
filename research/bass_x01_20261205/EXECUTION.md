@@ -2,7 +2,7 @@
 
 1. Materialize the complete original tree at e95b6bea and verify the two crate trees and Python tests exist.
 2. Run the native bootstrap and full pytest from that immutable checkout and record wall time and exit status. Build the complete locked release Rust suite in parallel; run each named diagnostic with exact name and capture, using the library test binary.
-3. Separately run the signed collision-block experiments with the built native extension available. Compare against a closed-form propagator and report matrix-free integer work counters. The oscillator rotation commutes with dipole collision damping.
+3. The active finite Thomson entry point is the Rust example `x01_thomson`. Build the executable once and run the native tests, comparison and sampling commands in [native/rust/README.md](native/rust/README.md). The native Bianchi I transport example remains `x01_native_poly`. The older SciPy collision records in this directory are archived C7–C8 evidence.
 
 Observed before scientific runs finished, on the baseline checkout:
 
