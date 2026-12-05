@@ -1,0 +1,41 @@
+{
+  "schema": "bass.dossier.failure-exit-control.v1",
+  "performed_utc": "2026-12-04T23:55:44.604665+00:00",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "results": [
+    {
+      "case": "original",
+      "source_path": "/workspace/scratch/15f915bf663f/bass_upgrade_20261205/intake_dropbox/originals/dossier/Dossier_XI_checks/check_plancherel_ix.py",
+      "source_sha256": "611dd56ae167b5f1587687981063c845b4b3e2ebe6e4c751d796b8bd124006be",
+      "in_memory_mutant_sha256": "96b9a7667471b060c7b1761a723dfae4616f9c6c47d66bbf984cc928788e1345",
+      "mutation": "Initialize existing cumulative ok predicate to False; preserve all numerical calculation and tolerances",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "elapsed_seconds": 0.4416002439975273,
+      "status_line": [
+        "FAIL"
+      ],
+      "log": "results/failure_exit_control/original.log",
+      "log_sha256": "ac26abb72db3680e53c82ec5bf46ebefbc81190876ed9e640a0c093d3fd1d4d9",
+      "matches_expected_control": true
+    },
+    {
+      "case": "reviewed",
+      "source_path": "/workspace/scratch/15f915bf663f/bass_upgrade_20261205/reviewed_checks/Dossier_XI_checks/check_plancherel_ix.py",
+      "source_sha256": "976ff0767fa4e0c07b488dc55106e0aee1c541ad406cff51423cdf9d156be76a",
+      "in_memory_mutant_sha256": "630bd8d4c59fd6a63293e7ffd1fff8787d6522cefe58e162327cee852edadfbd",
+      "mutation": "Initialize existing cumulative ok predicate to False; preserve all numerical calculation and tolerances",
+      "returncode": 1,
+      "expected_returncode": 1,
+      "elapsed_seconds": 0.40538537901011296,
+      "status_line": [
+        "FAIL"
+      ],
+      "log": "results/failure_exit_control/reviewed.log",
+      "log_sha256": "ac26abb72db3680e53c82ec5bf46ebefbc81190876ed9e640a0c093d3fd1d4d9",
+      "matches_expected_control": true
+    }
+  ],
+  "passed": true,
+  "nonclaim": "Control-flow defect reproduction only; deliberately forced FAIL is not an observed failure of H4 physics."
+}

@@ -1,5 +1,7 @@
 # CODE_TASK — complete the full Boltzmann solver in both families
 
+Current entry (2026-12-05): `PLAN-NEXT.md`, FBC **1.3.1**, and `docs/RKTE-BHIF-INTEGRATION.md`. Source R166 `4d27a99516a4efb2f348742b874cd50907856e00` plus bounded repairs. All 69 tasks and protected targets remain; this revision does not mark the full program implemented.
+
 Direction: cloud research session (R162) to local coding agent. Base `53f77b5d`.
 Contract: `docs/FULL-BOLTZMANN-CONTRACT.md`, `docs/full-boltzmann-contract.json`.
 Validation: `VALIDATION_MATRIX.md`. Process: `SUBAGENT_PROTOCOL.md`.
@@ -44,7 +46,7 @@ silently wrong number.
 - Sky and covariance: high-l FLRW validation against CAMB, the anisotropic covariance in
   H and Q, the H-Q covariance matrix (M4).
 - Extensions: Q Mode B on IMEX, tilted perturbations (theory gate), exact bases for VII0
-  and IX (theory gate), the optional Q integral form (user decision) (M5).
+  and IX (theory gate), the required Q integral form (answered user decision) (M5).
 - Release: parallel performance with deterministic reductions, run API, coverage
   document, closeout (M6).
 

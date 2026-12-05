@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
+\usepackage{xurl}
 \numberwithin{equation}{section}
 \newtheorem{proposition}{Proposition}[section]
 \newtheorem{lemma}[proposition]{Lemma}
@@ -30,7 +31,8 @@
 with tilted scatterers and a moving observer;\\
 VigilODE routes for the Full Boltzmann solver}
 \author{BASS research round R166}
-\date{3 December 2026}
+\date{3 December 2026; revised 5 December 2026}
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 
@@ -40,18 +42,17 @@ sources, weighted by the visibility and propagated to the observer; in FLRW the 
 spherical Bessel function. We give its form on every Bianchi type, with or without tilt, for any
 observer. Along null characteristics the photon distribution obeys a scalar linear equation, so
 Duhamel's formula holds with an invariant optical depth and an invariant emissivity. Tilt enters only
-through the scatterer-frame Thomson kernel and the direction-dependent extinction
+through the scatterer-frame Thomson kernel and the direction-dependent extinction on a prescribed metric
 $\nu\gamma(1-\vv\cdot\ee)$; the observer's motion enters only through the exact $D^4$ relabelling at the
 end. In the normal frame of a Bianchi model the bolometric form carries the anisotropic redshift weight
 $-4\sigma(\ee,\ee)$ and the direction drift of Volume X. Two evaluators compute the same functional:
 characteristics (rays), and the adjoint of the block propagator, whose components on the source
-subspace are generalized radial functions that reduce to $\sqrt{2\ell+1}(-i)^\ell j_\ell(k\Delta t)$ in
-FLRW. The ray map depends on the background only, so one family of rays serves every perturbation
+subspace are generalized radial functions that reduce to $\sqrt{2\ell+1}(-i)^\ell j_\ell(\int k_{\rm phys}\dd t)$ in flat FLRW. The ray map depends on the background only, so one family of rays serves every perturbation
 label. On an anisotropic background the source of a perturbation has all ranks: keeping only
 $\ell\le2$, the FLRW habit, misses $15\%$ of the response at $\ell\le12$ in our sheared Bianchi I test.
 The observer boost mixes neighbouring multipoles with the $k=4$ amplitude of Volume X; boosts compose up
 to a Wigner rotation, so no frame is preferred. The bolometric LoS is exact; the spectrum of a mixture
-of blackbodies carries a $y$-type distortion $\langle\Theta^2\rangle/2$ that only the
+of blackbodies carries a $y$-type distortion $\operatorname{Var}(\Theta)/2$ at second order that only the
 frequency-resolved Mode B represents. Five scripts check the claims, to between $10^{-9}$ and
 $10^{-15}$ where they are identities. A Rust twin integrates the hierarchy with VigilODE's protected
 RODAS5P, with banded and dense Jacobians, and feeds the LoS from its dense output; it agrees with the
@@ -74,7 +75,7 @@ Signature $(-,+,+,+)$, $c=1$. The normal congruence $u$ of the homogeneous slice
 irrotational, with expansion tensor $\theta_{ab}=H\delta_{ab}+\sigma_{ab}$ in an orthonormal spatial frame
 $e_a$ (Volume VIII, Section~1; Volume X, Proposition~3.1). A photon has $p=E(u+\ee)$: $E$ is its
 normal-frame energy and $\ee$ its unit \emph{propagation} direction; the direction on the observer's sky
-is $\nn=-\ee$. $t$ is proper time of $u$ (the contract's e-fold clock $\eta$ has $\dd\eta=H\dd t$). The
+is $\nn=-\ee$. $t$ is proper time of $u$ (the contract's e-fold clock $\eta$ has $\dd\eta=H\dd t$ on a segment with $H\ne0$). The proper-time ray and optical-depth equations remain regular at $H=0$ when the geometry and matter are regular; the e-fold chart is not used through such a point. The
 comoving bolometric brightness is $J=a^4\int f E^3\,\dd E$ up to a constant, $a^3$ the volume factor.
 Harmonics are complex $Y_{\ell m}$ with the Condon--Shortley phase, $\theta$ from $+z$; the index of a
 multipole vector is $\ell^2+\ell+m$. The electron velocity in the normal frame is $\vv$,
@@ -89,6 +90,9 @@ with $n_e$ the electron rest-frame density. The scripts are in
 (\nolinkurl{check_los_bianchi_I.py}), L3 (\nolinkurl{check_observer_boost.py}), L4
 (\nolinkurl{check_ix_block_rays.py}), L6 (\nolinkurl{check_spectral_superposition.py}) and V1
 (\nolinkurl{check_vigil_twin.py}).
+
+\paragraph{Clock and dimensions.}
+The equations retain the original $c=1$ convention. To restore units without ambiguity, interpret their $t$ as normal proper length $s=ct_n$, $H$ and $\sigma$ as inverse lengths, $\nu=n_e\sigma_T$ as inverse length, and $\vv$, $\bb$ as physical velocities divided by $c$. Equations per proper second acquire a common factor $c$ on every right-hand transport, collision and source rate. Thus $\dd\eta=H\dd s$, $\tau=\int\nu\gamma(1-\vv\cdot\ee)\dd s$ is dimensionless, and a flat Fourier phase is $c\int k_{\rm phys}(t_n)\dd t_n$. A change to a tilted observer clock is a positive direction-dependent clock transformation of every term, not a change of opacity alone.
 
 \section{Summary}
 \label{xii:sec:summary}
@@ -112,7 +116,7 @@ $\ell\le2$ misses $1.5\times10^{-1}$ of the response. \st{D}; L1--L2(c).
 $k=4$, composition with Wigner rotation (Propositions~\ref{xii:prop:boost}--\ref{xii:prop:compose}).
 \st{D}; L3.
 \item Polarization: screen rotation and spin phase (Section~\ref{xii:sec:pol}). \st{R}/\st{I}
-\item Spectral limit of the bolometric LoS: $y=\langle\Theta^2\rangle/2$
+\item Spectral limit of the bolometric LoS: $y=\operatorname{Var}(\Theta)/2+O(\Theta^3)$
 (Proposition~\ref{xii:prop:spec}). \st{R*}, checked by L6.
 \item Shared LoS component with two internal evaluators; cost; VigilODE fixed-method routes; requests
 VX4, VX5 (Sections~\ref{xii:sec:alg}, \ref{xii:sec:vigil}). \st{A}; V1 for what is tested.
@@ -142,7 +146,7 @@ points of the characteristic are labelled. The formula holds on any spacetime, f
 velocity field and any observer.
 \end{proposition}
 \begin{proof}
-The restricted equation is linear and first order in $f$, so the integrating factor $e^{\tau}$ gives
+With the scattering gain supplied as a source, the restricted equation is first order in $f$, with $\tau'= -\alpha$, so $\frac{\dd}{\dd\lambda}(e^{-\tau}f)=e^{-\tau}\mathcal J$ and the integrating factor $e^{-\tau}$ gives
 (\ref{xii:eq:duhamel}). $f$ is a scalar on the mass shell; $-p\cdot u_e=E_e$ is the electron-frame
 energy and $n_e\sigma_T$ a rest-frame rate, so $\alpha$ is a scalar, and $\dd\lambda$ is fixed by the
 geodesic. $\mathcal S[f]$ is evaluated at the scalar arguments of the electron frame.
@@ -150,14 +154,14 @@ geodesic. $\mathcal S[f]$ is evaluated at the scalar arguments of the electron f
 Status \st{D} (standard; Lindquist's covariant transport \st{R*}).
 
 \begin{corollary}[where frames enter]\label{xii:cor:frames}
-(i) Tilt enters only through $\alpha$ and $\mathcal S$, evaluated in the electron frame. (ii) The
+(i) On a prescribed spacetime, changing the electron velocity enters through $\alpha$ and $\mathcal S$, evaluated in the electron frame. (ii) The
 observer enters only through the labels of the endpoint: the observed $f(E_o,\nn_o)$ is $f$ at the
 momentum with $E_o=-p\cdot u_o$. (iii) The frame in which $t$ and $\ee$ are measured along the ray is
 free. We use the normal frame, because the background equations live there.
 \end{corollary}
 The LoS does not remove the need to evolve the scattering source: $\mathcal S[f]$ needs $f$ in the
 electron frame along the whole worldline, and a code takes it from its hierarchy (H) or its grid (Q).
-It removes the need to evolve the high multipoles.
+It can replace direct evolution of the output multipoles once the source record is controlled. On an anisotropic background that record can contain all angular ranks; the line-of-sight identity does not by itself yield a closed low-rank dynamical system.
 
 \section{Normal-frame bolometric form on a Bianchi background}
 \label{xii:sec:normal}
@@ -210,17 +214,16 @@ $\ell\le12$); tilted with $|\vv|=0.3$, $3.0\times10^{-11}$, while the tilt chang
 relative.
 
 \begin{proposition}[boosted equilibrium]\label{xii:prop:eq}
-$J=c\,D^4$, isotropic in the electron frame, makes the bracket in (\ref{xii:eq:normal}) vanish.
+$J=J_*\,D^4$, isotropic in the electron frame, makes the bracket in (\ref{xii:eq:normal}) vanish.
 \end{proposition}
 \begin{proof}
-$D^{-4}J=c$ is isotropic, $G'[c]=c$, and $D^3c-\gamma(1-\vv\cdot\ee)c\,D^4=D^3c-D^3c=0$.
+$D^{-4}J=J_*$ is isotropic, $G'[J_*]=J_*$, and $D^3J_*-\gamma(1-\vv\cdot\ee)J_*D^4=0$.
 \end{proof}
 Status \st{D}. L1--L2(d): residual $7.8\times10^{-15}$ of the Galerkin operator at $L=24$.
 
 \begin{remark}[where tilt sits]\label{xii:rem:tilt}
 Tilt changes the extinction, which becomes direction dependent, and the source, through the
-aberration $\ee\mapsto\ee'$ and the factor $D^3$. It does not change the ray map. A tilted background
-therefore changes the source and extinction records of a code, not its characteristics. For the
+aberration $\ee\mapsto\ee'$ and the factor $D^3$. At fixed background metric it does not change the geometric ray map. In a self-consistent Einstein--Boltzmann solution, a change of tilted matter stress can change that metric and hence the characteristics; the geometric and collision updates must then both be propagated. For the
 perturbation sector, $\vv=\bar\vv+\delta\vv$: the response of the kernel to $\delta\vv$ on a tilted
 background is Volume VIII, Section~5, and the factors of $\bar\vv$ stay exact (AP-F8).
 \end{remark}
@@ -249,15 +252,19 @@ a_{\ell m}(t_o)=\langle W_{\ell m}(t_i),F_i\rangle+\int_{t_i}^{t_o}\sum_jR_{\ell
 \end{equation}
 \end{definition}
 
+\begin{remark}[Gram, clock and adjoint]
+Definition~\ref{xii:def:radial} uses fixed orthonormal coefficients and the standard Hermitian pairing. If a discretization instead has $M_\alpha(t)\dot F+KF=g$, its output covector $q$ satisfies $\dot q=K^\dagger M_\alpha^{-\dagger}q$ backwards, with terminal covector given by the actual detector. The source pairing is $q^\dagger M_\alpha^{-1}g$. Equivalently $z=M_\alpha^{-\dagger}q$ obeys $-\dd(M_\alpha^\dagger z)/\dd t+K^\dagger z=0$. A nontrivial physical Gram matrix belongs in the terminal detector and comparisons; it is not generally $M_\alpha$. Under $F=S(t)b$, the operator contains $S^\dagger M_\alpha\dot S$. These terms are required before applying an ordinary transpose adjoint (RKTE--BHIF (6.8)--(6.11), (11.99)--(11.109)).
+\end{remark}
+
 \begin{proposition}[FLRW limit]\label{xii:prop:flrw}
-For flat FLRW with $\boldsymbol k=k\hat z$ and without extinction,
-$R_{\ell0,00}(t)=\sqrt{2\ell+1}\,(-i)^\ell\,j_\ell\big(k(t_o-t)\big)$ in the normalization of $Y_{\ell m}$;
-extinction multiplies by $e^{-\tau}$.
+For flat FLRW with constant comoving wavevector $\boldsymbol q=q\hat z$, physical wavenumber $k_{\rm phys}(t)=q/a(t)$, and without extinction,
+\[ R_{\ell0,00}(t)=\sqrt{2\ell+1}(-i)^\ell j_\ell(\chi_q(t)),\qquad \chi_q(t)=\int_t^{t_o} k_{\rm phys}(r)\,\dd r=q(\eta_{c,o}-\eta_c), \]
+where $\dd\eta_c=\dd t/a$ is conformal length, distinct from the e-fold clock $\eta$. Extinction multiplies by $e^{-\tau}$. The argument is $k(t_o-t)$ only for constant physical $k$, or after using constant comoving $q$ with conformal time.
 \end{proposition}
 \begin{proof}
-$U(t_o,t)=\exp(-ik(t_o-t)\cos\theta)$ and $e^{-ix\cos\theta}=\sum_\ell(2\ell+1)(-i)^\ell j_\ell(x)P_\ell(\cos\theta)$.
+$U(t_o,t)=\exp(-i\chi_q(t)\cos\theta)$ and $e^{-ix\cos\theta}=\sum_\ell(2\ell+1)(-i)^\ell j_\ell(x)P_\ell(\cos\theta)$.
 \end{proof}
-Status \st{D}. L1--L2(a): $\le1.8\times10^{-15}$, $5.1\times10^{-15}$, $1.1\times10^{-14}$ at
+Status \st{D}. L1--L2(a) checks the constant-$k$ fixture: $\le1.8\times10^{-15}$, $5.1\times10^{-15}$, $1.1\times10^{-14}$ at
 $k\Delta t=1,3,6$, $\ell\le8$. The curved FLRW members give the hyperspherical Bessel functions
 (Volume XI, Section~6, H9) \st{R}.
 
@@ -272,7 +279,7 @@ group element reached by the characteristic. For a left-invariant metric on SU(2
 characteristic solves the Euler--Arnold equation for $\xi=-\ee$ with $g^{-1}\dd g/\dd t=\xi^ae_a$, and the
 source is read at $(g,-\xi)$. The adjoint (H) and the characteristic (Q) evaluations of
 (\ref{xii:eq:adj}) are equal; on a hierarchy truncated at $L$ the H evaluation is exact for the
-truncated problem and converges to the Q value as $L$ grows.
+truncated problem. Convergence to the continuum characteristic value as $L$ grows requires a stable and consistent approximation on the declared domain, adequate source regularity, convergent quadrature, and a controlled omitted tail; equality of two finite evaluations alone does not establish it.
 \end{proposition}
 \begin{proof}
 The free part of (\ref{xii:eq:hier}) is the transport operator of (\ref{xii:eq:normal}) without the
@@ -285,8 +292,7 @@ IX, spin $j=2$, block operator $S=\sum_ae^a\dpi(e_a)+V\cdot\nabla_S$ at $L=18$ p
 \nolinkurl{expm_multiply} against Euler--Arnold rays on a $20\times40$ grid, sources of rank $0$, $1$, $2$:
 round, $\le1.2\times10^{-13}$; anisotropic metric $c=(0.8,1.1,1.5)$, $\le8.9\times10^{-14}$ at $\eta=0.5$
 and $2.3\times10^{-12}$ to $2.5\times10^{-9}$ at $\eta=1.2$, growing with the content that reaches the
-truncation (not tested by refinement). For class B the ray side must carry the factor of the twist
-$\Delta^{1/2}$ of Volume XI, Section~2; this is \st{I}, test LOS-B of the FBC matrix. Frame rotation
+truncation (not tested by refinement). For class B, evaluate the harmonic of Volume XI at the actual ray endpoint: $Q_\psi(g)=\Delta(g)^{-1/2}\langle\pi(g)\psi,u\rangle$. A positive half power occurs only if the path is parameterized by the inverse group element, since $\Delta(g^{-1})=\Delta(g)^{-1}$. The ray and block evaluators must share this orientation; this is \st{I}, test LOS-B of the FBC matrix. Frame rotation
 $\Omega\neq0$ with time-dependent anisotropic IX is not tested here \st{I}.
 
 \begin{remark}[round IX]
@@ -298,10 +304,9 @@ $2.3\times10^{-1}$ at $\eta=1.2$ \st{D}.
 \end{remark}
 
 \begin{corollary}[one ray map for all labels]\label{xii:cor:raymap}
-The characteristics $(\xx,\ee,\Tr,g)(t;\ee_o)$ depend on the background, the observation event and the
-electron velocity field, not on the perturbation label: the label enters (\ref{xii:eq:raymap}) only
+For linear perturbations about one prescribed background, the characteristics $(\xx,\ee,\Tr,g)(t;\ee_o)$ depend on that background, the observation event and the electron velocity field, not on the perturbation label: the label enters (\ref{xii:eq:raymap}) only
 through $e^{i\qq\cdot\xx}$ or $u^\dagger\pi(g)$ and through the source. One family of rays per background and
-observer serves every mode. \st{D}
+observer serves every linear mode on that background. A nonlinear realization with a changed geometry requires its own geometric rays. \st{D}
 \end{corollary}
 
 \section{All-rank sources on an anisotropic background}
@@ -317,7 +322,7 @@ s=-\delta\sigma_{ij}(t)\Big[V^{(ij)}\!\cdot\!\nabla_S+4e^ie^j\Big]\bar J,\label{
 with $V^{(ij)}$ the shear drift of a unit shear $ij$.
 
 \begin{proposition}[all-rank sources]\label{xii:prop:allrank}
-$s$ has all ranks whenever $\bar J$ has, and the LoS integral (\ref{xii:eq:losnormal}) with the full
+For a generic nonzero shear perturbation, $s$ can have all ranks carried by $\bar J$ and those coupled to them, and the LoS integral (\ref{xii:eq:losnormal}) with the full
 source $s$ plus the scattering gain reproduces $\delta J$. A LoS that keeps only the source ranks
 $\ell\le2$ misses a part of order the background anisotropy times the perturbation.
 \end{proposition}
@@ -374,7 +379,7 @@ orthogonal $0.5$ and $0.6$, $13.10^\circ$ generic.
 Consequence: the boost from the normal to the electron frame (tilt) and the boost from the normal to
 the observer frame (observation) are independent. Changing the propagation frame by a boost changes
 the intermediate labels and rotates the observer's sky basis by $R_W$, which the $a_{\ell m}$ absorb by
-a Wigner $D$ rotation. The LoS has no preferred frame. The product reports the sky in the background
+a Wigner $D$ rotation. The invariant LoS has no preferred physical frame; coefficient norms and the $d=4$ angular representation need not be unitary under a boost. The product reports the sky in the background
 orthonormal frame at the observation event, with the boost given in that frame (contract
 \nolinkurl{output_frame}); $\ell\le1$ carry observer terms and are not reported as physical (R160 D8).
 
@@ -394,6 +399,7 @@ with the screen angle $\psi$ carried by the ray map. Under the observer boost th
 $D_o^4$ and the screen rotates by the aberration spin phase \st{R*} (Challinor and van Leeuwen). The
 polarized boosted Thomson source on a tilted background is the exact kernel of
 Proposition~\ref{xii:prop:normal} with the polarized $G'$; its LoS form is not checked here \st{I}.
+The native BASS convention is $p_{+2}=Q+iU$, $p_{-2}=Q-iU$, with passive screen phases $p_s'=e^{-is\psi}p_s$. In the final RKTE ordered-screen notation, $P_+=p_{-2}$ and $P_-=p_{+2}$; this label adapter is distinct from the propagation-to-arrival antipode and its helicity exchange. Signed $B$ and $EB$, not $BB$ alone, test the sign. The $D_o^4$ law here is bolometric; a temperature-weighted $d=1$ polarization control is a different observable and supplies no universal zero-$B$ condition for anisotropic propagation.
 Tests: LOS-P1 (spin-2 covariance of the boost: Wigner $D$ against the pointwise Lorentz map of the
 coherency tensor; planned as L5, not run) and LOS-P2 (polarized LoS against the polarized hierarchy,
 sheared Bianchi I, tilted).
@@ -407,8 +413,9 @@ $G=x^4e^x/(e^x-1)^2$ and $Y=G\,(x\coth(x/2)-4)$,
 \begin{equation}
 \big\langle B(x;T)\big\rangle=B(x;T_0)+\langle\Theta\rangle G+\langle\Theta^2\rangle\big(G+\tfrac12Y\big)+O(\Theta^3),\label{xii:eq:spec}
 \end{equation}
-a temperature shift $\langle\Theta\rangle+\langle\Theta^2\rangle$ and a $y$-type distortion
-$y=\langle\Theta^2\rangle/2$, while the bolometric mean is exactly $\langle(1+\Theta)^4\rangle$.
+These are the $G$ and $Y$ template coefficients relative to the fixed reference $T_0$. After absorbing the mean temperature and its second-order Planck contribution into a fitted blackbody, the physical mixing distortion is
+\[ y=\tfrac12\big(\langle\Theta^2\rangle-\langle\Theta\rangle^2\big)+O(\Theta^3). \]
+For the stated mean-zero L6 fixture this reduces to $\langle\Theta^2\rangle/2$. A uniform temperature shift has zero mixing distortion. The bolometric mean is exactly $\langle(1+\Theta)^4\rangle$.
 \end{proposition}
 Status \st{R*} (Zel'dovich--Sunyaev; Chluba--Sunyaev), checked by L6: with $\langle\Theta\rangle=0$ the
 fitted coefficients of $G$ and $Y$ match $(\langle\Theta^2\rangle,\langle\Theta^2\rangle/2)$ to
@@ -514,7 +521,7 @@ H and Q evaluators & two families, no LoS link & equal for Bianchi I and static 
 sources & ranks $\le2$ & all ranks on anisotropic backgrounds; $15\%$ miss otherwise \st{D}\\
 observer boost & Vol.\ X Prop.\ 3.4 & exact map, kernel, composition \st{D}\\
 polarization & Vol.\ X Prop.\ 3.3 & screen angle on the ray map \st{R}; tilted polarized LoS \st{I}\\
-spectrum & --- & $y=\langle\Theta^2\rangle/2$; bolometric exact \st{R*}, checked\\
+spectrum & --- & $y=\operatorname{Var}(\Theta)/2+O(\Theta^3)$; bolometric exact \st{R*}, checked\\
 integrator & IMEX only & VigilODE fixed-method twin \st{D}; roles \st{A}\\
 \bottomrule
 \end{tabular}
@@ -550,6 +557,10 @@ Proposition~\ref{xii:prop:kernel} is its normalized $k=4$ case. Volume XI: the o
 Proposition~4.2 for line-of-sight radial functions in anisotropic models, which needs the ray map'' is
 answered by Definition~\ref{xii:def:radial} and Proposition~\ref{xii:prop:hq} for Bianchi I and static IX.
 Volume IX is unchanged.
+
+\section*{Current-edition source and evidence contract}
+\addcontentsline{toc}{section}{Current-edition source and evidence contract}
+This edition incorporates the RKTE--BHIF REVTeX synthesis of 5 December 2026, especially Section VI (pp.~9--12), the physical-measure and moving-basis derivations in Sections 11.8--11.18, the error protocol (pp.~88--90), and the COVSPIN controls (pp.~95--98). Its original round-specific numerical residuals are historical results from the named scripts, not new executions implied by this revision. Algebraic derivation, imported theorems, finite numerical checks and implementation acceptance remain distinct. The source base is BASS commit \path{4d27a99516a4efb2f348742b874cd50907856e00}; the accompanying change log records the exact source and output hashes.
 
 \section*{References}
 \addcontentsline{toc}{section}{References}

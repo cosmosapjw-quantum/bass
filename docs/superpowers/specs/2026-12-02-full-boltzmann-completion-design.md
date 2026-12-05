@@ -1,5 +1,7 @@
 # Full Boltzmann Completion (FBC) — Design
 
+Current revision: **2026-12-05 / FBC 1.3.1**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. D29–D34 and `docs/RKTE-BHIF-INTEGRATION.md` supply the integration requirements; historical starting-point facts remain dated.
+
 Round R162 (cloud, documents only), 2026-12-02. Base: `53f77b5d` on
 `research/r161-cloud-approxfree-dual-20261202`. Contract:
 `docs/FULL-BOLTZMANN-CONTRACT.md` with `docs/full-boltzmann-contract.json`. Plan:
@@ -102,8 +104,9 @@ IND-Q. This bounds Q to k <= k_Q, which covers the low multipoles where Bianchi
 signatures live (for l_grid = 64 roughly kappa delta eta <= 60, i.e. k up to a few 1e-3
 per Mpc over the full history). Why: it reuses the Q background operators and needs no
 new theory. Cost if wrong: no Q covariance at high l. Alternative (optional node B2.1):
-an integral (characteristic) form in which only the l <= 2 sources and the matter sector
-are unknowns and free streaming is carried exactly along background rays. (Since R162b,
+an integral form carrying every retained source rank and the matter sector,
+with streaming along background rays. The electron-frame Thomson gain has a
+low-rank reduction; the full anisotropic source does not. (Since R162b,
 section 9, B2.1 is required: the discrete-ordinates engine covers low k and is the
 cross-check for the high-k path.)
 
@@ -139,10 +142,9 @@ come from `Engine::initial_state` (R160 D7) and, for Q, the same multipoles synt
 the grid.
 
 D9. Ionization. `IonizationTable` gains provenance (source id, SHA-256, kind
-`BASS_BACKGROUND` or `FLRW_CONTROL`). `fullsky::ionization` computes x_e and T_b on the
-BASS background through the admitted `microphysics` functions (or the witness's
-partitioned chemistry if that is the admitted path; ruling), and checks that the table's
-expansion history matches the background (handshake). If the REC/REI interfaces cannot
+`BASS_BACKGROUND` or `FLRW_CONTROL`). `fullsky::ionization` exports the BASS background and imports x_e and T_b computed
+by rec_bianchi and rei_bianchi through D18, then checks the expansion-history handshake.
+BASS does not integrate those histories. If the REC/REI interfaces cannot
 do this without edits to those repositories, the node stops at the repository boundary
 and FLRW tables remain labelled controls.
 
@@ -255,8 +257,8 @@ cost, recorded as a ruling.
 - B1.2 IX: SU(2) representations (Wigner D, finite 2j + 1 blocks), the asymmetric-top
   Laplacian of R161 P3 (`bianchi_ix_laplacian_is_an_asymmetric_top_with_second_order_flat_defect`),
   and P3-C (flat-symbol defect of the kinetic operator).
-- Other curved families keep the guarded flat symbol (`QUESTIONS.md` Q3).
-- B2.1 (optional): Q integral form for unlimited k (D4).
+- All curved families require exact bases (answered Q3; D16); the flat symbol stays a labelled cross-check.
+- B2.1 (required): Q integral form for the declared target range (D17).
 
 Every B node needs a derivation in a THEORY file before code; without it the controller
 writes a to-research handoff and continues with independent nodes.
@@ -284,7 +286,7 @@ in the commit where its rows pass.
 
 | risk | mitigation |
 |---|---|
-| Q perturbation cost and resolution at higher k | band-limited Q products with masks; optional B2.1 |
+| Q perturbation cost and resolution at higher k | resolved grid diagnostics and the required B2.1 route; incomplete ranges are reported gaps |
 | E6 derivation does not close | H anisotropic covariance stays fail-closed; Q direct evolution supplies low-k evidence; to-research handoff |
 | tilted hierarchy collision operator | Python H5 oracle; exact Q kernel as cross-check |
 | shared sector hides a common-mode error | CAMB, separate universe, constraints, superhorizon, gauge audit |
@@ -353,7 +355,7 @@ visibility threshold would be an era switch, AP-F5). Non-binding candidates for 
 research session: a phase-factored grid field dJ = exp(-i Phi) g with Phi the streaming
 phase along the background characteristic; a two-component field (a collision-locked
 smooth part plus a phase-factored free-streaming part) whose split the equations
-themselves determine; the Volterra form for the l <= 2 sources and the matter sector.
+themselves determine; the Volterra form for all retained sources and the matter sector.
 The projections the collision and gravity terms need reduce to the same Wigner and Gaunt
 sums as D15. Acceptance: XM1 against Q7 inside k_Q and against H above it, XC1 to l_max,
 PERF2.
@@ -373,8 +375,8 @@ keep the physics exact: the k-aligned frame with azimuthal truncation (H3.2), ad
 sampling under error control, the high-l projection of D15, parallel scaling with fixed
 reduction order (X9.1), profiling and the cost model (X9.2). X9.0 measures the projected
 ratio at every gate from M3 on. If the projection after M4 exceeds twice the budget, the
-controller reports it and asks the user whether a GPU backend enters the scope (GPU is
-outside the current scope).
+controller reports the projection and CPU options; the user decides whether to change
+PERF2 or scope. CPU only remains the recorded decision (D28).
 
 D20. Mean sky to l_max (task X5.3). The observed homogeneous sky is the background
 distribution at the observer; its high-l structure (focusing in the open families) comes
@@ -387,7 +389,7 @@ New and changed tasks: X3.2, X3.3, X5.3, X9.0, H3.2, H5.3, Q8.2, X8.2, B0.1, B1.
 B1.5, X9.2 (new); X3.1, H5.1, X9.1, B1.1, B2.1 (changed). Theory gates after R162b: H4.1,
 H5.3, H6.1, Q9.1, B0.1, B1.1-B1.5, B2.1; external gate: X3.3.
 
-D21. Theory source and gate status (15:22 KST request). Derivations live in dossier
+D21a. Theory source and gate status (15:22 KST request). Derivations live in dossier
 Volume VIII (R162; `research/r162_full_boltzmann_completion/theory/volume_VIII.tex`, mirrored
 in Dropbox `/dossier/`). Its gate table maps every theory-gated task to a section and a
 status. Open after R162b: tilted perturbations (H6.1, Q9.1); the high-l projection and the
@@ -402,10 +404,10 @@ spectra), which the flat symbol cannot represent.
 
 ## 10. Addendum R164 — adaptive multipole range (contract section 15)
 
-D21. Adaptive multipole range. The user decided on 2026-12-02 at 20:40 KST that the
+D21b. Adaptive multipole range. The user decided on 2026-12-02 at 20:40 KST that the
 multipole range of this program is adaptive, as for the nonlinear route. No code,
 configuration or test may hard-code an upper bound on l_target, L_max, N_dir or the bipolar
-degree. Each run declares l_target; L_max follows I_HQ (IND-HQ), I_L (IND-H) and the
+degree. Each run declares l_target; L_max follows I_HQ (IND-HQ), I_H (IND-H) and the
 goal-oriented indicator I_goal (IND-GOAL); the declared outputs pass the doubling test;
 budgets fail closed before allocation. I_goal is the adjoint-weighted truncation defect of
 dossier Volume X Proposition 4.2: the line-of-sight weight, propagated back through the
@@ -415,8 +417,7 @@ Validation rows ADP1 to ADP4.
 
 ## 11. Addendum R166 — line of sight on every Bianchi type, VigilODE routes, CPU only (contract section 16)
 
-Numbering note: D21 appears twice above (section 9, theory source; section 10, adaptive
-range). Later text cites them as D21a and D21b. This addendum continues with D22.
+D21a (theory source) and D21b (adaptive range) keep their distinct references. This addendum continues with D22.
 
 D22. Shared line of sight with two evaluators (tasks L1.1, L1.3; dossier XII sections 2-4,
 9). `fullsky::los` owns the observed a_lm of both families. It holds a RayMap (backward
@@ -449,8 +450,8 @@ the RayMap carries the group element g along each characteristic (Euler-Arnold f
 case, the group law for semidirect families) and the mode enters through u^+ pi(g); class B
 needs the twist Delta^(1/2) (status I, row LOS-B: a failure is a to-research handoff).
 
-D26. Spectral content (task L1.6; dossier XII section 8). Bolometric products are exact; the y
-distortion of mixed temperatures is a Mode B diagnostic. The meaning of the reported
+D26. Spectral content (task L1.6; dossier XII section 8). Bolometric transport retains
+its numerical error. The second-order y = Var(Theta)/2 is a Mode B diagnostic. The meaning of the reported
 temperature waits for QUESTIONS Q16; until then the column is labelled bolometric.
 
 D27. VigilODE (tasks V0.1-V1.4, V2.1; dossier XII section 10). An adapter
@@ -469,8 +470,8 @@ PROVISIONAL (QUESTIONS Q15).
 D28. CPU only and theory sources. The user's decision of 2026-12-02 19:06 KST (CPU only, with
 classical optimization) replaces the GPU clause of D19: an excess PERF2 projection after M4 is
 reported with the CPU levers and the user decides whether to relax PERF2 or the scope. Theory
-sources are dossier Volumes VIII-XII. Gate changes: B1.4 uses the derived Plancherel constants
-(dossier XI Proposition 7.3); H6.1 and Q9.1 take the linearization about a tilted background
+sources are dossier Volumes VIII-XII. Gate changes: B1.4 uses the primary-source Plancherel density and derived metric Haar scaling
+(revised XI Proposition 7.3); H6.1 and Q9.1 take the linearization about a tilted background
 from dossier IX sections 8.1-8.3 (R163 proposal P1) and the collision part from XII section 3,
 and return NEEDS_CONTEXT only where those variables do not map to the engine; the placement of
 the nonlinear program is QUESTIONS Q17.
@@ -479,3 +480,31 @@ New tasks: V0.1, V1.1, V1.2, V1.3, V1.4, V2.1, L1.1, L1.2, L1.3, L1.4, L1.5, L1.
 total). Changed: X5.3 (depends on L1.1), Q7.5 and H4.1 (ModeRecord v2, soft dependency on
 L1.3), H6.1, Q9.1 and B1.4 (theory references), X9.0 (CPU-only report), X11.1
 (dependencies).
+
+
+## 12. RKTE–BHIF integration decisions (2026-12-05)
+
+D29. B0.1/B1.x carry domain/cover, measure, operator and representation.
+Keep local S2 separate from spatial Gram, modular and moving-basis terms.
+Include the mixed-sign class-B confining counterexample; distinguish Plancherel
+theorems from numerical sum rules.
+
+D30. Native e-fold eta, proper time and conformal time have explicit conversions;
+e-fold requires H!=0. Flat LOS phase is k integral c dt/a. Observer mass M_alpha
+need not be G. Retain S^dagger M_alpha Sdot and
+-d(M^dagger z)/dt+K^dagger z=ell.
+
+D31. At the same screen/direction RKTE P_plus=native_minus and
+P_minus=native_plus, without conjugation. The arrival antipode is separate.
+Test signed polarization; d=4 bolometric and d=1 thermodynamic are distinct.
+
+D32. I_H controls angular order, I_L bipolar degree. SkyResponse.tail is sampled
+power, not a continuum bound. The flat single-rank control includes its remaining
+infinite series and declares its floating evaluation status.
+
+D33. PARTIAL is diagnostic-only; GUARDED needs its predicate. No theorem or shared
+H-Q agreement alone changes coverage. All 69 IDs and protected numbers remain.
+
+D34. Keep every source rank, initial boundary, detector measure and individual
+weak-exchange leg. Separate geometry/screen and attenuation dependencies.
+Track common-mode gauge, source, radial, angular and time errors.

@@ -39,3 +39,5 @@ for sig in (1e-3, 1e-2, 3e-2):
     ok &= abs(cG / m2 - 1) < 10 * sig + 1e-3 and abs(cY / (m2 / 2) - 1) < 10 * sig + 1e-3
     ok &= abs(bol_num / bol_exact - 1) < 1e-5
 print("L6", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

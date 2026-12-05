@@ -1,0 +1,236 @@
+{
+  "file": {
+    "volume": "XII",
+    "base_path": "/workspace/scratch/15f915bf663f/bass_upgrade_20261205/intake_r166/native_dossier/volume_XII.tex",
+    "output_path": "/workspace/scratch/15f915bf663f/bass_upgrade_20261205/revised_dossier/Dossier_XII_Bianchi_Line_of_Sight.tex",
+    "base_sha256": "e8c57006f7af59cd31ebe2752bf93c532b594df37782b1f517840383fd6c5df1",
+    "after_sha256": "b3e58e34dbece7186f976326b60fd2afc3414bb707935f08dcdd68ea4a382f3a",
+    "changes": 28
+  },
+  "changes": [
+    {
+      "volume": "XII",
+      "reason": "State the clock domain and retain the normal-time H=0 limit of the earlier dossiers.",
+      "source": "Dossier I sections 1.6--1.7; Dossier IV sections 1.1 and 1.11",
+      "before": "$t$ is proper time of $u$ (the contract's e-fold clock $\\eta$ has $\\dd\\eta=H\\dd t$).",
+      "after": "$t$ is proper time of $u$ (the contract's e-fold clock $\\eta$ has $\\dd\\eta=H\\dd t$ on a segment with $H\\ne0$). The proper-time ray and optical-depth equations remain regular at $H=0$ when the geometry and matter are regular; the e-fold chart is not used through such a point.",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Correct the integrating-factor sign for optical depth measured backwards from the observer.",
+      "source": "XII equations xii:eq:duhamel and xii:eq:coll; direct differentiation",
+      "before": "so the integrating factor $e^{\\tau}$ gives",
+      "after": "with $\\tau'= -\\alpha$, so $\\frac{\\dd}{\\dd\\lambda}(e^{-\\tau}f)=e^{-\\tau}\\mathcal J$ and the integrating factor $e^{-\\tau}$ gives",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "The gain depends on the full angular field; Duhamel is a source identity, not an autonomous scalar closure.",
+      "source": "XII definition of Thomson redistribution",
+      "before": "The restricted equation is linear and first order in $f$,",
+      "after": "With the scattering gain supplied as a source, the restricted equation is first order in $f$,",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Limit the tilt-only collision statement to a fixed metric.",
+      "source": "XII geodesic equations; IX coupled tilted stress",
+      "before": "(i) Tilt enters only through $\\alpha$ and $\\mathcal S$, evaluated in the electron frame.",
+      "after": "(i) On a prescribed spacetime, changing the electron velocity enters through $\\alpha$ and $\\mathcal S$, evaluated in the electron frame.",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Connect the LoS identity to the all-rank source result in the same volume.",
+      "source": "XII section xii:sec:allrank; RKTE F11 readout versus closure",
+      "before": "It removes the need to evolve the high multipoles.",
+      "after": "It can replace direct evolution of the output multipoles once the source record is controlled. On an anisotropic background that record can contain all angular ranks; the line-of-sight identity does not by itself yield a closed low-rank dynamical system.",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Give an explicit conversion from the historical c=1 formulas to the final report physical-unit convention.",
+      "source": "RKTE--BHIF VI (6.11)--(6.15); F11 error protocol; XII own definitions and ray equations",
+      "before": "\\section{Summary}",
+      "after": "\\paragraph{Clock and dimensions.}\nThe equations retain the original $c=1$ convention. To restore units without ambiguity, interpret their $t$ as normal proper length $s=ct_n$, $H$ and $\\sigma$ as inverse lengths, $\\nu=n_e\\sigma_T$ as inverse length, and $\\vv$, $\\bb$ as physical velocities divided by $c$. Equations per proper second acquire a common factor $c$ on every right-hand transport, collision and source rate. Thus $\\dd\\eta=H\\dd s$, $\\tau=\\int\\nu\\gamma(1-\\vv\\cdot\\ee)\\dd s$ is dimensionless, and a flat Fourier phase is $c\\int k_{\\rm phys}(t_n)\\dd t_n$. A change to a tilted observer clock is a positive direction-dependent clock transformation of every term, not a change of opacity alone.\n\n\\section{Summary}",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Avoid confusing the equilibrium amplitude with the restored speed of light.",
+      "source": "XII boosted-equilibrium definition",
+      "before": "$J=c\\,D^4$",
+      "after": "$J=J_*\\,D^4$",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Keep the equilibrium proof consistent with the renamed amplitude.",
+      "source": "XII boosted equilibrium",
+      "before": "$D^{-4}J=c$ is isotropic, $G'[c]=c$, and $D^3c-\\gamma(1-\\vv\\cdot\\ee)c\\,D^4=D^3c-D^3c=0$.",
+      "after": "$D^{-4}J=J_*$ is isotropic, $G'[J_*]=J_*$, and $D^3J_*-\\gamma(1-\\vv\\cdot\\ee)J_*D^4=0$.",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Preserve the exact fixed-metric statement and include gravitational feedback.",
+      "source": "IX matter and gravitational source equations",
+      "before": "aberration $\\ee\\mapsto\\ee'$ and the factor $D^3$. It does not change the ray map. A tilted background\ntherefore changes the source and extinction records of a code, not its characteristics.",
+      "after": "aberration $\\ee\\mapsto\\ee'$ and the factor $D^3$. At fixed background metric it does not change the geometric ray map. In a self-consistent Einstein--Boltzmann solution, a change of tilted matter stress can change that metric and hence the characteristics; the geometric and collision updates must then both be propagated.",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Give the actual adjoint equation for nontrivial clock/mass/Gram and moving basis.",
+      "source": "RKTE--BHIF VI (6.11)--(6.15); F11 error protocol; XII own definitions and ray equations",
+      "before": "\\begin{proposition}[FLRW limit]",
+      "after": "\\begin{remark}[Gram, clock and adjoint]\nDefinition~\\ref{xii:def:radial} uses fixed orthonormal coefficients and the standard Hermitian pairing. If a discretization instead has $M_\\alpha(t)\\dot F+KF=g$, its output covector $q$ satisfies $\\dot q=K^\\dagger M_\\alpha^{-\\dagger}q$ backwards, with terminal covector given by the actual detector. The source pairing is $q^\\dagger M_\\alpha^{-1}g$. Equivalently $z=M_\\alpha^{-\\dagger}q$ obeys $-\\dd(M_\\alpha^\\dagger z)/\\dd t+K^\\dagger z=0$. A nontrivial physical Gram matrix belongs in the terminal detector and comparisons; it is not generally $M_\\alpha$. Under $F=S(t)b$, the operator contains $S^\\dagger M_\\alpha\\dot S$. These terms are required before applying an ordinary transpose adjoint (RKTE--BHIF (6.8)--(6.11), (11.99)--(11.109)).\n\\end{remark}\n\n\\begin{proposition}[FLRW limit]",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Correct the flat-FLRW phase for the declared normal proper-time clock.",
+      "source": "XII ray equation, k_i=q_i/A_i definition and xii:prop:flrw",
+      "before": "For flat FLRW with $\\boldsymbol k=k\\hat z$ and without extinction,\n$R_{\\ell0,00}(t)=\\sqrt{2\\ell+1}\\,(-i)^\\ell\\,j_\\ell\\big(k(t_o-t)\\big)$ in the normalization of $Y_{\\ell m}$;\nextinction multiplies by $e^{-\\tau}$.",
+      "after": "For flat FLRW with constant comoving wavevector $\\boldsymbol q=q\\hat z$, physical wavenumber $k_{\\rm phys}(t)=q/a(t)$, and without extinction,\n\\[ R_{\\ell0,00}(t)=\\sqrt{2\\ell+1}(-i)^\\ell j_\\ell(\\chi_q(t)),\\qquad \\chi_q(t)=\\int_t^{t_o} k_{\\rm phys}(r)\\,\\dd r=q(\\eta_{c,o}-\\eta_c), \\]\nwhere $\\dd\\eta_c=\\dd t/a$ is conformal length, distinct from the e-fold clock $\\eta$. Extinction multiplies by $e^{-\\tau}$. The argument is $k(t_o-t)$ only for constant physical $k$, or after using constant comoving $q$ with conformal time.",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Use the integrated physical wavenumber in the propagator proof.",
+      "source": "XII corrected FLRW phase",
+      "before": "$U(t_o,t)=\\exp(-ik(t_o-t)\\cos\\theta)$",
+      "after": "$U(t_o,t)=\\exp(-i\\chi_q(t)\\cos\\theta)$",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Describe what the existing numerical fixture actually checks.",
+      "source": "check_los_bianchi_I.py L1--L2(a)",
+      "before": "Status \\st{D}. L1--L2(a): $\\le1.8",
+      "after": "Status \\st{D}. L1--L2(a) checks the constant-$k$ fixture: $\\le1.8",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "State the missing convergence hypotheses and distinguish finite evaluator equality from continuum accuracy.",
+      "source": "RKTE F11 error protocol and COVSPIN norm-preserving truncation negative control",
+      "before": "truncated problem and converges to the Q value as $L$ grows.",
+      "after": "truncated problem. Convergence to the continuum characteristic value as $L$ grows requires a stable and consistent approximation on the declared domain, adequate source regularity, convergent quadrature, and a controlled omitted tail; equality of two finite evaluations alone does not establish it.",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Resolve the half-density sign by the stated harmonic definition rather than by an unlabeled path convention.",
+      "source": "XI equation xi:eq:Q",
+      "before": "For class B the ray side must carry the factor of the twist\n$\\Delta^{1/2}$ of Volume XI, Section~2;",
+      "after": "For class B, evaluate the harmonic of Volume XI at the actual ray endpoint: $Q_\\psi(g)=\\Delta(g)^{-1/2}\\langle\\pi(g)\\psi,u\\rangle$. A positive half power occurs only if the path is parameterized by the inverse group element, since $\\Delta(g^{-1})=\\Delta(g)^{-1}$. The ray and block evaluators must share this orientation;",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Limit ray-map reuse to the linearized common background where its proof applies.",
+      "source": "XII hierarchy and IX fully nonlinear geometry",
+      "before": "The characteristics $(\\xx,\\ee,\\Tr,g)(t;\\ee_o)$ depend on the background, the observation event and the\nelectron velocity field, not on the perturbation label:",
+      "after": "For linear perturbations about one prescribed background, the characteristics $(\\xx,\\ee,\\Tr,g)(t;\\ee_o)$ depend on that background, the observation event and the electron velocity field, not on the perturbation label:",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Do not reuse a fixed metric ray map for a different fully nonlinear realization.",
+      "source": "IX nonlinear observation equations",
+      "before": "observer serves every mode. \\st{D}",
+      "after": "observer serves every linear mode on that background. A nonlinear realization with a changed geometry requires its own geometric rays. \\st{D}",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Exclude trivial zero perturbations and symmetry cancellations from the all-rank statement.",
+      "source": "XII equation xii:eq:allrank",
+      "before": "$s$ has all ranks whenever $\\bar J$ has,",
+      "after": "For a generic nonzero shear perturbation, $s$ can have all ranks carried by $\\bar J$ and those coupled to them,",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Preserve native screen convention and distinguish d=4 from d=1 and antipodal exchange.",
+      "source": "THEORY_TRANSFER_REVIEW section 6; RKTE (6.13)--(6.15), COVSPIN controls",
+      "before": "Tests: LOS-P1",
+      "after": "The native BASS convention is $p_{+2}=Q+iU$, $p_{-2}=Q-iU$, with passive screen phases $p_s'=e^{-is\\psi}p_s$. In the final RKTE ordered-screen notation, $P_+=p_{-2}$ and $P_-=p_{+2}$; this label adapter is distinct from the propagation-to-arrival antipode and its helicity exchange. Signed $B$ and $EB$, not $BB$ alone, test the sign. The $D_o^4$ law here is bolometric; a temperature-weighted $d=1$ polarization control is a different observable and supplies no universal zero-$B$ condition for anisotropic propagation.\nTests: LOS-P1",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Correct the general-mean interpretation: second moment is not variance when the mean is nonzero.",
+      "source": "XII Taylor expansion and the uniform-temperature counterexample",
+      "before": "a temperature shift $\\langle\\Theta\\rangle+\\langle\\Theta^2\\rangle$ and a $y$-type distortion\n$y=\\langle\\Theta^2\\rangle/2$, while the bolometric mean is exactly $\\langle(1+\\Theta)^4\\rangle$.",
+      "after": "These are the $G$ and $Y$ template coefficients relative to the fixed reference $T_0$. After absorbing the mean temperature and its second-order Planck contribution into a fitted blackbody, the physical mixing distortion is\n\\[ y=\\tfrac12\\big(\\langle\\Theta^2\\rangle-\\langle\\Theta\\rangle^2\\big)+O(\\Theta^3). \\]\nFor the stated mean-zero L6 fixture this reduces to $\\langle\\Theta^2\\rangle/2$. A uniform temperature shift has zero mixing distortion. The bolometric mean is exactly $\\langle(1+\\Theta)^4\\rangle$.",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Align abstract with the corrected general-mean mixing result.",
+      "source": "XII corrected xii:prop:spec",
+      "before": "a $y$-type distortion $\\langle\\Theta^2\\rangle/2$ that only the",
+      "after": "a $y$-type distortion $\\operatorname{Var}(\\Theta)/2$ at second order that only the",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Align summary with the corrected mixing result.",
+      "source": "XII corrected xii:prop:spec",
+      "before": "Spectral limit of the bolometric LoS: $y=\\langle\\Theta^2\\rangle/2$",
+      "after": "Spectral limit of the bolometric LoS: $y=\\operatorname{Var}(\\Theta)/2+O(\\Theta^3)$",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Align status table with the corrected mixing result.",
+      "source": "XII corrected xii:prop:spec",
+      "before": "$y=\\langle\\Theta^2\\rangle/2$; bolometric exact",
+      "after": "$y=\\operatorname{Var}(\\Theta)/2+O(\\Theta^3)$; bolometric exact",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Make the abstract tilt claim share the same fixed-metric scope as the theorem.",
+      "source": "IX stress coupling and XII xii:rem:tilt",
+      "before": "through the scatterer-frame Thomson kernel and the direction-dependent extinction",
+      "after": "through the scatterer-frame Thomson kernel and the direction-dependent extinction on a prescribed metric",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Correct the abstract phase and restrict spherical Bessel functions to flat FLRW.",
+      "source": "XII corrected xii:prop:flrw",
+      "before": "subspace are generalized radial functions that reduce to $\\sqrt{2\\ell+1}(-i)^\\ell j_\\ell(k\\Delta t)$ in\nFLRW.",
+      "after": "subspace are generalized radial functions that reduce to $\\sqrt{2\\ell+1}(-i)^\\ell j_\\ell(\\int k_{\\rm phys}\\dd t)$ in flat FLRW.",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Distinguish observable covariance from unitarity of bolometric coefficient norms.",
+      "source": "RKTE F11 observer comparison protocol",
+      "before": "The LoS has no preferred frame.",
+      "after": "The invariant LoS has no preferred physical frame; coefficient norms and the $d=4$ angular representation need not be unitary under a boost.",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Record the revision date without relabelling historical checks.",
+      "source": "R166 base plus current edition provenance",
+      "before": "\\date{3 December 2026}",
+      "after": "\\date{3 December 2026; revised 5 December 2026}",
+      "occurrences": 1
+    },
+    {
+      "volume": "XII",
+      "reason": "Connect source conventions and distinguish historical checks from implementation acceptance.",
+      "source": "RKTE--BHIF editorial/bhif.tex; c04_F12.tex; F11_error_protocol.tex; editorial/covspin_controls.tex",
+      "before": "\\section*{References}",
+      "after": "\\section*{Current-edition source and evidence contract}\n\\addcontentsline{toc}{section}{Current-edition source and evidence contract}\nThis edition incorporates the RKTE--BHIF REVTeX synthesis of 5 December 2026, especially Section VI (pp.~9--12), the physical-measure and moving-basis derivations in Sections 11.8--11.18, the error protocol (pp.~88--90), and the COVSPIN controls (pp.~95--98). Its original round-specific numerical residuals are historical results from the named scripts, not new executions implied by this revision. Algebraic derivation, imported theorems, finite numerical checks and implementation acceptance remain distinct. The source base is BASS commit \\texttt{4d27a99516a4efb2f348742b874cd50907856e00}; the accompanying change log records the exact source and output hashes.\n\n\\section*{References}",
+      "occurrences": 1
+    }
+  ]
+}

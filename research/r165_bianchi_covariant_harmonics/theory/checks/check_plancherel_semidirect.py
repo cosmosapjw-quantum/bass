@@ -102,3 +102,5 @@ eorb = np.max(np.abs(horb / hV - 1))
 print(f"(c) orbit form tr(D^-1 exp(-s H_1)) against the p-picture for V: {eorb:.1e}")
 ok &= eorb < 1e-7
 print("H6", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

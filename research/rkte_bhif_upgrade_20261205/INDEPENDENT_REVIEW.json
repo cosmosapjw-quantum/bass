@@ -1,0 +1,112 @@
+{
+  "schema": "bass.independent.bounded-review.v1",
+  "date": "2026-12-05",
+  "reviewed_files": [
+    {
+      "path": "repo_docs/docs/full-boltzmann-contract.json",
+      "sha256": "b026d52758381f96603093b906b908767a1806656344d559c104ca9f23ac4d8e"
+    },
+    {
+      "path": "repo_docs/docs/FULL-BOLTZMANN-CONTRACT.md",
+      "sha256": "7d7bb543d6aa598c73917a3614862502bf1c91e54def3edd45bfef44f7ef11a2"
+    },
+    {
+      "path": "repo_docs/docs/RKTE-BHIF-INTEGRATION.md",
+      "sha256": "31322c0ef675ebea8d7fe13c52ff6f34168b357b97224f3e001663a9ba4fbce5"
+    },
+    {
+      "path": "repo_docs/docs/superpowers/specs/2026-12-02-full-boltzmann-completion-design.md",
+      "sha256": "1708d7abf8a7e737cb8da03dea884f0b48716b5f90e9f0ee651ed9de2a6115c5"
+    },
+    {
+      "path": "repo_docs/docs/superpowers/plans/2026-12-02-full-boltzmann-completion.md",
+      "sha256": "53d97471ef341d373f57a90520dd2b4ef850a34e3b2cd215c7efabb5d91d2a3d"
+    },
+    {
+      "path": "repo_docs/research/r162_full_boltzmann_completion/DAG.yaml",
+      "sha256": "fd374313153de2415d90353dfcc1d6a7947d4a43f37c20db2756fd0091bde6ad"
+    },
+    {
+      "path": "revised_dossier/Dossier_VIII_Perturbations_Harmonic_Analysis.tex",
+      "sha256": "493b456bb6a183f6956b0bf86dc0436be812ebae206a532f3aaad3ebd929a5a6"
+    },
+    {
+      "path": "revised_dossier/Dossier_IX_Fully_Nonlinear_1p3_R164.tex",
+      "sha256": "9de82f16e8772f792ec28cf273147d971b5c571babe6a3a5299782270fefa5ce"
+    },
+    {
+      "path": "intake_code/implementation/flat_streaming.rs",
+      "sha256": "a7923bf17788569d4b8aa51d6546689faaeb0181d870a6cf5ad727d0ec0a3c31"
+    },
+    {
+      "path": "intake_code/implementation/rkte_flat_streaming.rs",
+      "sha256": "035cb204ce5cf278d73203c3ba238e19bff399f48b884ee473b0de355b718637",
+      "initial_review_sha256": "23dabaca6e8151aa03f5154dfd1851e29d68b5da9079ddff5d8f83594ba9c08c",
+      "followup_scope": "Only the identified corrective change was re-read; no expanded review campaign."
+    },
+    {
+      "path": "intake_code/implementation/rkte_screen_view.inc.rs",
+      "sha256": "8028a1af2c4d07f8ef23d11b99588c4bbf085c51f5bd8702405ed673adbafe14"
+    },
+    {
+      "path": "intake_code/implementation/los.patch",
+      "sha256": "9e112d7a159ce5c94809f231d194f7d54dc24e6e6cc3b5b067adf82718b2733a"
+    }
+  ],
+  "protected_sections_equal": {
+    "tolerances": true,
+    "families.required": true,
+    "approximation_policy.forbidden": true,
+    "coverage": true,
+    "approval_boundary": true,
+    "external_dependencies": true,
+    "change_rules": true
+  },
+  "convention_difference": {
+    "structure_constants": {
+      "before": "C^c_ab = eps_abd n^dc + 2 delta^c_[a a_b]; Jacobi n^ab a_b = 0",
+      "after": "C^c_ab = eps_abd n^dc + a_a delta^c_b - a_b delta^c_a; Jacobi n^ab a_b = 0"
+    }
+  },
+  "convention_status": "One existing transcription error corrected to native code and dossier convention; no physical sign convention changed",
+  "dag": {
+    "ids_unchanged": true,
+    "count": 69,
+    "dependencies_unchanged": true,
+    "plan_ids_match": true,
+    "acyclic": true,
+    "null_keys_removed": true
+  },
+  "evidence_scope": "Direct document/code inspection, JSON/YAML structural comparisons and Python transcription fixture. Rust execution belongs to implementation agent. Dossier check execution is separately recorded in reviewed_checks/CHECK_RESULTS.json.",
+  "findings": [
+    {
+      "id": "R1",
+      "area": "contract structure-constant sign",
+      "status": "corrected and re-read",
+      "evidence": "STRUCTURE_CONSTANTS_SIGN_EVIDENCE.json"
+    },
+    {
+      "id": "R2",
+      "area": "Doppler ratio direction",
+      "status": "D_o and D_e explicitly defined; corrected and re-read"
+    },
+    {
+      "id": "R3",
+      "area": "optical-depth integrating factor",
+      "status": "taudot=-alpha and exp(-tau) corrected and re-read"
+    },
+    {
+      "id": "R4",
+      "area": "IX complete Jacobian vs polynomial proof",
+      "status": "corrected DP term; author confirmed; selected line verified below",
+      "verified_DP_in_polynomial_proof": true
+    },
+    {
+      "id": "R5",
+      "area": "new analytic-bound angular cap",
+      "status": "corrected and source re-read: no arbitrary L cap; checked arithmetic and bounded evaluation work use valid unitary fallback; eta_conf explicit",
+      "native_execution_status": "Run by implementation owner; this review does not claim a Rust execution."
+    }
+  ],
+  "review_disposition": "No remaining blocker in the bounded reviewed changes; whole FBC and broader research obligations retain their original states."
+}

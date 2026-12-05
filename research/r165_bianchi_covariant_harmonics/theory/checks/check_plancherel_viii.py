@@ -153,3 +153,5 @@ d = np.max(np.abs(fit_heat(ss, h1)[:2] - fit_heat(ss, h2)[:2]))
 print(f"(e) doubling all node counts changes (A0, A1) by {d:.1e}")
 ok &= d < 1e-6
 print("H5", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

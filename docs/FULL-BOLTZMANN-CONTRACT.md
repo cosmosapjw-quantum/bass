@@ -1,4 +1,6 @@
-# FULL-BOLTZMANN-CONTRACT v1.3 — completing the H and Q solver families
+# FULL-BOLTZMANN-CONTRACT v1.3.1 — completing the H and Q solver families
+
+Current revision: **1.3.1, 2026-12-05**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. Section 17 and `docs/RKTE-BHIF-INTEGRATION.md` clarify the existing tasks. Coverage, physical conventions, all tolerances and approval boundary remain unchanged. The structure-constant string is corrected to the explicit native expansion; its old transcription is retained in the JSON erratum.
 
 Status: `HANDOFF_DRAFT_NOT_IMPLEMENTED` · date 2026-12-02 · base commit `53f77b5d`
 (branch `research/r161-cloud-approxfree-dual-20261202`) · round R162 (cloud, documents only).
@@ -97,7 +99,7 @@ The JSON `conventions` block is the authority. In words:
 - time: e-fold eta, d eta = H dt, H = theta/3 of the normal congruence; Q's tau is the
   same clock;
 - collision rate nu = n_e sigma_T c / H per e-fold, n_e in the electron rest frame;
-- structure constants C^c_ab = eps_abd n^dc + 2 delta^c_[a a_b]; n_ab order
+- structure constants C^c_ab = eps_abd n^dc + a_a delta^c_b - a_b delta^c_a; n_ab order
   (n11, n22, n33, n12, n13, n23); rotation convention COMMUTATOR; eps_123 = +1;
 - sphere: theta from +z, phi from +x; outputs in complex Y_lm with the Condon-Shortley
   phase; Q may use real Y_lm internally with a documented map;
@@ -390,7 +392,7 @@ decision replaces item 1 of section 14 and needs approval to change.
    per sector and multipole, the indicators that support it and masks multipoles whose
    indicators fail (as for IND-MASK); a mask is a reported gap, not a band limit.
 3. Hierarchy order. L_max of H is raised while I_HQ > IND-HQ (difference with converged Q
-   over the quantities that reach observables, dossier IX eq. 16.1), I_L > IND-H, or
+   over the quantities that reach observables, dossier IX eq. 16.1), I_H > IND-H, or
    I_goal > IND-GOAL (adjoint-weighted truncation defect of the declared outputs, dossier
    X eq. 4.2), and lowered with hysteresis when all fall below their thresholds by a
    declared factor. L_max may vary in time and by block.
@@ -440,8 +442,8 @@ item, coverage row or approval-boundary entry.
    adjoint of the truncated hierarchy (XII (4.2)) compute the same functional and must agree
    (row LOS-HQ, invariant I11). The comparison of ModeRecords between H and Q (XM1) does not
    test the shared component, so LOS-HQ, SCI16 and XM2 do.
-   (e) RayMap. One family of characteristics per background run, observation event and
-   electron velocity field serves every perturbation label (XII Corollary 4.5). Its direction
+   (e) RayMap. One geometric family per prescribed background and observation event
+   serves every label; the attenuation record also depends on the electron history (XII Corollary 4.5). Its direction
    quadrature and time interpolation are a tracked discretization: AP-T16, indicator I_ray,
    key IND-RAY. Above the multipole where the direct quadrature is affordable, the high-l
    projection of dossier VIII section 7 (AP-T14, AP-T15) is the production route, with the
@@ -453,8 +455,8 @@ item, coverage row or approval-boundary entry.
    polarized tilted line of sight is status I in dossier XII (row LOS-P2). Class B needs the
    twist factor Delta^(1/2) on the ray side (status I, row LOS-B). Until these rows pass, the
    matching cells stay below SUPPORTED.
-   (h) Spectrum. Bolometric products are exact; a superposition of blackbodies carries a y-type
-   distortion <Theta^2>/2 that only Mode B represents (dossier XII Proposition 8.1). The
+   (h) Spectrum. Bolometric products are exact; a superposition of blackbodies carries a second-order y-type
+   distortion Var(Theta)/2 (equal to <Theta^2>/2 for the centered fixture) that only Mode B represents (dossier XII Proposition 8.1). The
    meaning of the reported temperature is put to the user (QUESTIONS Q16; key LOS-SPEC). Until
    the answer, products label their temperature column as bolometric,
    T_bol = T_cmb (J/J_0)^(1/4).
@@ -481,7 +483,7 @@ item, coverage row or approval-boundary entry.
    review of VG4) and asks the user whether to relax PERF2 or the scope. It never adds a GPU
    backend and never introduces a physics approximation (AP-F9).
 4. Theory sources. Dossier Volumes VIII-XII (`authority.theory` in the JSON). Gate updates:
-   B1.4, Plancherel constants derived (dossier XI Proposition 7.3; VIII Addendum A); H6.1 and
+   B1.4, universal-cover Plancherel density imported and metric Haar rescaling derived (revised XI Proposition 7.3; VIII Addendum A); H6.1 and
    Q9.1, the linearization about a tilted background is dossier IX sections 8.1-8.3 (R163
    proposal P1) and the collision part is dossier XII section 3, so these gates open where the
    implementer can map those variables to the engine variables and otherwise return
@@ -495,3 +497,30 @@ item, coverage row or approval-boundary entry.
 Effects on section 1: the S and C products of both families go through the shared line of
 sight with all-rank sources; on section 6: AP-T16 and the VigilODE routes; on section 8: I11
 and I12; on section 12: unchanged (the VigilODE pin rule waits for Q15).
+
+
+## 17. RKTE–BHIF integration (2026-12-05)
+
+`docs/RKTE-BHIF-INTEGRATION.md` and
+`research/rkte_bhif_upgrade_20261205/THEORY_TRANSFER_REQUIREMENTS.json`
+supply equations and scopes for the existing 69 tasks. No physical convention, forbidden
+item, family, tolerance or coverage status changes. The structure-constant prose and JSON
+are corrected to match the native code, with the original transcription preserved as an erratum.
+
+The angular core uses a fixed orthonormal local sphere. Spatial Gram,
+observer-clock mass and modular half-density terms belong to their declared
+consumer; do not add them again to the angular RHS. The native helicity convention
+is preserved by an explicit same-screen adapter. Boost controls state their weight.
+
+Angular I_H uses IND-H; bipolar I_L retains IND-L. Sampled band fractions are
+diagnostics. The flat source-free single-rank bound declares its mathematical
+domain, infinite-series remainder and floating evaluation status.
+
+Flat FLRW phase uses integral c dt/a, even with native e-fold evolution.
+Keep all source ranks, initial boundary and the time-dependent-mass adjoint.
+Prescribed-background geodesics are independent of electron tilt; attenuation is not.
+
+PARTIAL is diagnostic-only; GUARDED needs its actual predicate. Existing coverage
+is not relabelled. Dossier theorems, reference checks and product admission remain
+distinct. Missing optional executables are SKIP. This revision does not mark the
+complete FBC program implemented.

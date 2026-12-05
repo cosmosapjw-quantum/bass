@@ -1,0 +1,166 @@
+{
+  "schema": "bass.structure-constants-sign-evidence.v1",
+  "date": "2026-12-05",
+  "baseline": "4d27a99516a4efb2f348742b874cd50907856e00",
+  "evidence_status": [
+    "derived",
+    "source_inspected"
+  ],
+  "execution_scope": "Python evaluation of the explicit source terms; no Rust binary execution claimed by this reviewer",
+  "source": {
+    "path": "_rustcore/src/geom/group.rs",
+    "function": "structure_constants",
+    "sha256": "2cc050bad01c286c69e81971b362673a2385a0160ba892ad3683d9f8311c1ae3",
+    "observed_terms": [
+      "if k == j: s += a[i]",
+      "if k == i: s -= a[j]"
+    ],
+    "identity_to_R166": "This path is absent from the GitHub 1092dd41-to-4d27a995 changed-path list; compare_to_spin_c2f.json retained."
+  },
+  "dossier_equation": "VIII (C), label viii:eq:C: C^k_ij = epsilon_ijl N^lk + a_i delta^k_j - a_j delta^k_i",
+  "original_contract_text": "C^c_ab = eps_abd n^dc + 2 delta^c_[a a_b]; Jacobi n^ab a_b = 0",
+  "correct_explicit_text": "C^c_ab = eps_abd n^dc + a_a delta^c_b - a_b delta^c_a; Jacobi n^ab a_b = 0",
+  "input": {
+    "a": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "n": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "array_layout": "[upper k][lower i][lower j]"
+  },
+  "native_C": [
+    [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        0.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        -1.0,
+        0.0,
+        0.0
+      ]
+    ]
+  ],
+  "original_text_C_standard_antisym": [
+    [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    [
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0
+      ]
+    ]
+  ],
+  "distinguishing_component": {
+    "one_based": "C^2_12",
+    "zero_based": "C[1][0][1]",
+    "native": 1.0,
+    "original_text": -1.0
+  },
+  "native_modular_trace_chi_i": [
+    2.0,
+    0.0,
+    0.0
+  ],
+  "conclusion": "The old antisymmetrized text reverses the class-B a term. Correcting that text preserves the existing code/dossier convention and does not alter the physics kernel."
+}

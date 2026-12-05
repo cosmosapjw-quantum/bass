@@ -129,3 +129,5 @@ for label, ms, lam in [("principal nu=0.7 tau=0.3", 0.3 + np.arange(-20, 21), -0
     print(f"(b) {label}: algebra {worst_alg:.1e}, Casimir {worst_cas:.1e}, chains {worst_chain:.1e}")
 ok &= worst_alg < 1e-12 and worst_cas < 1e-10 and worst_chain < 1e-10
 print("H1", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

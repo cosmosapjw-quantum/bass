@@ -137,3 +137,5 @@ print(f"(b) Koszul drift -Gamma(e,e) vs -(a-(a.e)e) - e x (n e): {worst_b:.2e}")
 print(f"(b) Volume IX V = RKTE xi + Omega x e + connection drift: {worst_V:.2e}")
 ok = worst_a < 1e-12 and worst_div < 1e-12 and worst_b < 1e-13 and worst_V < 1e-13
 print("C1", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

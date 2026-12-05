@@ -175,3 +175,5 @@ okC = worst_symbol < 1e-10 and worst_order <= 1e-12 and gaps[(40, 1.0)] < gaps[(
 okD = max(dev) < 3.0 and all(abs(x - 1.6) < 0.08 for x in sep[1:])
 print("okA", okA, "okB", okB, "okC", okC, "okD", okD)
 print("C7", "PASS" if (okA and okB and okC and okD) else "FAIL")
+if not ((okA and okB and okC and okD)):
+    raise SystemExit(1)

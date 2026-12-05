@@ -99,3 +99,5 @@ for label, c in [("round", (1.0, 1.0, 1.0)), ("anisotropic", (0.8, 1.1, 1.5))]:
                 ok &= high > 1e-4
     print(f"    drift tangent to the sphere to {tang:.1e}")
 print("L4", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

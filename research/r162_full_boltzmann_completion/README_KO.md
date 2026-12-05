@@ -1,5 +1,7 @@
 # R162 요약 — full Boltzmann solver 완성 위임 패키지
 
+Current entry (2026-12-05): `PLAN-NEXT.md`, FBC **1.3.1**, and `docs/RKTE-BHIF-INTEGRATION.md`. Source R166 `4d27a99516a4efb2f348742b874cd50907856e00` plus bounded repairs. All 69 tasks and protected targets remain; this revision does not mark the full program implemented.
+
 R162 는 문서 라운드다 (코드 변경 없음). 기준 커밋 `53f77b5d`, 브랜치
 `research/r162-full-boltzmann-dag-20261202`.
 

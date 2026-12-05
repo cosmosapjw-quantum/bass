@@ -194,3 +194,5 @@ ok = (report["(a) off-rank content of A_lm (rel)"] < 1e-9
       and all(1.8 < report[f"(d) band |l-l'|={d}: eps=0.02, 0.04, ratio"][2] < 2.2 for d in (1, 2))
       and all(3.5 < report[f"(d) band |l-l'|={d}: eps=0.02, 0.04, ratio"][2] < 4.5 for d in (3, 4)))
 print("C6", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

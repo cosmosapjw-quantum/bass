@@ -1,5 +1,9 @@
 # bianchi-solver
 
+## 현재 연구·개발 기준 (2026-12-05)
+
+현재 코드 기준은 R166 `4d27a99516a4efb2f348742b874cd50907856e00`과 RKTE–BHIF 통합 수정이다. [현재 상태](STATE.md), [개발 진입점](PLAN-NEXT.md), [FBC 계약](docs/FULL-BOLTZMANN-CONTRACT.md), [이론–구현 연결](docs/RKTE-BHIF-INTEGRATION.md)을 먼저 읽는다. FBC 1.3.1의 69개 작업은 개발계획이며 전체 완성 선언이 아니다. 아래 설치·역사적 기하 설명은 해당 범위에서 유지한다.
+
 모든 Bianchi 유형(I–IX, class A/B, 예외형 VI\*₋₁/₉)과 tilted 모델의
 배경 우주론 solver. 지원 완료된 생산 경로는 `bianchi_rustcore`를 사용하고,
 Python/JAX + diffrax 구현은 명시적 오라클 또는 아직 이식되지 않은 경로로 유지한다.

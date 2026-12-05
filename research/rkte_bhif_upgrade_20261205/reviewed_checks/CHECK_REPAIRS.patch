@@ -1,0 +1,197 @@
+--- original/Dossier_X_checks/check_ix_block_spectrum.py
++++ reviewed/Dossier_X_checks/check_ix_block_spectrum.py
+@@ -175,3 +175,5 @@
+ okD = max(dev) < 3.0 and all(abs(x - 1.6) < 0.08 for x in sep[1:])
+ print("okA", okA, "okB", okB, "okC", okC, "okD", okD)
+ print("C7", "PASS" if (okA and okB and okC and okD) else "FAIL")
++if not ((okA and okB and okC and okD)):
++    raise SystemExit(1)
+--- original/Dossier_X_checks/check_observer_boost.py
++++ reviewed/Dossier_X_checks/check_observer_boost.py
+@@ -90,3 +90,5 @@
+       and all(abs(r[3] - 1) < 0.01 and abs(r[4] - 2) < 0.02 for r in rows)
+       and first < 5e-3)
+ print("C3", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_X_checks/check_positive_filters.py
++++ reviewed/Dossier_X_checks/check_positive_filters.py
+@@ -80,3 +80,5 @@
+     else:
+         ok &= v < 1e-10
+ print("C4", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_X_checks/check_rkte_moment_transport.py
++++ reviewed/Dossier_X_checks/check_rkte_moment_transport.py
+@@ -137,3 +137,5 @@
+ print(f"(b) Volume IX V = RKTE xi + Omega x e + connection drift: {worst_V:.2e}")
+ ok = worst_a < 1e-12 and worst_div < 1e-12 and worst_b < 1e-13 and worst_V < 1e-13
+ print("C1", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_X_checks/check_semidirect_bandwidth.py
++++ reviewed/Dossier_X_checks/check_semidirect_bandwidth.py
+@@ -112,3 +112,5 @@
+     troughs[i] < 0.5 * peaks[i] for i in range(3))
+ print("rate_ok", rate_ok, "unif_ok", unif_ok, "psd_ok", psd_ok, "side_ok", side_ok)
+ print("C5", "PASS" if (rate_ok and unif_ok and psd_ok and side_ok) else "FAIL")
++if not ((rate_ok and unif_ok and psd_ok and side_ok)):
++    raise SystemExit(1)
+--- original/Dossier_X_checks/check_spin_weighted_recoupling.py
++++ reviewed/Dossier_X_checks/check_spin_weighted_recoupling.py
+@@ -202,3 +202,5 @@
+     print(f"{k_:48s} {v_:.2e}")
+     ok &= v_ < 1e-10
+ print("C2", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_X_checks/check_su2_sky_projection.py
++++ reviewed/Dossier_X_checks/check_su2_sky_projection.py
+@@ -194,3 +194,5 @@
+       and all(1.8 < report[f"(d) band |l-l'|={d}: eps=0.02, 0.04, ratio"][2] < 2.2 for d in (1, 2))
+       and all(3.5 < report[f"(d) band |l-l'|={d}: eps=0.02, 0.04, ratio"][2] < 4.5 for d in (3, 4)))
+ print("C6", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XI_checks/check_block_streaming.py
++++ reviewed/Dossier_XI_checks/check_block_streaming.py
+@@ -183,3 +183,5 @@
+ ok &= np.max(imp_big[:2]) < 1e-10 and np.all(imp_big[2:4] > 1e-3) and np.all((ratio > 1.6) & (ratio < 3.5)) \
+     and 1.6 < bratio < 2.5
+ print("H3", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XI_checks/check_certified_traces.py
++++ reviewed/Dossier_XI_checks/check_certified_traces.py
+@@ -146,3 +146,5 @@
+     ok &= good
+ ok &= (hi_all[6] - lo_all[6]) > (hi_all[10] - lo_all[10]) and (hi_all[16] - lo_all[16]) / exact < 1e-10
+ print("H7", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XI_checks/check_harmonic_equation.py
++++ reviewed/Dossier_XI_checks/check_harmonic_equation.py
+@@ -129,3 +129,5 @@
+     print(f"(b) {label}: algebra {worst_alg:.1e}, Casimir {worst_cas:.1e}, chains {worst_chain:.1e}")
+ ok &= worst_alg < 1e-12 and worst_cas < 1e-10 and worst_chain < 1e-10
+ print("H1", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XI_checks/check_isotropic_sky_projection.py
++++ reviewed/Dossier_XI_checks/check_isotropic_sky_projection.py
+@@ -230,3 +230,5 @@
+       f"eps = 0.1: {dev[0.1]:.3e}; eps = 0.05: {dev[0.05]:.3e}; ratio {dev[0.1] / dev[0.05]:.3f}")
+ ok &= dev[0.0] < 1e-7 and dev[0.05] > 1e-4 and 1.6 < dev[0.1] / dev[0.05] < 2.5
+ print("H9", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XI_checks/check_plancherel_ix.py
++++ reviewed/Dossier_XI_checks/check_plancherel_ix.py
+@@ -65,3 +65,5 @@
+ print(f"(c) SU(2)/SO(3) heat traces at s <= {ss.max():.3f}: max ratio - 1 = {d:.1e}; at s = 2, 4: {dbig}")
+ ok &= d < 1e-12 and np.min(dbig) > 1e-3
+ print("H4", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XI_checks/check_plancherel_semidirect.py
++++ reviewed/Dossier_XI_checks/check_plancherel_semidirect.py
+@@ -102,3 +102,5 @@
+ print(f"(c) orbit form tr(D^-1 exp(-s H_1)) against the p-picture for V: {eorb:.1e}")
+ ok &= eorb < 1e-7
+ print("H6", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XI_checks/check_plancherel_viii.py
++++ reviewed/Dossier_XI_checks/check_plancherel_viii.py
+@@ -153,3 +153,5 @@
+ print(f"(e) doubling all node counts changes (A0, A1) by {d:.1e}")
+ ok &= d < 1e-6
+ print("H5", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XI_checks/check_tensor_harmonics.py
++++ reviewed/Dossier_XI_checks/check_tensor_harmonics.py
+@@ -143,3 +143,5 @@
+     ok &= max(r["P1"], r["P2"], r["sym"], r["P3"]) < 1e-9 and sa["twisted"] < 1e-10 \
+         and sa["untwisted"] > 1e-3 and bound > 0
+ print("H2", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XI_checks/check_vih_strip.py
++++ reviewed/Dossier_XI_checks/check_vih_strip.py
+@@ -100,3 +100,5 @@
+           f"local strip pi/(2|l|) = {pred:.4f} ({100 * (rate / pred - 1):+.1f} %)")
+     ok &= abs(rate / pred - 1) < 0.06
+ print("H8", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XII_checks/check_ix_block_rays.py
++++ reviewed/Dossier_XII_checks/check_ix_block_rays.py
+@@ -99,3 +99,5 @@
+                 ok &= high > 1e-4
+     print(f"    drift tangent to the sphere to {tang:.1e}")
+ print("L4", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XII_checks/check_los_bianchi_I.py
++++ reviewed/Dossier_XII_checks/check_los_bianchi_I.py
+@@ -246,6 +246,8 @@
+     ok &= res_eq < 1e-10 and errQt < 1e-8 and errHt < 1e-8 and shift > 1e-2
+     print(f"time {time.time() - t_start:.1f} s")
+     print("L1-L2", "PASS" if ok else "FAIL")
++    if not (ok):
++        raise SystemExit(1)
+ 
+ 
+ if __name__ == "__main__":
+--- original/Dossier_XII_checks/check_observer_boost.py
++++ reviewed/Dossier_XII_checks/check_observer_boost.py
+@@ -80,3 +80,5 @@
+     else:
+         ok &= angle > 1.0
+ print("L3", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XII_checks/check_spectral_superposition.py
++++ reviewed/Dossier_XII_checks/check_spectral_superposition.py
+@@ -39,3 +39,5 @@
+     ok &= abs(cG / m2 - 1) < 10 * sig + 1e-3 and abs(cY / (m2 / 2) - 1) < 10 * sig + 1e-3
+     ok &= abs(bol_num / bol_exact - 1) < 1e-5
+ print("L6", "PASS" if ok else "FAIL")
++if not (ok):
++    raise SystemExit(1)
+--- original/Dossier_XII_checks/check_vigil_twin.py
++++ reviewed/Dossier_XII_checks/check_vigil_twin.py
+@@ -156,6 +156,8 @@
+         json.dump(record, fh, indent=1, default=float)
+     print(f"(d) provenance written to vigil_twin_stats.json (route {st['route']}; Jacobians {st['jacobian']}, {stt['jacobian']})")
+     print("V1", "PASS" if ok else "FAIL")
++    if not (ok):
++        raise SystemExit(1)
+ 
+ 
+ if __name__ == "__main__":
+--- original/Dossier_XII_checks/r166_common.py
++++ reviewed/Dossier_XII_checks/r166_common.py
+@@ -18,7 +18,19 @@
+ from numpy.polynomial.legendre import leggauss
+ 
+ _HERE = os.path.dirname(os.path.abspath(__file__))
+-sys.path.insert(0, os.path.join(_HERE, "..", "..", "..", "r165_bianchi_covariant_harmonics", "theory", "checks"))
++# The Dropbox dossier bundle stores the XI and XII checks as siblings; the
++# original research checkout stores R165 under its own theory/checks tree.
++# Resolve an explicit bundled source rather than relying on the caller's cwd.
++_R165_CANDIDATES = (
++    os.path.join(_HERE, "..", "Dossier_XI_checks"),
++    os.path.join(_HERE, "..", "..", "..", "r165_bianchi_covariant_harmonics", "theory", "checks"),
++)
++_R165_DIR = next((os.path.abspath(path) for path in _R165_CANDIDATES
++                  if os.path.isfile(os.path.join(path, "r165_common.py"))), None)
++if _R165_DIR is None:
++    raise ImportError("r165_common.py is required in sibling Dossier_XI_checks "
++                      "or the original R165 theory/checks directory")
++sys.path.insert(0, _R165_DIR)
+ from r165_common import C_milnor, C_semidirect, gl, koszul, spin_matrices  # noqa: E402,F401
+ 
+ 
