@@ -13,3 +13,7 @@ VigilODE 2b479928d24ef4cff9a3bb325191af7ab9140618, crates/vigilode/src/selection
 ## R3. Finite problem
 
 Let $x'=A(t)x+q(t)$ on a compact interval of future-directed time. The matrix $A$ and source $q$ are continuous, and $G(t)$ is a continuously differentiable positive-definite Hermitian form, with a uniformly positive smallest eigenvalue. Complex signed multipoles are allowed. Time is expressed in a consistent clock unit; $A$ has inverse-clock units, $G$ supplies the chosen squared state norm. The result applies to thermal or collision units after converting time and rate together. Reconstruction $z$ is continuous and piecewise differentiable. Define $e=z-x$ and $r=z'-Az-q$. Absolute error is measured as $u=(e^*Ge)^{1/2}$. Reconstructed jumps require explicit jump impulses.
+
+## R4. Two independent scales
+
+For $A=-\nu I+K$ with $K^*G+GK=0$ and fixed $G$, the norm amplifies exactly by $e^{-\nu t}$ however rapidly $K$ rotates the phase. A small stability region can still make an explicit integrator expensive. For the triangular matrix $A=[[-1,4],[0,-1]]$ and $G=I$, all eigenvalues are -1 but the largest symmetric-part eigenvalue is +1. In the direction $(1,1)/\sqrt{2}$ the instantaneous norm growth is +1. The defect amplifier below and the stiffness/work observations carry different information. A numerical method switch must keep state, forcing, clock, rank and angular boundary fixed.
