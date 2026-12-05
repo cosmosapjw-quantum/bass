@@ -123,7 +123,8 @@ impl LieHierarchy {
             // Potential modes that vanish contribute nothing (skipping them leaves the
             // summation order of the others unchanged).
             let zero = C64::new(0.0, 0.0);
-            let live: [bool; POTENTIAL_MODES] = std::array::from_fn(|k| cg[k] != zero || cgrad[k] != zero || cj[k] != zero);
+            let live: [bool; POTENTIAL_MODES] =
+                std::array::from_fn(|k| cg[k] != zero || cgrad[k] != zero || cj[k] != zero);
             let src = &state[slot];
             let dst = &mut out[slot];
             dst.iter_mut().for_each(|v| *v = zero);
@@ -305,8 +306,9 @@ impl LieHierarchy {
             let v = |t: &[f64; 3]| t.iter().map(|x| x * x).sum::<f64>().sqrt();
             f(&d.shear) + f(&d.n) + v(&d.a) + v(&d.rotation)
         };
+        // The accepted Mellin carrier can be signed; a norm bound uses its magnitude.
         let bound =
-            dt.abs() * (self.lmax as f64 + 2.0 + self.carrier) * norm(left).max(norm(right));
+            dt.abs() * (self.lmax as f64 + 2.0 + self.carrier.abs()) * norm(left).max(norm(right));
         if !bound.is_finite() || bound > 1e7 {
             return Err("streaming interval requires subdivision of its history".into());
         }
