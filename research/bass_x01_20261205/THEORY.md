@@ -17,3 +17,11 @@ Let $x'=A(t)x+q(t)$ on a compact interval of future-directed time. The matrix $A
 ## R4. Two independent scales
 
 For $A=-\nu I+K$ with $K^*G+GK=0$ and fixed $G$, the norm amplifies exactly by $e^{-\nu t}$ however rapidly $K$ rotates the phase. A small stability region can still make an explicit integrator expensive. For the triangular matrix $A=[[-1,4],[0,-1]]$ and $G=I$, all eigenvalues are -1 but the largest symmetric-part eigenvalue is +1. In the direction $(1,1)/\sqrt{2}$ the instantaneous norm growth is +1. The defect amplifier below and the stiffness/work observations carry different information. A numerical method switch must keep state, forcing, clock, rank and angular boundary fixed.
+
+## R5. Energy identity and bound
+
+Set $B=G'+A^*G+GA$, $\mu=\tfrac12\lambda_{\max}(G^{-1/2}BG^{-1/2})$. Then $(u^2)'=e^*Be+2\operatorname{Re}(e^*Gr)\le 2\mu u^2+2u\|r\|_G$. Divide at $u>0$. At zero the upper right norm derivative is at most $\|r\|_G$ by the error equation. Multiplication by $\exp(-\int_a^t\mu)$ and integration gives
+
+$$u(b)\le e^{\int_a^b\mu}u(a)+\int_a^b e^{\int_s^b\mu}\|r(s)\|_{G(s)}\,ds.$$
+
+For a jump add $e^{\int_{t_j}^b\mu}\|z(t_j^+)-z(t_j^-)\|_{G(t_j)}$ for each restart. A continuous checkpoint incurs no jump term. $G'$ is required even for conserved physical amplitudes represented in time-dependent components.
