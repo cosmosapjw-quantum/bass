@@ -80,3 +80,5 @@ for k, v in report.items():
     else:
         ok &= v < 1e-10
 print("C4", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

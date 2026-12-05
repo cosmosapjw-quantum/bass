@@ -1,5 +1,7 @@
 # R162 — Full Boltzmann Completion (FBC): delegation package
 
+Current entry (2026-12-05): `PLAN-NEXT.md`, FBC **1.3.1**, and `docs/RKTE-BHIF-INTEGRATION.md`. Source R166 `4d27a99516a4efb2f348742b874cd50907856e00` plus bounded repairs. All 69 tasks and protected targets remain; this revision does not mark the full program implemented.
+
 Round R162 (cloud, 2026-12-02) writes the contract, DAG, specification, plan and
 subagent-driven development protocol that let a local coding agent complete both BASS
 solver families — H (hierarchy decomposition) and Q (direction grid, no decomposition) —

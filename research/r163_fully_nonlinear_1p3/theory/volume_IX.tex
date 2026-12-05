@@ -2,6 +2,7 @@
 \usepackage[a4paper,margin=2.4cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
 \usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
 \numberwithin{equation}{section}
 \newtheorem{proposition}{Proposition}[section]
 \newtheorem{lemma}[proposition]{Lemma}
@@ -28,7 +29,8 @@
 \large Fully nonlinear inhomogeneous Einstein--Boltzmann dynamics in the normal\\
 orthonormal frame: PSTF hierarchy, Bianchi $\Delta$-form and the route to implementation}
 \author{BASS research round R163}
-\date{2 December 2026}
+\date{2 December 2026; revised 5 December 2026}
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 
@@ -79,6 +81,8 @@ equations; Volume I's $\kappa_G$ is restored by $(\mu,q,p,\pi)\to\kappa_G(\mu,q,
 matter sources geometry. Then $H,\sigma,a,n,\ud,\Omega$ have dimension $L^{-1}$ and $\mu,p,q,\pi$
 have dimension $L^{-2}$. The symbol $\sigma^2$ means $\tfrac12\sigma_{\alpha\beta}\sigma_{\alpha\beta}$.
 
+The normal clock is a length clock: $N\dd t=\dd s=c\dd t_n$, and the velocities in $u=\Gamma(n+\vv)$ are dimensionless physical velocities divided by $c$. The normal slices define the spatial domain even when the matter or the detector is tilted. General vorticity of a tilted observer does not turn its non-integrable rest distribution into a spatial Fourier domain.
+
 The commutation functions follow Volume I and (C) of Volume VIII:
 $[e_\alpha,e_\beta]=(a_\alpha\delta_{\beta\gamma}-a_\beta\delta_{\alpha\gamma}
 +\epsilon_{\alpha\beta\delta}n_{\delta\gamma})e_\gamma$, $n=n^T$. The triad rotation $\Omega$
@@ -105,8 +109,7 @@ $\Delta=U-\bar U$ with the derivative of the evolution map at $\bar U$; $n$-th o
 expands $\Delta=\sum_{m\le n}\epsilon^m\Delta_m$ and drops $O(\epsilon^{n+1})$. In this volume
 \emph{fully nonlinear} means that $\Delta$ is evolved by the exact difference equation, with
 every product of perturbations kept and no expansion parameter. Section~\ref{ix:sec:delta}
-shows that the exact difference equation has a short closed form, so ``all orders'' costs one
-bilinear evaluation per step.
+shows that the geometric and collisionless-radiation difference has a short quadratic form. The additional matter recovery and collision remainder are evaluated exactly as separate, generally non-polynomial maps; their cost is not reduced to one bilinear evaluation.
 
 Two kinds of truncation remain and are not perturbative: the discretization of space, time,
 direction and energy (multipole order $L_{\max}$, direction grid, spatial resolution), each with a
@@ -268,8 +271,9 @@ evolution of $K_{\alpha\beta}=\Gamma^0{}_{\alpha\beta}$ ($1.3\times10^{-41}$). \
 The total projections are sums over components $s$: photons $\gamma$, massless neutrinos $\nu$,
 baryons $b$, cold dark matter $c$, and $\Lambda$. Each component obeys (\ref{ix:eq:energy}) and
 (\ref{ix:eq:mom}) with an exchange source $(G^0_s,G_{s,\alpha})$ added on the right,
-$\sum_sG_s=0$. Only Thomson scattering exchanges energy and momentum between photons and
-baryons; its $L=0,1$ moments give $G_\gamma=-G_b$ (Section~\ref{ix:sec:thomson}).
+$\sum_sG_s=0$. In the cold-elastic Thomson network assumed in this volume, Thomson scattering supplies the photon--baryon exchange; its $L=0,1$ moments give $G_\gamma=-G_b$ (Section~\ref{ix:sec:thomson}).
+
+Each physical exchange leg is entered once, in a common normal clock and physical measure. A prescribed electron bath supplies an external source until its opposite matter/field stress and evolution are actually included. Total Ward balance alone does not detect a balanced pair counted twice; record the individual exchange identities and amounts as well as their sum (RKTE--BHIF (6.10)--(6.12)).
 
 \subsection{Tilted perfect fluids}
 A perfect fluid with rest-frame density $\rho$, pressure $P$ and four-velocity
@@ -352,8 +356,7 @@ parts in $E$,
 For Thomson scattering, elastic and energy independent in the electron rest frame, $C_k$ is a
 functional of $F_k$ alone for every $k$, through the $D^k$ transformation of Volume II
 (2.40)--(2.44) \st{R}. The pair $k=3$ (number) and $k=4$ (energy) is evolved; beyond linear order
-their ratio carries the leading Compton-$y$-type spectral distortion, while a full spectrum
-needs the energy-resolved $F$ \st{I}.
+their ratio can diagnose a leading $y$-type departure only after a spectral ansatz and reference temperature are specified. Two moments do not uniquely reconstruct a general distortion. The mean-zero temperature-mixture fixture of Volume XII gives $y=\operatorname{Var}(\Theta)/2+O(\Theta^3)$; a full spectrum needs energy-resolved $F$ \st{I}.
 
 Write $F_k=\tfrac12I_kS+P_k$ with $S=\mathbf 1-\ee\ee^T$ the screen projector and $P_k$ the
 trace-free screen part. Because $V\cdot\nabla_SS=[G,S]$, the intensity separates:
@@ -496,9 +499,9 @@ Then, exactly,
 \partial_t\Delta=\bar N\big[\cJ_{\bar U}\Delta+\cQ(\Delta,\Delta)+\cR_{\bar U}(\Delta)\big],
 \label{ix:eq:delta}
 \end{equation}
-where $\cJ_{\bar U}=\partial\cP/\partial U|_{\bar U}$ is the linear perturbation operator, $\cQ$ is the
-quadratic part of $\cP$ (independent of $\bar U$), and $\cR_{\bar U}=O(|\Delta|^2)$ collects the
-Taylor remainder of the algebraic matter and collision maps, evaluated exactly. For geometry
+Write the complete right-hand side before multiplication by $\bar N$ as $\mathcal F=\cP+\mathcal A$, where $\cP$ is the stated degree-two subsystem and $\mathcal A$ collects non-polynomial matter and collision maps. Then $\cJ_{\bar U}=D\mathcal F|_{\bar U}$ is the full linear perturbation operator, $\cQ$ is the quadratic part of $\cP$, and
+\[ \cR_{\bar U}(\Delta)=\mathcal A(\bar U+\Delta)-\mathcal A(\bar U)-D\mathcal A|_{\bar U}\Delta=O(|\Delta|^2) \]
+is evaluated exactly. In particular, the linearized collision and matter terms belong in $\cJ$, not in a remainder advertised as quadratic. For geometry
 and collisionless radiation $\cR=0$. The frame perturbation obeys, with
 $M=H\mathbf 1+\sigma+[\Omega]$ and $[\Omega]_{\alpha\beta}=\epsilon_{\alpha\beta\gamma}\Omega_\gamma$,
 \begin{equation}
@@ -507,8 +510,8 @@ $M=H\mathbf 1+\sigma+[\Omega]$ and $[\Omega]_{\alpha\beta}=\epsilon_{\alpha\beta
 \st{D}
 \end{proposition}
 \begin{proof}
-A polynomial of degree two has $\cP(\bar U+\Delta)=\cP(\bar U)+\cJ_{\bar U}\Delta+\cQ(\Delta,\Delta)$
-with no further terms, and $\bar N\cP(\bar U)=\partial_t\bar U$. Background scalars have zero frame
+A polynomial of degree two has $\cP(\bar U+\Delta)=\cP(\bar U)+D\cP|_{\bar U}\Delta+\cQ(\Delta,\Delta)$
+with no further polynomial terms. Expanding $\mathcal A$ into its constant, linear and exact remainder gives (\ref{ix:eq:delta}), with $\bar N\mathcal F(\bar U)=\partial_t\bar U$. Background scalars have zero frame
 derivatives, $\bar e_\alpha(\bar X)=0$. For (\ref{ix:eq:hdot}) insert $E=(\mathbf 1+h)\bar E$ into
 (\ref{ix:eq:Edot}) for both $E$ and $\bar E$.
 \end{proof}
@@ -526,7 +529,7 @@ needed for a proof \st{O}). Direct time stepping of (\ref{ix:eq:delta}) is the s
 Hubble normalization. The code works in e-fold time and Hubble-normalized variables. Dividing
 by the local, inhomogeneous $H$ makes the system rational (the scale-invariant variables of
 Uggla, van Elst, Wainwright and Ellis \st{R}). Dividing by the background $\bar H(t)$ keeps it
-polynomial, because $\bar H$ is a prescribed function of time. On constant-mean-curvature slices
+polynomial in the retained polynomial sector, because $\bar H$ is a prescribed function of time, provided $\bar H\ne0$ on the interval. At a regular turnaround the unnormalized normal-length equations must be used; the e-fold/Hubble chart degeneracy alone is not a failure of the physical solution or of a CMC lapse operator with a positive coercivity margin. On constant-mean-curvature slices
 (Section~\ref{ix:sec:gauge}) the two normalizations coincide. \st{D}
 
 Spectral form. In the exact bases of Volume VIII the operator $\cJ_{\bar U}$ acts within
@@ -582,7 +585,7 @@ $-3\,\dd\bar H/\dd t=\bar N\bar V$. The second expression for $V$ uses (\ref{ix:
 ${}^3\!\bar R=-6\bar a^2-\tr\bar n^2+\tfrac12(\tr\bar n)^2$, which is non-positive for every type
 except IX (for $n=\nu\mathbf 1$ it equals $\tfrac32\nu^2$); with $\mu+p\ge0$, $\bar V\ge0$ away from IX.
 The solver monitors $I_{\rm CMC}=\min V/\max V$ and the condition number of the discrete operator,
-and falls back to the fixed lapse for a step where invertibility fails \st{I}.
+and stops the CMC route if the declared elliptic solvability or positive-lapse condition fails. The fixed-lapse twin is a separately declared calculation with matched physical data, not an unrecorded one-step change of gauge \st{I}.
 
 \emph{Power counting.} Linearizing, $(-D^2+\bar V)\Delta N=-\bar N\Delta V$. For a departure of
 wavenumber $\kappa\gg\bar V^{1/2}$, $\Delta N\simeq-\bar N\Delta V/\kappa^2$ and $|\ud|\simeq|\Delta V|/\kappa$:
@@ -590,15 +593,12 @@ the lapse perturbation is suppressed by $\kappa^{-2}$ and the acceleration by $\
 The CMC slicing behaves at subhorizon scales like a Newtonian slicing, and the frame
 quantities stay of the order of the potentials.
 
-\emph{Residual freedom.} On a compact domain with $V>0$ the CMC slice of given mean curvature is
-unique \st{R*}; no time gauge remains. With zero shift the remaining freedom is the initial triad
-orientation and the initial spatial coordinates.
+\emph{Residual freedom.} On a fixed compact slice, with the stated boundary conditions and $V>0$, the elliptic lapse solution is unique. Fixing the history $\bar H(t)$ and lapse normalization fixes that local time parameter. This does not prove global existence or uniqueness of a CMC foliation or of all embeddings with the same mean curvature; those require additional geometric hypotheses. Initial triad orientation and spatial coordinate choices remain.
 
 \emph{Homogeneity.} $\bar H$ depends on $t$ alone for every Bianchi background, tilted or not, so
 the CMC slicing of the perturbed spacetime reduces to the homogeneous slicing of the background
 \st{D}. On CMC slices the local and background Hubble normalizations coincide
-(Section~\ref{ix:sec:delta}). With the elliptic lapse, $N\cP(U)$ in (\ref{ix:eq:poly}) becomes cubic
-in $(U,\Delta N)$.
+(Section~\ref{ix:sec:delta}). Before eliminating the lapse, the expanded geometric equations contain terms of degree at most three in the state and the lapse and its required spatial derivatives. After solving the elliptic equation, $N=N[U]$ is a nonlocal state-dependent functional; the reduced evolution is not the fixed-gauge quadratic polynomial.
 
 \subsection{Triad rotation and shift}
 We take $\Omega=\bar\Omega(t)$, the rotation of the background frame of Volume I (zero for class A
@@ -613,8 +613,7 @@ derivative term, because the field equations are coordinate free \st{I}.
 \label{ix:sec:reduce}
 
 \begin{proposition}[homogeneous reduction]\label{ix:prop:homog}
-If $E=\bar E$ and all scalars and multipoles are spatially constant on one slice, then
-$\Delta\equiv0$ for all time, and (\ref{ix:eq:gauss})--(\ref{ix:eq:codazzi}),
+If all initial state components, including matter and multipoles, equal those of $\bar U$, with the same gauge and boundary data, then $\Delta\equiv0$ on the common uniqueness interval, and (\ref{ix:eq:gauss})--(\ref{ix:eq:codazzi}),
 (\ref{ix:eq:ray})--(\ref{ix:eq:mom}) and (\ref{ix:eq:RV})--(\ref{ix:eq:Fk}) reduce to Volume I
 (1.1)--(1.7) and Volume II (2.25)--(2.27). The spatial Jacobi constraint (\ref{ix:eq:jacobi})
 reduces to $na=0$. \st{D}
@@ -626,6 +625,8 @@ left-invariant frame by the definition of the structure constants; (\ref{ix:eq:j
 $-2a_\beta n_{\beta\alpha}=0$.
 \end{proof}
 
+Spatially homogeneous data with different values instead generate a different homogeneous solution; their departure from the selected reference need not vanish.
+
 \emph{Linear reduction.} Setting $\cQ=\cR=0$ in (\ref{ix:eq:delta}) gives linear theory on the
 Bianchi background in normal-frame variables and the chosen slicing. It carries the physics of
 R160 (D2--D6) and Volume VIII in another gauge and other variables; the dictionary is the
@@ -635,12 +636,9 @@ linearized change of slicing and frame, task NL4, not written here \st{O}.
 \begin{enumerate}
 \item \emph{Linearized equations with $\bar q\ne0$ on the homogeneous slicing.} They are
 $\cJ_{\bar U}$ at a tilted Bianchi solution, obtained by differentiating the polynomial
-(\ref{ix:eq:poly}) and the matter maps of Section~\ref{ix:sec:matter}. Nothing remains to be derived
-by hand: a symbolic generator produces them from the same source as the nonlinear right-hand
-side, and VN4 checks them \st{D} (structure).
+(\ref{ix:eq:poly}) and the matter maps of Section~\ref{ix:sec:matter}. The derivative defines a reproducible generation route, including the non-polynomial matter/collision derivative in the corrected $\cJ$. Generation, the gauge/variable dictionary and the VN4 comparison are separate implementation obligations; the structural definition is \st{D}.
 \item \emph{A gauge on that slicing.} CMC slicing (Proposition~\ref{ix:prop:cmc}) is homogeneous
-for every tilted background, leaves no time gauge on compact domains with $V>0$, and its
-pure-gauge test is VN8 \st{D} for (\ref{ix:eq:cmc}), \st{I} for uniqueness.
+for every tilted background and, on a fixed slice with the stated positivity and boundary conditions, fixes the lapse for the chosen $\bar H(t)$. Its pure-gauge test is VN8 \st{D} for (\ref{ix:eq:cmc}); global foliation existence/uniqueness is a separate condition.
 \item \emph{Constraint-satisfying initial data.} Section~\ref{ix:sec:data}.
 \end{enumerate}
 The theory gate of FBC tasks H6.1 and Q9.1 can therefore be re-scoped to ``linearize the
@@ -706,16 +704,13 @@ slicing $\ud=e(\ln N)$ is one derivative smoother than the state, through the el
 \label{ix:sec:domains}
 
 Compact quotients by a lattice of the Bianchi group exist for I (tori), II (nilmanifolds),
-VI$_0$ and VII$_0$ (torus bundles over the circle) and IX ($S^3$, lens spaces, prism manifolds)
-(Koike, Tanimoto and Hosoya) \st{R}. With the Bianchi group they do not exist for VIII or for class
-B (III, IV, V, VI$_h$, VII$_h$) (Koike, Tanimoto and Hosoya; Ashtekar and Samuel) \st{R}
-(wrong for VIII; corrected in Addendum~\ref{ix:sec:addB}). Class B
+VI$_0$ and VII$_0$ (torus bundles over the circle), VIII (lifts of cocompact Fuchsian quotients), and IX ($S^3$, lens spaces, prism manifolds) \st{R}; see Addendum~\ref{ix:sec:addB} for the VIII construction and its correction of the original R163 text. A non-unimodular class-B group itself has no lattice of finite covolume. Class B
 metrics compactify only when the isometry group is larger, and compact V and VII$_h$ models are
 exactly isotropic (Barrow and Kodama) \st{R}.
 
-For I, II, VI$_0$, VII$_0$ and IX the domain is a twisted-periodic fundamental domain; the
+For I, II, VI$_0$, VII$_0$, VIII and IX a suitable twisted-periodic fundamental domain is possible; the
 observer's last-scattering sphere must fit inside it (side at least $2\chi_*$) unless multiple
-images are intended. For VIII and class B the domain is a causal window: a bounded region that
+images are intended. For a noncompact VIII calculation and for anisotropic class-B calculations, the proposed practical domain is a causal window: a bounded region that
 contains the domain of dependence of the observer's past light cone down to the initial slice,
 with boundary data from the homogeneous or linear solution (exact modes of Volume VIII). All
 characteristic speeds are at most one (light cone for gravity and photons, sound speed below one
@@ -750,7 +745,7 @@ n_{\rm var}\approx33+5(L_{\max}+1)^2 ,\label{ix:eq:mem}
 counting the geometric and fluid variables, $I_3$, $I_4$, polarization and massless neutrinos (in
 the Q family $(L_{\max}+1)^2$ becomes the number of directions). Time integration keeps a
 method-dependent number of such copies. A cell size $\Delta x$ resolves wavenumbers up to
-$k\approx\pi/(c_{\rm res}\Delta x)$ with $c_{\rm res}$ cells per resolved wavelength; at the
+$k\approx2\pi/(c_{\rm res}\Delta x)$ with $c_{\rm res}\ge2$ cells per resolved wavelength (larger values are normally needed for accuracy); at the
 last-scattering distance $\chi_*\approx14$ Gpc this corresponds to multipoles $\ell\approx k\chi_*$, and a
 domain that contains the last-scattering sphere has a side of at least $2\chi_*$. Neither $L_{\max}$
 nor the sky multipole is bounded in the design: $L_{\max}$ follows the adaptive rule of
@@ -775,18 +770,14 @@ I_k(\mathrm{obs})=\int\Big(\frac{E_{\rm obs}}{E}\Big)^k e^{-\tau}\,N S_k\,\dd t
 \tau(t)=\int_t^{t_{\rm obs}}N\kappa_D\,\dd t' . \label{ix:eq:los}
 \end{equation}
 \st{D} for the integral form given (\ref{ix:eq:IP}); \st{R} for the Thomson split. The source $S_k$
-needs only the electron-rest-frame multipoles $L'\le2$ of the local solution. The observed sky
-therefore carries no multipole truncation; truncation enters only through $S_k$ (indicator $I_L$
-on the local hierarchy) \st{I}. Polarization is transported along the ray by $[G,P]$, that is, by
+needs only the electron-rest-frame multipoles $L'\le2$ of the local solution. The ray formula itself imposes no angular bandlimit, but its computed sky inherits errors from the full initial boundary term, the local source record, the evolved metric, ray interpolation and final sky quadrature. The instantaneous low-rank gain does not make its source evolution close at $L=2$; these errors require separate estimates \st{I}. Polarization is transported along the ray by $[G,P]$, that is, by
 the co-rotating screen of Proposition~\ref{ix:prop:flow}.
 
 \paragraph{The observer.} The exact boost from $n$ to the observer's four-velocity (aberration
 and Doppler) is that of Volume VII and task X5.2 \st{R}.
 
 \paragraph{Statistics.} An ensemble of realizations, with free data drawn from the Volume VIII
-covariance, gives estimates of $C_\ell^{XY}$ and of the non-Gaussian statistics. For small
-departures the second Picard step reproduces the one-loop corrections of second-order codes,
-which gives a cross-check against published second-order results \st{I}.
+covariance, gives estimates of $C_\ell^{XY}$ and of the non-Gaussian statistics. For small departures a consistently initialized perturbative/Picard expansion reproduces the second-order field response $\Delta_2$, which can be compared with second-order codes. A complete one-loop two-point prediction generally also needs $\langle\Delta_1\Delta_3\rangle$ as well as $\langle\Delta_2\Delta_2\rangle$ and the declared statistical/normalization conventions; second-order fields alone do not supply it \st{I}.
 
 \paragraph{Where the nonlinear terms matter.} At recombination the departures are small, so
 $\cQ$ is small there; the large nonlinear effect on the CMB is late-time lensing \st{R}. The
@@ -799,6 +790,9 @@ late-time lensing and integrated effects by ray tracing through a late-time metr
 structure-formation model and is a scope decision.
 
 %======================================================================
+\paragraph{Derived system and implementation acceptance.}
+The exact normal-frame equations, polynomial identities and finite checks in this volume are retained. They are not an execution of a fully nonlinear collisional Einstein--Boltzmann solver. A delivered nonlinear result additionally needs constraint-consistent initial data, a well-posed declared gauge/domain, all exchange partners, generated and tested angular/source consumers, converged spatial/energy/angular errors, and the stated observable readout. The recent homogeneous spin and finite LoS checks certify their own inputs; they do not automatically discharge these distinct obligations.
+
 \section{Verification design}
 \label{ix:sec:verify}
 
@@ -834,7 +828,7 @@ nonlinear sound waves & mismatch\\
 VN11 & run-time conservation & $L=0,1$ moments against (\ref{ix:eq:energy})--(\ref{ix:eq:mom}),
 number current (\ref{ix:eq:number}) & violation above round-off growth\\
 VN12 & CMC lapse & residual of (\ref{ix:eq:cmc}); $I_{\rm CMC}$; IX stress test & loss of
-invertibility without fallback\\
+invertibility or positive lapse without a stop and an explicit route change\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -859,7 +853,7 @@ polarization & \st{D} direction grid; \st{O} PSTF E/B (R164-P1) & \S\ref{ix:sec:
 Thomson in the normal frame & \st{R} (Vols II, VIII); \st{O} cell-wise $x_e$ & \S\ref{ix:sec:thomson}\\
 degree two and $\Delta$-form & \st{D} & \S\ref{ix:sec:delta}\\
 Picard convergence & \st{I}; proof \st{O} & Cor.~\ref{ix:cor:orders}\\
-CMC lapse & \st{D} equation; \st{I} invertibility; \st{R*} uniqueness & \S\ref{ix:sec:gauge}\\
+CMC lapse & \st{D} equation; conditional fixed-slice invertibility; global foliation separate & \S\ref{ix:sec:gauge}\\
 Vol VIII \S9 item 1 & \st{D} structure; generation NL4 & \S\ref{ix:sec:reduce}\\
 Vol VIII \S9 item 2 & \st{D}/\st{I} & \S\ref{ix:sec:reduce}\\
 Vol VIII \S9 item 3 & \st{R*}/\st{O} & \S\ref{ix:sec:data}\\
@@ -892,11 +886,12 @@ in addition to IMEX. This addendum implements those decisions. Sections~\ref{ix:
 stated fixed multipole ranges or an accelerator target (A.7); no equation changed.
 
 \subsection*{A.1 Adaptive multipole order}
-The direction-grid (Q) family has no multipole truncation; its angular resolution $N_{\rm dir}$ is
+The direction-grid (Q) family has no explicit harmonic cutoff, but has finite angular resolution and quadrature/aliasing error; its angular resolution $N_{\rm dir}$ is
 refined until its own sources converge (indicator $I_Q$). For the hierarchy (H) family define
 \begin{equation}
-I_{HQ}(L_{\max})=\max_{X}\frac{\|X_H(L_{\max})-X_Q\|}{\|X_Q\|},\label{ix:eq:IHQ}
+I_{HQ}(L_{\max})=\max_{X}\frac{\|X_H(L_{\max})-X_Q\|_{G_X}}{\epsilon_{X,\rm abs}+\|X_Q\|_{G_X}},\label{ix:eq:IHQ}
 \end{equation}
+Here $G_X$ denotes the declared norm or quadratic weight of the compared observable and $\epsilon_{X,\rm abs}>0$ its dimensionally matched absolute tolerance scale.
 where $X$ runs over the quantities that reach observables: the electron-rest-frame Thomson
 sources ($L'\le2$), the normal-frame moments $L\le2$ that source gravity, and the sky
 (\ref{ix:eq:los}). Together with the tail indicator $I_L=\|F_{L_{\max}}\|/\|F_{\le L_{\max}}\|$ the rule is:
@@ -905,7 +900,7 @@ $I_L>\tau_L$; lower it, with hysteresis, when both fall below $\tau/\rho$. The c
 calibration volumes or at a declared cadence, since running Q everywhere doubles the cost. The
 tolerances $\tau_{HQ},\tau_L,\rho$ are contract values still to be set. $L_{\max}$ may vary in time
 and by spatial block; at block interfaces the streaming term exchanges the common multipoles and
-treats missing ones as zero, which the indicators test \st{I}. Neither $L_{\max}$, nor $N_{\rm dir}$,
+treats missing ones as a proposed interface closure. That closure requires moment-flux conservation, realizability and output-defect checks; top-band indicators alone do not validate it \st{I}. Neither $L_{\max}$, nor $N_{\rm dir}$,
 nor the sky multipole has a hard-coded upper limit; resources act only through the fail-closed
 memory estimate (\ref{ix:eq:mem}) \st{A}.
 
@@ -958,7 +953,7 @@ tracing are written at a cadence set by the convergence of (\ref{ix:eq:los}).
 Let $\cP$ be the degree-two right-hand side of (\ref{ix:eq:poly}) (prescribed lapse, collisionless
 radiation). For every $s\ne0$,
 \begin{equation}
-D\cP(U)\,v=\frac{\cP(U+sv)-\cP(U-sv)}{2s}=\cJ_{\bar U}v+2\,\cQ_s(\Delta,v),\label{ix:eq:jvp}
+D\cP(U)\,v=\frac{\cP(U+sv)-\cP(U-sv)}{2s}=D\cP|_{\bar U}v+2\,\cQ_s(\Delta,v),\label{ix:eq:jvp}
 \end{equation}
 with $\cQ_s$ the symmetric bilinear form of $\cQ$. The central difference has no truncation error;
 $s$ only balances round-off. \st{D}; for the bilinear photon operator (\ref{ix:eq:factor}),
@@ -969,8 +964,7 @@ for $s$ from $10^{-3}$ to $10^{3}$.
 For $\cP(U)=c+LU+\cQ(U,U)$ the terms even in $s$ cancel in the difference and there are no terms of
 degree three.
 \end{proof}
-With CMC slicing the system is cubic in $(U,\Delta N)$ and the central difference has an $O(s^2)$
-error, so the analytic derivative is used; the matter maps have closed-form derivatives (rational
+For the augmented CMC equations a cubic dependence gives an $O(s^2)$ central-difference remainder. If the lapse is eliminated, its linearized elliptic solve must also be differentiated; the reduced map is not a cubic polynomial. An analytic/JVP implementation includes that response; the matter maps have closed-form derivatives (rational
 for dust) or are differentiated by complex step. A matrix-free implicit method therefore gets
 exact Jacobian information for two right-hand-side evaluations per Krylov iteration at most.
 
@@ -1058,8 +1052,7 @@ fail-closed memory rule. Section~\ref{ix:sec:obs}: tier T1 reworded without a mu
 \label{ix:sec:addB}
 
 \subsection*{B.1 Compact quotients of VIII}
-Section~\ref{ix:sec:domains} stated that compact quotients by a lattice of the Bianchi group do not
-exist for VIII. That is wrong. The preimage $\tilde\Gamma$ of a cocompact Fuchsian group in the simply
+The original R163 version of Section~\ref{ix:sec:domains} stated that compact quotients by a lattice of the Bianchi group do not exist for VIII. That statement was wrong; the main body of this edition now includes the R164 correction. The preimage $\tilde\Gamma$ of a cocompact Fuchsian group in the simply
 connected VIII group $\widetilde{\mathrm{SL}}(2,\R)$ is discrete, acts freely by left translations
 (isometries of every left-invariant metric), and has a compact quotient, the unit tangent bundle of a
 hyperbolic surface or orbifold \st{D}. Kodama (arXiv:gr-qc/0109064) states that the fundamental group of
@@ -1084,6 +1077,10 @@ form carries the screen term $-is\omega_s$ and couples $|j-j'|\le2$ (Proposition
 observer act by an explicit rank-mixing map (Proposition~3.4); positive filters and the goal-oriented
 truncation identity (Propositions~4.1 and~4.2) sharpen the adaptive rule of A.1, which the Full
 Boltzmann contract adopts in its section 15.
+
+\section*{Current-edition source and evidence contract}
+\addcontentsline{toc}{section}{Current-edition source and evidence contract}
+This edition incorporates the RKTE--BHIF REVTeX synthesis of 5 December 2026, especially Section VI (pp.~9--12), the physical-measure and moving-basis derivations in Sections 11.8--11.18, the error protocol (pp.~88--90), and the COVSPIN controls (pp.~95--98). Its original round-specific numerical residuals are historical results from the named scripts, not new executions implied by this revision. Algebraic derivation, imported theorems, finite numerical checks and implementation acceptance remain distinct. The source base is BASS commit \path{4d27a99516a4efb2f348742b874cd50907856e00}; the accompanying change log records the exact source and output hashes.
 
 \section*{References}
 \addcontentsline{toc}{section}{References}

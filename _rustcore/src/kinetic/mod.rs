@@ -14,6 +14,7 @@ pub mod collide_exact;
 pub mod collision;
 pub mod comoving;
 pub mod coupled;
+pub mod flat_streaming;
 pub mod grid_collide;
 pub mod hierarchy;
 pub mod lie_hierarchy;

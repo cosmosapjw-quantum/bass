@@ -1,0 +1,728 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\numberwithin{equation}{section}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ee}{\boldsymbol e}
+\newcommand{\Hs}{\mathcal H}
+\newcommand{\dpi}{\dd\pi}
+\newcommand{\SLt}{\widetilde{\mathrm{SL}}(2,\R)}
+\title{BASS Research Dossier XI\\[4pt]
+\large Covariant generalized harmonics on every Bianchi group:\\
+the harmonic equation, the block hierarchy, Plancherel constants\\
+and controlled spectral sums}
+\author{BASS research round R165}
+\date{3 December 2026; revised 5 December 2026}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+FLRW perturbation theory rests on scalar harmonics $Q(k,x)$ with $D^2Q=-k^2Q$, on the
+projected symmetric trace-free (PSTF) tensors built from them, and on spherical harmonics on the
+observer's sky. We give the counterpart of each on every simply connected Bianchi group. The
+scalar harmonic becomes a matrix coefficient of a unitary representation $\pi$ twisted by the
+square root of the modular function; the harmonic equation becomes
+$-\Delta_{\rm LB}Q_\psi=Q_{H_\pi\psi}$ with a self-adjoint block operator $H_\pi\ge|a|^2$, so that
+the number $k^2$ is replaced by the spectrum of $H_\pi$. The twist is what makes the Laplacian and
+the free-streaming operator of the photon hierarchy symmetric in class B; without it both fail by
+order one. PSTF tensor harmonics are vectors of $\Hs_\pi\otimes(\R^3)^{\otimes\ell}$; their
+harmonic equations carry the Ricci and trace-free Ricci terms whose FLRW limits are the familiar
+$2K$, $3K$ and $6K$ shifts. In a block, the Lanczos recursion of the streaming operator defines
+$\kappa_\ell$ coefficients for any Bianchi type: they equal the closed-FLRW values for round IX and
+terminate at $\ell=2j+1$; anisotropy keeps ranks one and two pure and mixes ranks from three on.
+On geodesic spheres the generalized harmonics of the isotropic members reproduce the open and
+closed hyperspherical Bessel functions; anisotropy adds multipole content linear in the
+anisotropy. In Part II we derive or import the Plancherel normalizations and independently check them by heat-kernel sum rules: IX, all semidirect families in the $p$-picture and in the orbit (Duflo--Moore) form, and
+Bianchi VIII, for which the constant $c_1c_2c_3/4\pi^2$ multiplies both the principal and the
+discrete series (open task B1.4 of Volume VIII). Gauss and Gauss--Radau rules, the extremal
+solutions of the truncated moment problem of FRG Theorem XII.1, give exact-arithmetic two-sided bounds
+on block traces that replace the Berezin--Lieb route and extend it to VIII. We also compute the
+analytic strip of the fibre symbol for Bianchi VI$_h$ with normal structure matrix. Nine scripts check
+the derived claims numerically; imported results carry their status marker.
+\end{abstract}
+
+\tableofcontents
+
+\section*{Scope, conventions and status markers}
+\addcontentsline{toc}{section}{Scope, conventions and status markers}
+
+Markers as in Volumes IX and X. \st{D}: derived here, with the supporting check named.
+\st{R}: from the cited literature or an earlier volume, read in this round. \st{R*}: recalled, not
+re-read in R165; it may not serve as a premise until checked. \st{I}: argued, not proven; a test is
+named. \st{A}: estimate or design assumption. \st{O}: open.
+
+Conventions are those of Volume VIII, Section~1. $G$ is the simply connected Bianchi group with a
+left-invariant metric, $e_a$ an orthonormal left-invariant frame with
+$[e_a,e_b]=C^g{}_{ab}\,e_g$, $a_a=\tfrac12C^b{}_{ab}=\tfrac12\tr\,\mathrm{ad}\,e_a$, and $\Delta$ the
+modular function, $\Delta(\exp\tau e_a)=e^{-2a_a\tau}$ (Volume VIII, Lemma~1.1). The Riemannian volume
+is a left Haar measure. Semidirect families $\R^2\rtimes_M\R$: indices $0,1$ span the abelian ideal,
+$2$ is the generator, $[e_2,e_k]=M_{lk}e_l$, and $c_M=\tfrac12\tr M$, with $|a|=|c_M|$; with coordinates $(x,t)$ the
+metric is $\dd t^2+|e^{-tM}\dd x|^2$. Bianchi IX: $e_a=c_aL_a$ with $[L_a,L_b]=\epsilon_{abc}L_c$,
+$\dpi(e_a)=-ic_aJ_a$ in the spin-$j$ representation. Bianchi VIII: $e_a=c_aL_a$ with $L_1$ compact as in
+Volume VIII, Proposition~2.5, $|n_1n_2n_3|=c_1c_2c_3$. $\Gamma^d{}_{ca}=\langle e_d,\nabla_{e_c}e_a\rangle$
+is the Levi-Civita connection of the frame (Koszul formula), $R_{ab}$ the Ricci tensor, $R$ its trace,
+$S_{ab}=R_{ab}-\tfrac13R\,\delta_{ab}$. Angle brackets $\langle a_1\cdots a_\ell\rangle$ denote the PSTF part.
+
+Sources. Dossier Volumes VIII, IX and X; the RKTE report, Chapter~4 (generalized harmonics on the
+observer sphere, read for Volume X); the FRG reports, Volume~I Theorems XII.1 and XVI.3 (read for
+Volume X). The request of this round (2 December 2026, 23:06 KST) asked to generalize
+the spherical-harmonic machinery to every Bianchi group with these harmonics, to generalize
+$D^2Q=-k^2Q$, and to close the remaining items, the Plancherel constants among them.
+
+Checks H1--H9 are in the folder \path{theory/checks/} of
+\path{research/r165_bianchi_covariant_harmonics/}. Each prints its residuals and ends with PASS or
+FAIL; the README there lists results and run times (123\,s in all).
+
+\paragraph{Operator domains and evidence.}
+All differential identities first hold on a common dense invariant core of smooth vectors (and compact support or vanishing boundary pairing in the group coordinates). The non-negative closed quadratic form
+\[ h_\pi[\psi]=|a|^2\|\psi\|^2+\sum_b\|\dd\pi(e_b)\psi\|^2 \]
+defines the self-adjoint Friedrichs realization used below. The tensor connection-rough form uses the analogous skew connection generators and retains the same lower bound; it is not the Hodge Laplacian. A finite-window numerical matrix checks its stated discretization. It does not establish essential self-adjointness or an infinite-domain convergence theorem. These domain qualifications preserve the algebraic lower-bound derivation.
+
+\section{Summary}
+\label{xi:sec:summary}
+\begin{center}
+\small
+\begin{tabular}{@{}L{6.4cm}L{1.5cm}L{6.3cm}@{}}
+\toprule
+result & status & evidence\\
+\midrule
+harmonic equation $-\Delta_{\rm LB}Q_\psi=Q_{H_\pi\psi}$, $H_\pi=|a|^2-\sum\dpi(e_a)^2$, every type (Prop.~\ref{xi:prop:scalar}) & \st{D} & H1: residual $\le2.5\times10^{-10}$ for ten types; untwisted $O(1)$ in class B\\
+rank-$\ell$ harmonic equation, Ricci intertwining (Prop.~\ref{xi:prop:tensor}) & \st{D} & H2: $\le6.7\times10^{-10}$; symmetry $10^{-16}$ against $0.4$--$0.8$ untwisted\\
+PSTF divergence with $S_{ab}$; FLRW $3K$, $6K$ (Prop.~\ref{xi:prop:pstf}) & \st{D} & H2: $\le2.3\times10^{-16}$ (IX), $6.7\times10^{-10}$ (class B)\\
+common eigenbasis for finite blocks iff they commute; strong spectral commutation in infinite dimension (Prop.~\ref{xi:prop:time}) & \st{D} & H4(b): symmetric top $2.8\times10^{-14}$\\
+block streaming formally skew with the twist; skew-adjoint realization on its flow domain (Prop.~\ref{xi:prop:skew}) & \st{D} & H3(a): $1.9\times10^{-15}$ against $0.6$--$0.8$\\
+generalized $\kappa_\ell$; FLRW values; selection rule (Prop.~\ref{xi:prop:kappa}) & \st{D} & H3(b), (c)\\
+sky projection: FLRW radial functions; anisotropic content (Props.~\ref{xi:prop:skyiso}, \ref{xi:prop:skyaniso}) & \st{D}/\st{I} & H9: $3\times10^{-10}$; ratios $2.1$, $1.9$, $2.00$\\
+Plancherel, semidirect families, orbit form (Prop.~\ref{xi:prop:plsemi}) & \st{D} & H6: ten types; V exact $4\times10^{-11}$\\
+Plancherel, IX (Prop.~\ref{xi:prop:plix}) & \st{D}/\st{R} & H4\\
+Plancherel, VIII: constant $c_1c_2c_3/4\pi^2$ for both series (Prop.~\ref{xi:prop:plviii}) & \st{D}/\st{R} & H5: $A_0,A_1,A_2$; $(\kappa_P,\kappa_D)=(1,1)$ to $4\times10^{-6}$\\
+exact-arithmetic trace brackets, IX and VIII (Props.~\ref{xi:prop:gauss}, \ref{xi:prop:interlace}) & \st{D}/\st{R*} & H7: widths $10^{-7}$ (IX), round-off (VIII trace)\\
+VI$_h$ strip (Prop.~\ref{xi:prop:vih}, Cor.~\ref{xi:cor:vi0}) & \st{D}/\st{I} & H8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\part{Covariant generalized harmonics}
+
+\section{Setting}
+\label{xi:sec:setting}
+
+\subsection{What replaces \texorpdfstring{$Q(k,x)$}{Q(k,x)}}
+In FLRW a scalar perturbation is expanded in eigenfunctions of the Laplacian, $D^2Q=-k^2Q$, and
+every tensor quantity in the PSTF tensors $Q_{a_1\cdots a_\ell}\propto D_{\langle a_1}\cdots D_{a_\ell\rangle}Q$;
+the photon distribution carries the direction dependence through $e^{\langle a_1}\cdots e^{a_\ell\rangle}$,
+equivalently $Y_{\ell m}(\ee)$. Three facts make this work: the Laplacian commutes with the
+isometries, the PSTF tensors of a single $Q$ close under $D$ up to the curvature shifts, and the
+isotropy group acts on the sky. A Bianchi group keeps the first fact and loses the other two
+whenever the metric is anisotropic. Volume VIII replaced plane waves by the Fourier transform over
+unitary representations; Volume X replaced the sky harmonics by rest-space tensors typed by
+isotropy weight. This volume joins the two: a harmonic is a vector of a representation space, its
+PSTF derivatives are vectors of $\Hs_\pi\otimes(\R^3)^{\otimes\ell}$, and the sky expansion is an
+expansion in rest-space tensors whose coefficients live in $\Hs_\pi$.
+
+\subsection{Representations and the twist}
+Let $(\pi,\Hs_\pi)$ be a unitary irreducible representation of $G$ with derived representation
+$\dpi$ (anti-Hermitian on smooth vectors). Volume VIII, Proposition~1.2 shows that under the Fourier
+transform $\hat f(\pi)=\int f(g)\Delta(g)^{-1/2}\pi(g)^*\dd g$ the frame derivative $e_a$ acts by the
+frame operator $\dpi(e_a)+a_a$ on the left, and that isometries act on the right. The pointwise
+form of the same fact is the generalized harmonic.
+
+\begin{definition}[generalized harmonic and block expansion]\label{xi:def:harm}
+For smooth $\psi\in\Hs_\pi$ and $u\in\Hs_\pi$ put
+\begin{equation}
+Q_\psi(g)=\Delta(g)^{-1/2}\langle\pi(g)\psi,u\rangle .\label{xi:eq:Q}
+\end{equation}
+A rank-$\ell$ tensor harmonic is $Q_T$ with $T=(T_A)\in\Hs_\pi\otimes(\R^3)^{\otimes\ell}$, read component
+by component. A distribution function on $G\times S^2$ is expanded as
+\begin{equation}
+F(g,\ee)=\int\dd\mu(\pi)\sum_{\ell\ge0}Q_{F_\ell(\pi)A_\ell}(g)\,e^{\langle A_\ell\rangle},\qquad
+F_\ell(\pi)\in\Hs_\pi\otimes\mathrm{PSTF}_\ell ,\label{xi:eq:block}
+\end{equation}
+with $u$ running over a basis of $\Hs_\pi$ (the isometry index, which decouples by Volume VIII,
+Proposition~1.3) and $\mu$ the Plancherel measure of Part~II.
+\end{definition}
+In FLRW (Bianchi I with $\pi$ a character) $\Hs_\pi=\C$ and (\ref{xi:eq:block}) is the usual PSTF
+expansion with $F_\ell(q)\propto\theta_\ell(q)\,\hat q_{\langle A_\ell\rangle}$. In general $F_\ell(\pi)$ is a
+genuine vector: the FLRW factorization ``one amplitude per $\ell$ times a fixed tensor harmonic''
+survives only when the Lanczos vectors of Section~\ref{xi:sec:hier} have pure rank.
+
+\section{The harmonic equation}
+\label{xi:sec:harm}
+
+\begin{proposition}[scalar harmonic equation]\label{xi:prop:scalar}
+For every Bianchi group and every unitary representation,
+\begin{equation}
+e_aQ_\psi=Q_{(\dpi(e_a)+a_a)\psi},\qquad -\Delta_{\rm LB}Q_\psi=Q_{H_\pi\psi},\qquad
+H_\pi=|a|^2-\sum_a\dpi(e_a)^2\ \ge\ |a|^2 .\label{xi:eq:harm}
+\end{equation}
+Hence $D^2Q=-k^2Q$ holds exactly when $H_\pi\psi=k^2\psi$: the number $k^2$ is replaced by the
+self-adjoint operator $H_\pi$, and the spectral gap $|a|^2$ of class B appears as the bound
+$H_\pi\ge|a|^2$. The FLRW members give back the standard harmonics:
+\begin{itemize}\itemsep0pt
+\item $K=0$ (I; VII$_0$ with $M$ a rotation): $Q=e^{iq\cdot x}$, $H=|q|^2$;
+\item $K=-a^2$ (V with $M=aI$; VII$_h$ with $M=aI+\omega J$): $Q=e^{at}e^{iq\cdot x}K_{i\nu/a}(|q|e^{at}/a)$,
+$k^2=a^2+\nu^2=|K|(1+\nu^2/a^2)$;
+\item $K=c^2/4$ (round IX): $Q=\langle D^j(g)\psi,u\rangle$, $k^2=c^2j(j+1)=K(\nu^2-1)$, $\nu=2j+1$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+$\Delta(g\exp\tau e_a)^{-1/2}=\Delta(g)^{-1/2}e^{a_a\tau}$ and
+$\langle\pi(g\exp\tau e_a)\psi,u\rangle=\langle\pi(g)\pi(\exp\tau e_a)\psi,u\rangle$; differentiate at
+$\tau=0$. With $\Delta_{\rm LB}=\sum_ae_ae_a-2a^ae_a$ (Volume VIII, Remark~1.4) and $a_a$ a constant,
+$\sum_a(\dpi(e_a)+a_a)^2-2a^a(\dpi(e_a)+a_a)=\sum_a\dpi(e_a)^2-|a|^2$. For V the $p$-picture fibre
+equation $-G''+(a^2+|q|^2e^{2at})G=k^2G$ becomes the modified Bessel equation of order $i\nu/a$ in
+$z=|q|e^{at}/a$; VII$_h$ with $M=aI+\omega J$ has $|e^{tM^T}q|=e^{at}|q|$ and the same metric.
+\end{proof}
+Status \st{D}; the algebra is the pointwise form of Volume VIII, Proposition~1.2 and Remark~1.4. H1(a)
+computes $\Delta_{\rm LB}$ from the coordinate metric by nested finite differences for ten semidirect
+matrices (I, II, VI$_0$, VII$_0$, III, IV, V, two VI$_h$, VII$_h$): residual $5.5\times10^{-11}$ to
+$2.5\times10^{-10}$. Dropping the factor $\Delta^{-1/2}$ leaves class A unchanged and fails by $1.3$ to $1.8$
+(relative) in every class B case. H1(b) builds truncated $K$-type matrices of VIII: algebra, Casimir and
+the chains of Section~\ref{xi:sec:plviii} to $4.5\times10^{-13}$.
+
+\begin{proposition}[tensor harmonics]\label{xi:prop:tensor}
+On $\Hs_\pi\otimes(\R^3)^{\otimes\ell}$ the covariant derivative of tensor harmonics acts by
+\begin{equation}
+(D_cT)_{a_1\cdots a_\ell}=(\dpi(e_c)+a_c)T_{a_1\cdots a_\ell}-\sum_{i=1}^\ell\Gamma^d{}_{ca_i}\,
+T_{a_1\cdots d\cdots a_\ell}.\label{xi:eq:Dc}
+\end{equation}
+\begin{enumerate}\itemsep0pt
+\item (Rank-$\ell$ harmonic equation.) $-D^bD_b=|a|^2-\sum_bY_b^2$ with $Y_b=D_b-a_b$ skew-adjoint; hence
+$H^{(\ell)}=-D^bD_b\ge|a|^2$ on every rank, and $-D^bD_b$ is symmetric for the Haar measure only with
+the twist.
+\item (Ricci intertwining.) For a scalar harmonic, $D^bD_b(D_a\psi)=D_a(D^bD_b\psi)+R_a{}^bD_b\psi$. The
+gradient of a scalar harmonic with eigenvalue $k^2$ is a rank-one harmonic exactly when $R_{ab}$ is
+isotropic on it; in FLRW its eigenvalue is $k^2-2K$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(\ref{xi:eq:Dc}) is the frame form of $\nabla_c$ applied to (\ref{xi:eq:harm}). The rough Laplacian is
+$\sum_bD_bD_b-\sum_b\Gamma^d{}_{bb}D_d$, and $\sum_b\Gamma^d{}_{bb}=-\mathrm{div}\,e_d=2a_d$, which gives
+$\sum_b(D_b-a_b)^2-|a|^2$. On $L^2(G)$, $e_b^\dagger=-e_b+2a_b$, so $e_b-a_b$ is skew; the connection term
+is real antisymmetric in $(d,a_i)$. (ii) is the Ricci identity.
+\end{proof}
+Status \st{D}. H2 evaluates (\ref{xi:eq:Dc}) exactly on IX blocks ($j=2$) and spectrally on class B
+blocks (IV, VI$_h$, VII$_h$; $p$-picture on a periodic grid): (i) and (ii) to $3.9\times10^{-12}$; the block
+Laplacian is symmetric to $10^{-16}$ with the twist and to $0.38$--$0.79$ without; $\langle H\rangle-|a|^2$ is
+$2.2$--$3.0>0$. Item (ii) and Proposition~\ref{xi:prop:pstf} hold for any representation of the frame
+algebra, twisted or not, because $C^k{}_{ij}a_k=0$; the twist decides self-adjointness, which is what
+the hierarchy needs.
+
+\begin{proposition}[PSTF divergence and the FLRW shifts]\label{xi:prop:pstf}
+For $H_\pi\psi=k^2\psi$,
+\begin{equation}
+D^b\big(D_{\langle b}D_{a\rangle}\psi\big)=-\tfrac23\big(k^2-\tfrac12R\big)D_a\psi+S_a{}^bD_b\psi .\label{xi:eq:pstf}
+\end{equation}
+In FLRW ($S=0$, $R=6K$) this is $-\tfrac23(k^2-3K)D_a\psi$, the $\kappa_2$ factor, and on rank two
+\begin{equation}
+D^2\big(D_{\langle a}D_{b\rangle}\psi\big)=D_{\langle a}D_{b\rangle}D^2\psi+6K\,D_{\langle a}D_{b\rangle}\psi ,
+\end{equation}
+so the rank-two eigenvalue is $k^2-6K$. In an anisotropic model the trace-free Ricci tensor $S_{ab}$
+moves the divergence of a rank-two harmonic out of the span of the rank-one harmonic.
+\end{proposition}
+\begin{proof}
+$D^bD_bD_a\psi=D_aD^2\psi+R_a{}^bD_b\psi$ by Proposition~\ref{xi:prop:tensor}(ii), minus
+$\tfrac13D_aD^2\psi$ from the trace; split $R_{ab}=\tfrac13R\delta_{ab}+S_{ab}$. The rank-two shift is the
+Ricci identity on a symmetric tensor with $R_{abcd}=K(\delta_{ac}\delta_{bd}-\delta_{ad}\delta_{bc})$.
+\end{proof}
+Status \st{D}. H2: (\ref{xi:eq:pstf}) to $2.3\times10^{-16}$ (IX, round and anisotropic) and
+$6.7\times10^{-10}$ (class B); the $6K$ identity holds to $1.1\times10^{-15}$ on round IX and fails by $1.1$ on
+anisotropic IX, as it must.
+
+\begin{proposition}[time dependence and comoving harmonics]\label{xi:prop:time}
+Let the triad evolve, $e_a(s)=E_a{}^\alpha(s)X_\alpha$ with a fixed basis $X_\alpha$ of left-invariant
+fields (Volume VIII, (1.1)). Then $\pi$ and the isometry index $u$ are constants of motion, and
+\begin{equation}
+H_\pi(s)=|a(s)|^2-\sum_aE_a{}^\alpha E_a{}^\beta\,\dpi(X_\alpha)\dpi(X_\beta).\label{xi:eq:Hs}
+\end{equation}
+On a finite-dimensional block, a common orthonormal eigenbasis of every $H_\pi(s)$ exists if and only if they commute pairwise. On an infinite-dimensional block, the corresponding statement is a common spectral representation of strongly commuting self-adjoint realizations: their spectral projections commute. A normalizable joint eigenbasis additionally requires pure-point joint spectral resolution; continuous spectrum instead uses generalized spectral vectors. Vanishing formal commutators on a core alone is insufficient. The explicit common diagonal models include Bianchi I ($\psi=1$,
+$k^2(s)=g^{\alpha\beta}(s)q_\alpha q_\beta$), for LRS IX with $c_1=c_2$ ($|jm\rangle$,
+$k^2=c_1^2j(j+1)+(c_3^2-c_1^2)m^2$), for LRS VIII with $c_2=c_3$ ($K$-types $|m\rangle$,
+$k^2=c_1^2m^2+c_2^2(m^2-\lambda)$) and for the isotropic members. Otherwise the eigenvectors rotate in
+$\Hs_\pi$ and modes with fixed labels exchange amplitude; the hierarchy is then written in a fixed
+basis of $\Hs_\pi$, as in (\ref{xi:eq:block}).
+\end{proposition}
+Status \st{D} (linear algebra and the explicit operators); H4(b): the LRS IX block has the symmetric-top
+spectrum to $2.8\times10^{-14}$; the VIII LRS chain has vanishing off-diagonal identically. For class B with
+shear the fibre operator changes shape in $t$ with $s$ (for anisotropic V the change of $|q|_{g(s)}$ is a
+translation along the orbit), so a fixed eigenbasis cannot be inferred in that case. The commutator or strong-commutation condition must be checked for the specified metric history; special commuting histories are not excluded solely by the class-B label.
+\st{D} for the displayed operators.
+
+\paragraph{Moving metric and coefficient basis.}
+If an instantaneous basis $U(s)$ is used instead, its connection must be retained. For a full basis with $U^\dagger G U=1$, $C=U^\dagger G\dot U$ satisfies $C+C^\dagger=-U^\dagger\dot G U$. Physical-time, Haar-normalized and observer-clock coefficients need their respective mass matrices; an eigenvalue history alone does not evolve the field. Gap crossings require a fixed basis or a larger isolated cluster, with the relevant domain assumptions (RKTE--BHIF (6.8)--(6.11)).
+
+\section{The hierarchy in a representation block}
+\label{xi:sec:hier}
+
+The spatial part of the photon Liouville operator in the normal frame is
+$e^ae_a+V(\ee)\cdot\nabla_{S^2}$ with the drift $V=-\Gamma(\ee,\ee)$, which is RKTE's drift plus the
+frame connection (Volume X, Proposition~3.1). Under the substitution of Volume VIII, Proposition~1.3, it
+acts on a block as
+\begin{equation}
+S_\pi=\sum_be^b\big(\dpi(e_b)+a_b\big)+V(\ee)\cdot\nabla_{S^2}\qquad\text{on }\Hs_\pi\otimes L^2(S^2).\label{xi:eq:S}
+\end{equation}
+
+\begin{proposition}[the block streaming operator and its skew realization]\label{xi:prop:skew}
+$\mathrm{div}_{S^2}V=2a\cdot\ee$. Hence $S_\pi$ is skew-symmetric on the common core. The complete measure-preserving geodesic flow supplies the skew-adjoint transport generator; a block realization must be the corresponding disintegrated generator on its inherited domain. The untwisted formal operator satisfies $S+S^\dagger=-2a\cdot\ee$.
+\end{proposition}
+\begin{proof}
+Extend $V$ homogeneously of degree two; it is tangent to spheres since $\Gamma_{abc}e^ae^be^c=0$, so
+$\mathrm{div}_{S^2}V=\partial_aV^a=-(\Gamma^a{}_{ac}+\Gamma^a{}_{ca})e^c=2a_ce^c$, using
+$\sum_a\Gamma^a{}_{ac}=-\sum_a\Gamma^c{}_{aa}=-2a_c$ and $\Gamma^a{}_{ca}=0$. Then
+$S_\pi^\dagger=-\sum e^b\dpi(e_b)+a\cdot\ee-V\cdot\nabla-2a\cdot\ee=-S_\pi$.
+\end{proof}
+Status \st{D}. H3(a): $|\langle\Phi,S\Psi\rangle+\langle S\Phi,\Psi\rangle|/|\langle\Phi,S\Psi\rangle|\le1.9\times10^{-15}$ for
+II, VI$_0$, III, IV, V, VI$_h$, VII$_h$; without the twist $0.61$ to $0.83$ in class B. The twist is
+therefore not a convention: without it the free streaming of a class B block would create or
+destroy phase-space norm at the rate $2a\cdot\ee$, which shows up as spurious growth of multipoles.
+
+\begin{proposition}[generalized $\kappa_\ell$]\label{xi:prop:kappa}
+Let $H_\pi\psi=k^2\psi$ and run the Lanczos recursion of the Hermitian operator $iS_\pi$ from
+$q_0=\psi\otimes1$, with coefficients $\beta_\ell$ and vectors $q_\ell$. These $\beta_\ell$ are the
+couplings of the cyclic Krylov chain generated by this seed. They coincide with angular-rank couplings when the Lanczos vectors have pure rank; in an anisotropic block a general source can require additional seeds or block Lanczos.
+\begin{enumerate}\itemsep0pt
+\item (FLRW.) $q_\ell\propto D_{\langle A_\ell\rangle}\psi\,e^{A_\ell}$ has pure rank $\ell$ and
+\begin{equation}
+\beta_\ell=\sqrt{k^2-(\ell^2-1)K}\;\frac{\ell}{\sqrt{4\ell^2-1}}=k\kappa_\ell\frac{\ell}{\sqrt{4\ell^2-1}},\qquad
+\kappa_\ell^2=1-\frac{(\ell^2-1)K}{k^2};\label{xi:eq:kappa}
+\end{equation}
+on round IX, $k^2=K(\nu^2-1)$ and the recursion stops at $\ell=\nu=2j+1$.
+\item (Anisotropic.) $q_1$ and $q_2$ have pure ranks one and two for every Bianchi type. The first
+admixture of lower rank appears in $q_3$; its amplitude is the part of $S_a{}^bD_b\psi$ orthogonal to
+$D_a\psi$. On IX, $\beta_{2j+1}\ne0$ and the termination is lost.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The spray acts on $T_Ae^A$ as $(D_cT)_Ae^ce^A$. For $\ell=1$, $e^ce^aD_cD_a\psi$ is rank two plus
+$\tfrac13D^2\psi=-\tfrac13k^2\psi$, which the recursion removes. For $\ell=2$ the rank-one trace part is
+(\ref{xi:eq:pstf}); its component along $D_a\psi$ is removed, its $S$-part is not. In FLRW
+(\ref{xi:eq:pstf}) and its higher-rank analogues, $D^bD_{\langle bA_{\ell-1}\rangle}\psi\propto
+(k^2-(\ell^2-1)K)D_{\langle A_{\ell-1}\rangle}\psi$, give (\ref{xi:eq:kappa}) after normalization.
+\end{proof}
+Status \st{D} for (ii) and for (i) on round IX; \st{R*} for the higher-rank FLRW identities in the open
+case (standard PSTF hierarchy). H3(b): round IX, $j=2$: $\beta=(1.4142,1.1832,1.0142,0.7559,0)$, equal to
+(\ref{xi:eq:kappa}) to $3.2\times10^{-13}$, rank impurity $2.2\times10^{-13}$. H3(c): $c=(1-\epsilon,1,1+\epsilon)$:
+impurity zero at $\ell=1,2$; at $\ell=3,4$ it falls by $2.75$ and $2.04$ from $\epsilon=0.1$ to $0.05$, so the
+second-order term is large at $\ell=3$; $\beta_{2j+1}$ falls by $1.97$, linear in $\epsilon$.
+
+\section{Catalogue}
+\label{xi:sec:catalogue}
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{1.1cm}L{4.2cm}L{5.0cm}L{3.8cm}@{}}
+\toprule
+type & harmonic $Q$ & block operator $H_\pi$ & spectrum, FLRW member\\
+\midrule
+I & $e^{iq\cdot x}$ & $g^{\alpha\beta}q_\alpha q_\beta$ & $[0,\infty)$; flat\\
+II & $e^{iq\cdot x}h_n(|q_1|^{1/2}(t+q_2/q_1))$ (Hermite) & $-\partial_t^2+q_1^2+(q_2+q_1t)^2$ & $q_1^2+|q_1|(2n+1)$; none\\
+VI$_0$ & $e^{iq\cdot x}G(t)$ & $-\partial_t^2+B e^{2\lambda t}+Ce^{-2\lambda t}$ (normal $M$) & discrete for $BC>0$; none\\
+VII$_0$ & $e^{iq\cdot x}G(t)$ & $-\partial_t^2+A+B\cos2\omega t+C\sin2\omega t$ & bands (Floquet); flat if $B=C=0$\\
+III & $e^{|a|t}e^{iq\cdot x}G(t)$ & $-\partial_t^2+|a|^2+C+Be^{2\lambda t}$ (normal $M$) & $\ge|a|^2+C$; $H^2\times\R$\\
+IV & as III & $-\partial_t^2+|a|^2+e^{2at}\big(q_1^2+(q_2+tq_1)^2\big)$ & $\ge|a|^2$; none\\
+V & $e^{at}e^{iq\cdot x}K_{i\nu/a}(|q|e^{at}/a)$ & $-\partial_t^2+a^2+|q|^2e^{2at}$ & $[a^2,\infty)$; $K=-a^2$\\
+VI$_h$ & as III & $-\partial_t^2+|a|^2+Be^{2\lambda_1t}+Ce^{2\lambda_2t}\,(+2De^{(\lambda_1+\lambda_2)t})$ & $\ge|a|^2$; none\\
+VII$_h$ & as III & $-\partial_t^2+a^2+e^{2at}(A+B\cos2\omega t+C\sin2\omega t)$ & $\ge a^2$; $K=-a^2$ if $B=C=0$\\
+VIII & matrix elements of $\pi_{\nu,\tau}$, $D^\pm_{m_0}$ & tridiagonal in $m\to m\pm2$ (Section~\ref{xi:sec:plviii}) & principal $\ge\min(c_2^2,c_3^2)(\tfrac14+\nu^2)$; none\\
+IX & $\langle D^j(g)\psi,u\rangle$ & $\sum_ac_a^2J_a^2$ & discrete; $K=c^2/4$ if round\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the semidirect rows the $p$-picture of Volume VIII, Proposition~2.2 is used, $H_q=-\partial_t^2+c_M^2+
+|e^{tM^T}q|^2$ on $L^2(\R,\dd t)$, and $Q=e^{c_Mt}e^{iq\cdot x}G(t)$ with $H_qG=k^2G$; $B,C,D$ are the
+components of $q$ in the eigenbasis of $M$ (the cross term $D$ appears only for non-normal $M$, see
+Section~\ref{xi:sec:vih}). The discrete series of VIII has
+$H\ge c_1^2m_0^2+\min(c_2^2,c_3^2)m_0$. Each row is a specialization of
+Propositions~\ref{xi:prop:scalar}--\ref{xi:prop:pstf}; the tensor harmonics follow from (\ref{xi:eq:Dc})
+with the connection of the row's frame \st{D}. The generic II fibre ($q_1\ne0$) and the VI$_0$ fibres with both exponential coefficients positive are confining and have discrete spectrum. Class B does not impose one-sided confinement: for normal real $M$, opposite-sign eigenvalues with both associated components of $q$ nonzero give two-sided confinement, while same-sign active eigenvalues give a one-sided branch and zero eigenvalues can shift its continuum threshold. Degenerate components must be treated separately. A direct counterexample to a universal class-B continuum is
+\[ M=\operatorname{diag}(2,-1),\quad q=(1,1),\quad H_q=-\partial_t^2+\tfrac14+e^{4t}+e^{-2t}. \]
+Here $\tr M=1\ne0$ but the potential diverges at both ends, so the fibre has discrete spectrum. Its minimum is $\tfrac14+3\,2^{-2/3}$. The bound $H_q\ge c_M^2$ remains valid in every branch; it need not equal the bottom of each individual fibre. This agrees with Volume VIII, Proposition~2.3.
+
+\section{Sky projection on geodesic spheres}
+\label{xi:sec:sky}
+
+\begin{definition}[sky multipoles of a harmonic]\label{xi:def:sky}
+For an observer at the identity and a unit vector $\ee\in T_eG$ (frame components $n^a$), let
+$\gamma_{\ee}(\chi)=\exp_e(\chi\ee)$. Its frame velocity $\xi(\chi)$ obeys the Euler--Arnold equation
+$\dd\xi^d/\dd\chi=\sum_{a,b}\xi^a\xi^bC^b{}_{ad}$, $\xi(0)=n$. The sky multipoles of $Q$ at radius $\chi$ are
+\begin{equation}
+a_{\ell m}(\chi)=\int_{S^2}Q(\gamma_{\ee}(\chi))\,\overline{Y_{\ell m}(\ee)}\,\dd\Omega .\label{xi:eq:alm}
+\end{equation}
+\end{definition}
+The Euler--Arnold form follows from the Koszul formula, $\langle\nabla_\xi\xi,Z\rangle=\langle[Z,\xi],\xi\rangle$;
+H9 checks it against the Koszul connection of the frame to $8.9\times10^{-16}$. On the isotropic members
+the spatial geodesics through the observer are the projections of the past light cone, so
+(\ref{xi:eq:alm}) is the radial factor of the FLRW line-of-sight integral. On anisotropic members the
+light-cone projection adds the ray-map remainder of Volume X (VN20), which this section does not treat.
+
+\begin{proposition}[isotropic members]\label{xi:prop:skyiso}
+\begin{enumerate}\itemsep0pt
+\item Bianchi V with $a=1$ (open FLRW, $K=-1$): for $Q=e^te^{iq\cdot x}K_{i\nu}(|q|e^t)$,
+$a_{\ell m}(\chi)=A_{\ell m}\Phi^\nu_\ell(\chi)$ with
+\begin{equation}
+\Phi^\nu_\ell(\chi)=\sinh^\ell\chi\Big(\frac{\dd}{\dd\cosh\chi}\Big)^{\ell+1}\cos\nu\chi\ \propto\
+\sinh^{-1/2}\chi\,P^{-\ell-1/2}_{-1/2+i\nu}(\cosh\chi).\label{xi:eq:phiopen}
+\end{equation}
+\item Round IX with $c=1$ (closed FLRW of radius $2$, $K=\tfrac14$), spin $j$, $\nu=2j+1$:
+$a_{\ell m}(\chi)=A_{\ell m}\Phi^\nu_\ell(\chi/2)$ with
+$\Phi^\nu_\ell(x)=\sin^\ell x\,(\dd/\dd\cos x)^{\ell+1}\cos\nu x\propto\sin^\ell x\,C^{(\ell+1)}_{\nu-\ell-1}(\cos x)$ for
+$\ell\le2j$, and $a_{\ell m}\equiv0$ for $\ell\ge2j+1$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+On an isotropic member $-\Delta_{\rm LB}$ commutes with the rotations about $e$, so (\ref{xi:eq:alm})
+obeys the radial equation of the space form, whose solution regular at $\chi=0$ is unique up to a
+factor; (\ref{xi:eq:phiopen}) and its closed analogue are those solutions. On round IX the geodesics
+are one-parameter subgroups, $\pi(\gamma_{\ee}(\chi))=\exp(-i\chi\,n\cdot J)$, a polynomial of degree at
+most $2j$ in $n$.
+\end{proof}
+Status \st{D}. H9(a): $\nu=1.3$, $\ell\le5$, six radii up to $\chi=1.6$: misfit to (\ref{xi:eq:phiopen})
+$3.0\times10^{-10}$; the derivative and Legendre forms agree to $3.3\times10^{-15}$; the sky power at
+$\chi=1.6$ is spread over $\ell=0$--$8$ ($|a_\ell|=0.28,0.31,0.26,0.20,0.12,\dots$). H9(b): $j=2$, misfit
+$4.5\times10^{-10}$; content at $\ell\ge5$ $7.5\times10^{-15}$ of the maximum. Item (ii) is Volume X,
+Proposition~7.1 obtained here from geodesic spheres; item (i) is new: the class B generalized harmonic
+reproduces the open hyperspherical Bessel functions of FLRW codes.
+
+\begin{proposition}[anisotropic members]\label{xi:prop:skyaniso}
+\begin{enumerate}\itemsep0pt
+\item IX with $c=(1-\epsilon,1,1+\epsilon)$: the content at $\ell\ge2j+1$ is of order $\epsilon\chi^{2j+1}$ for
+small $\chi$.
+\item Semidirect, $M=\mathrm{diag}(1-\epsilon,1+\epsilon)$ (VI$_h$ near V, $\tr M=2$): the misfit of $a_{\ell m}(\chi)$ to
+the FLRW radial functions (\ref{xi:eq:phiopen}) is linear in $\epsilon$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Argument for (i)]
+$Q(\gamma_{\ee}(\chi))=\sum_k\chi^k(\nabla^kQ)(\ee,\dots,\ee)/k!$, and the order-$\chi^k$ term has ranks at most
+$k$. The rank-$(2j+1)$ part of $\nabla^{2j+1}Q$ is the PSTF tensor of Proposition~\ref{xi:prop:kappa}(i),
+which vanishes on round IX and is $O(\epsilon)$ otherwise.
+\end{proof}
+Status \st{D} for the structure of (i), \st{I} for the scalings, which are numerical. H9(c): the ratio of
+$\ell\ge5$ content between $\epsilon=0.1$ and $0.05$ is $2.13$ and $1.91$ at $\chi/2=0.4,0.7$; at $\chi/2=2$ it
+falls to $1.58$, because the drift of geodesics from one-parameter subgroups is of order $\epsilon\chi^2$,
+order one there. H9(d): the fibre eigenfunction is integrated numerically (it reproduces $K_{i\nu}$ to
+$10^{-11}$ at $\epsilon=0$); misfit $3.0\times10^{-10}$, $1.35\times10^{-3}$, $2.70\times10^{-3}$ for $\epsilon=0$, $0.05$, $0.1$
+(ratio $2.00$). In an anisotropic model one harmonic therefore projects onto a band of multipoles
+whose width grows with $\epsilon$ and $\chi$; the FLRW one-to-one map between $\ell$ and a radial function
+holds only at $\epsilon=0$.
+
+\part{Normalization and spectral bounds}
+
+\section{Plancherel constants}
+\label{xi:sec:pl}
+
+Volume VIII, Proposition~3.3 (SCI18) fixes every normalization by the heat-kernel diagonal
+\begin{equation}
+e^{s\Delta_{\rm LB}}(e,e)=(4\pi s)^{-3/2}\big(A_0+A_1s+A_2s^2+\dots\big),\quad A_0=1,\ A_1=\tfrac16R,\
+A_2=\tfrac1{60}|{\rm Ric}|^2+\tfrac1{120}R^2,\label{xi:eq:heat}
+\end{equation}
+the three-dimensional form of the Minakshisundaram--Pleijel coefficients for a homogeneous metric
+(no gradient terms; $|{\rm Riem}|^2=4|{\rm Ric}|^2-R^2$) \st{R*}. $A_0$ tests an overall constant, while $A_1$ and $A_2$ test the proposed density and the shift $c_M$. A finite list of heat coefficients does not uniquely determine an arbitrary spectral measure or its global inversion. All checks fit
+$(4\pi s)^{3/2}h(s)$ by a polynomial of degree five on a short-time grid.
+
+\subsection{Semidirect families}
+\begin{proposition}[semidirect Plancherel formula]\label{xi:prop:plsemi}
+For every $\R^2\rtimes_M\R$ (types I--VII$_h$, class A and B), take a spectral function $P$ for which the diagonal kernels and the displayed integral exist with absolute convergence, for example $P(\lambda)=e^{-s\lambda}$ with $s>0$. Then
+\begin{equation}
+P(-\Delta_{\rm LB})(e,e)=\int\frac{\dd^2q}{(2\pi)^2}\,\langle0|P(H_q)|0\rangle,\qquad
+H_q=-\partial_t^2+c_M^2+|e^{tM^T}q|^2 .\label{xi:eq:plsemi}
+\end{equation}
+For less regular $P$ the equality is interpreted as an operator/direct-integral or distributional identity, not as a finite pointwise number. The same convergence requirement applies to the IX and VIII trace formulas below.
+Grouping $q$ into orbits of the generator turns (\ref{xi:eq:plsemi}) into a weighted trace over
+irreducible representations, $\tr(D^{-1}P(H))$, with $D^{-1}$ multiplication by $e^{u\tr M}$ times the
+orbit Jacobian: the Duflo--Moore operator of the non-unimodular families. For V,
+\begin{equation}
+P(-\Delta_{\rm LB})(e,e)=\frac a{2\pi}\int\dd u\,e^{2au}\langle u|P(H_1)|u\rangle,\qquad
+H_1=-\partial_u^2+a^2+e^{2au}.\label{xi:eq:orbitV}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The map
+\[
+f\mapsto G_q(t)=e^{-c_Mt}\int e^{-iq\cdot x}f(x,t)\,\dd^2x
+\]
+is unitary from $L^2(G,\dd V)$, $\dd V=e^{-2c_Mt}\dd^2x\,\dd t$, onto the direct integral of $L^2(\R,\dd t)$
+over $\dd^2q/(2\pi)^2$, and carries $-\Delta_{\rm LB}$ to $H_q$ (Proposition~\ref{xi:prop:scalar}). The
+kernel at $(e,e)$ is the $q$-integral of the fibre kernels at $t=t'=0$. For V, $q=e^{-au}\bar q$ with $|\bar q|=1$ gives $\dd^2q=ae^{-2au}\dd u\,\dd\phi$, and $H_q$ is $H_1$
+translated by $u$.
+\end{proof}
+Status \st{D}; \st{R*} for the identification with the Duflo--Moore operator (Duflo and Moore 1976).
+H6(a): ten types, $A_0=1$ to $10^{-9}$, $A_1$ and $A_2$ to the printed digits (for example V:
+$A_1=-1.0000000$, $A_2=0.50000$; IV: $-1.0833332$ against $-1.0833333$). H6(b): V against the exact
+$(4\pi s)^{-3/2}e^{-a^2s}$ of $H^3$, $4.1\times10^{-11}$; II against the Landau form
+$\int\dd q\,|q|e^{-sq^2}/(2\sinh s|q|)/(2\pi)^2$, $3.5\times10^{-10}$. H6(c): (\ref{xi:eq:orbitV}) against
+(\ref{xi:eq:plsemi}), $4.1\times10^{-11}$. No Duflo--Moore operator is needed in the $p$-picture because the
+$p$-picture does not split into irreducibles; it is needed when one does, and (\ref{xi:eq:orbitV}) shows it.
+
+\subsection{Bianchi IX}
+\begin{proposition}[IX Plancherel normalization]\label{xi:prop:plix}
+With the Riemannian volume $16\pi^2/(c_1c_2c_3)$ of SU(2),
+\begin{equation}
+P(-\Delta_{\rm LB})(e,e)=\frac{c_1c_2c_3}{16\pi^2}\sum_{j\in\N/2}(2j+1)\,\tr P(H_j),\qquad H_j=\sum_ac_a^2J_a^2 .\label{xi:eq:plix}
+\end{equation}
+The quotient SO(3) has $c_1c_2c_3/(8\pi^2)$ and integer $j$; both have the same expansion
+(\ref{xi:eq:heat}) to all orders in $s$.
+\end{proposition}
+Status \st{D}; Peter--Weyl \st{R} (Volume VIII, Proposition~2.4). H4(a): round
+$(A_0,A_1,A_2)=(1,0.25,0.03125)$ exactly; LRS $c=(1,1,1.4)$ exact; anisotropic $c=(0.8,1.1,1.5)$:
+$A_1=0.20098617$ against $0.20098611$, $A_2=0.084336$ against $0.084340$ (fit truncation). H4(c):
+the SU(2) and SO(3) traces agree to $10^{-15}$ for $s\le0.095$ and differ by $26\%$ and $47\%$ at
+$s=2$ and $4$. Sum rules fix the local normalization and cannot see the global group \st{D}; the
+topology enters at $s\sim r^2$ only.
+
+\subsection{Bianchi VIII}
+\label{xi:sec:plviii}
+In the $K$-type model of Volume VIII, Proposition~2.5, a parity chain $m\in m_*+2\Z$ carries
+\begin{equation}
+\langle m|H|m\rangle=c_1^2m^2+\tfrac12(c_2^2+c_3^2)(m^2-\lambda),\qquad
+\langle m|H|m+2\rangle=-\tfrac14(c_2^2-c_3^2)\,\alpha_m\alpha_{m+1},\label{xi:eq:chain}
+\end{equation}
+$\alpha_m^2=m(m+1)-\lambda$; principal series $\lambda=-\tfrac14-\nu^2$, $m\in\tau+\Z$; discrete series
+$\lambda=m_0(m_0-1)$, $|m|\ge m_0>\tfrac12$.
+
+\begin{proposition}[VIII Plancherel constants]\label{xi:prop:plviii}
+For the simply connected VIII group, with the Riemannian volume as Haar measure and the convergence condition above,
+\begin{multline}
+P(-\Delta_{\rm LB})(e,e)=\frac{c_1c_2c_3}{4\pi^2}\Big[\int_0^1\!\dd\tau\int_0^\infty\!\dd\nu\,
+\frac{\nu\sinh2\pi\nu}{\cosh2\pi\nu+\cos2\pi\tau}\,\tr P(H_{\nu,\tau})\\
++\sum_\pm\int_{1/2}^\infty\dd m_0\,\big(m_0-\tfrac12\big)\tr P(H_{D^\pm(m_0)})\Big].\label{xi:eq:plviii}
+\end{multline}
+The same constant multiplies both series.
+\end{proposition}
+\begin{proof}[Derivation]
+(i) The right action of $\tilde K=\exp(\R L_1)\cong\R$ commutes with left translations; its Fourier
+transform splits $L^2(\SLt)$ into sections of the homogeneous line bundles of charge $m$ over
+$\SLt/\tilde K=H^2$. (ii) For $c_2=c_3$, $-(L_2^2+L_3^2)$ acts on charge-$m$ sections as the Landau
+Hamiltonian on the hyperbolic plane with field $b=|m|$: by Volume VIII, Proposition~2.5,
+$-(L_2^2+L_3^2)|m\rangle=(m^2-\lambda)|m\rangle$, which is $b^2+\tfrac14+\nu^2$ on the principal series (the
+continuum) and, with $m=m_0+n$, equals $2m_0n+n^2+m_0=b(2n+1)-n(n+1)$ on the discrete series: the Landau
+level $n$ with $m_0=b-n>\tfrac12$. (iii) Comtet's density of states per unit area,
+$\nu\sinh2\pi\nu/(\cosh2\pi\nu+\cos2\pi b)$ on the continuum and $b-n-\tfrac12$ on level $n$ (both divided
+by $2\pi$), combined with $\dd m$ and $\tau=m\bmod1$, gives the two densities of (\ref{xi:eq:plviii}), which
+are those of Puk\'anszky's formula. (iv) The decomposition into irreducibles does not depend on the
+metric; only $H_\pi$ does, so (\ref{xi:eq:plviii}) holds for $c_2\ne c_3$ with the chains
+(\ref{xi:eq:chain}). (v) An independent explicit normalization is Kitaev, arXiv:1711.08169v2, Section~4.4, equations (76)--(79), read in this revision: it gives $1/(4\pi^2)$ for both series in the unit-generator Haar measure. Rescaling to $e_a=c_aL_a$ gives $\dd V=(c_1c_2c_3)^{-1}\dd V_0$, hence the inverse factor $c_1c_2c_3$ in the diagonal kernel. Equation (\ref{xi:eq:heat}) independently tests this normalization.
+\end{proof}
+Status: (i), (ii), (iv) \st{D}; (iii) \st{R*} (Comtet 1987; Puk\'anszky 1964, not read in full in R165);
+(v) \st{R} for the explicit measure just cited and \st{D} for the metric-volume scaling; H5 is a finite numerical consistency check of the imported densities. The original Comtet/Puk\'anszky route in (iii) remains marked \st{R*}, since those full proofs were not re-read. H5(a): Comtet's density reproduces the two-dimensional magnetic heat
+coefficients $a_1=-\tfrac13$, $a_2=\tfrac1{15}-\tfrac16b^2$ for $b=0$, $0.3$, $0.7$, $1.6$, $2.45$ (below and
+above $b=\tfrac12$, where the first Landau level appears), worst $2.8\times10^{-6}$. H5(b): LRS
+$c=(0.8,1,1)$: $A_0=0.999999999$, $A_1=-0.4635415$ against $-0.4635417$, $A_2=0.180389$ against
+$0.180396$; anisotropic $c=(0.8,1,1.3)$: $A_0=0.999999991$, $A_1=-0.6834090$ against $-0.6834103$,
+$A_2=0.418225$ against $0.418301$. H5(c): the principal series carries $62\%$ (LRS) and $58\%$
+(anisotropic) of $A_0$, the discrete series the rest; the $\tau$-blind density $\nu\tanh\pi\nu$ gives
+$A_0=1$ but $A_1=-0.5156$ against $-0.4635$, so $A_1$ detects the dependence on the central character.
+H5(e): doubling every quadrature node count changes $(A_0,A_1)$ by $6.6\times10^{-12}$. Together with the explicit imported formula, this supplies the normalization requested by B1.4 for the stated universal cover. A covariance using (\ref{xi:eq:plviii}) must still specify its spectral operator, convergence, representation cutoffs, and any quotient occurrence data; neither the heat fit nor the formula alone verifies a general BASS inverse transform or coupled solver.
+
+\section{Certified block traces}
+\label{xi:sec:cert}
+
+Heat-kernel and covariance sums over blocks need $\langle u|f(H_\pi)|u\rangle$ and $\tr f(H_\pi)$ for
+completely monotone $f$ ($(-1)^kf^{(k)}\ge0$; $e^{-sx}$, $x^{-3/2}$). Volume X bounded the IX block traces
+by Berezin--Lieb with relative width $\sim1/j$; that route needs coherent states with a resolution of
+the identity, which the principal series of VIII, not square integrable, does not provide \st{R*}. The
+truncated moment problem gives a sharper route that applies to every block.
+
+\begin{proposition}[Gauss and Gauss--Radau brackets]\label{xi:prop:gauss}
+Let $H\ge\underline h$ on $\Hs_\pi$, $u$ a unit vector, $J_n$ the depth-$n$ Jacobi matrix of the Lanczos
+recursion of $H$ from $u$, $G_n(f)=\langle e_1|f(J_n)|e_1\rangle$ and $R_n(f;\underline h)$ the Gauss--Radau
+rule with a node fixed at $\underline h$. Here $R_n$ has $n+1$ nodes (the $n$ Lanczos nodes augmented using the next recurrence coefficient), so its polynomial exactness degree is $2n$. Assume the required moments exist, the relevant spectral expectations are finite, and the Lanczos recursion is defined; in infinite dimension these are domain conditions on $u$. For completely monotone $f$,
+\begin{equation}
+G_n(f)\ \le\ \langle u|f(H)|u\rangle\ \le\ R_n(f;\underline h).\label{xi:eq:gauss}
+\end{equation}
+For $f(x)=x^{-3/2}$ the upper bound needs $\underline h>0$.
+\end{proposition}
+The error of the Gauss rule is $f^{(2n)}(\zeta)/(2n)!\int\pi_n^2\,\dd\mu_u\ge0$ and that of the Radau rule
+$f^{(2n+1)}(\zeta)/(2n+1)!\int(x-\underline h)\pi_n^2\,\dd\mu_u\le0$ \st{R*} (Golub and Meurant). In FRG terms
+(Volume I, Theorem XII.1): the first moments of the spectral measure $\mu_u$, which the Krylov space
+determines, cut out the set of realizable completions; Gauss and Gauss--Radau rules are its extremal
+(principal) representations, and for $f$ with sign-definite derivatives $\int f\,\dd\mu$ is extremal at
+them (Markov--Krein) \st{R*}. The realizability interval is an exact-arithmetic mathematical bracket. A floating-point certificate additionally requires controlled recurrence and quadrature rounding, outward bounds, and any omitted spectral-tail bound; ordinary double-precision H7 output supplies a numerical check, not that certificate.
+Lower bounds $\underline h$: $|a|^2$ in class B (Proposition~\ref{xi:prop:scalar}); on VIII
+$\min(c_2^2,c_3^2)(\tfrac14+\nu^2)$ (principal) and $c_1^2m_0^2+\min(c_2^2,c_3^2)m_0$ (discrete), from
+(\ref{xi:eq:chain}) \st{D}.
+
+\begin{proposition}[trace bracket by interlacing]\label{xi:prop:interlace}
+Let $P$ project on the $K$-types of a window, $Q=1-P$, $L\le QHQ$ diagonal, and $E$, $E'$ the
+non-negative edge terms with $\begin{psmallmatrix}E&B\\B^\dagger&E'\end{psmallmatrix}\ge0$ for the coupling
+$B=PHQ$ (for a tridiagonal chain, $|B|$ on the two edge states). Assume semibounded self-adjoint form realizations with discrete eigenvalues in the comparison and finite displayed traces; $f$ must be defined on the spectra of both comparison operators. For decreasing $f\ge0$,
+\begin{equation}
+\tr f(PHP)\ \le\ \tr f(H)\ \le\ \tr f(PHP-E)+\tr f(QLQ-E').\label{xi:eq:interlace}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Cauchy interlacing gives $\lambda_k(PHP)\ge\lambda_k(H)$ for the first $\dim P$ eigenvalues; $f$ is
+decreasing and non-negative. $H\ge(PHP-E)\oplus(QLQ-E')$ and Weyl monotonicity give the upper bound.
+\end{proof}
+Status \st{D} (Proposition~\ref{xi:prop:interlace}); \st{D} for the application of
+Proposition~\ref{xi:prop:gauss}, \st{R*} for its error formulas. H7(a): IX, $sj^2=1$, depth three: relative
+width of the trace bracket $3.8\times10^{-7}$, $1.6\times10^{-7}$, $4.9\times10^{-8}$ for $j=5,10,20$, against the
+Berezin--Lieb widths $0.115$, $0.050$, $0.023$ of Volume X. H7(b): VIII principal ($\nu=0.9$, $\tau=0.3$) and
+discrete ($m_0=1.7$) chains, anisotropic: every bracket holds; depth eight gives widths $5.0\times10^{-9}$ and
+$9.4\times10^{-8}$ for $e^{-sH}$, $8.0\times10^{-4}$ and $3.3\times10^{-5}$ for $H^{-3/2}$. H7(c): the principal trace with
+windows $|m|\le12,20,32$ gives widths $4.4\times10^{-5}$, $4.3\times10^{-11}$ and round-off; the last reported width is $-2.4\times10^{-15}$, an ordinary-rounding inversion rather than a certified non-negative interval. The VIII
+item of Volume X, Section~8.4 (``the Berezin--Lieb route does not transfer'') is thereby answered.
+
+\subsection{Identifiability of the Plancherel constants}
+In FRG terms (Volume I, Theorem XVI.3, kernel criterion) the question whether sum rules fix the
+Plancherel constants is the injectivity of the observation map $(\kappa_P,\kappa_D)\mapsto(A_0,A_1)$, where
+$\kappa_P$, $\kappa_D$ multiply the two series in (\ref{xi:eq:plviii}). The map is linear with determinant
+$-0.133$ (LRS) and $-0.183$ (anisotropic), so its kernel is trivial; solving it returns
+$(\kappa_P,\kappa_D)=(0.99999967,1.00000055)$ and $(0.99999706,1.00000405)$, and the predicted $A_2$
+matches the exact value to $7\times10^{-6}$ and $7.5\times10^{-5}$, the level of the fit truncation \st{D} (H5(d)).
+$A_0$ alone could not separate the two series; $A_1$ can because the two series weigh curvature differently. This injectivity is within the assumed two-constant density family, not identifiability of arbitrary measures from two heat coefficients.
+
+\section{The analytic strip for \texorpdfstring{VI$_h$}{VIh}}
+\label{xi:sec:vih}
+
+Volume X, Proposition~6.2 showed that the windowed fibre covariance of V decays off the diagonal at
+the rate set by the strip of analyticity $\pi/(2|a|)$ of the symbol $P(\xi^2+c_M^2+W_q(T))$, and left VI$_h$
+open. With $M$ normal and real eigenvalues $\lambda_1>0$, $\lambda_2$, $W_q(T)=Be^{2\lambda_1T}+Ce^{2\lambda_2T}$,
+$B,C>0$; write $A=\xi^2+c_M^2$.
+
+\begin{proposition}[VI$_h$ strip]\label{xi:prop:vih}
+\begin{enumerate}\itemsep0pt
+\item $0<\lambda_2<\lambda_1$: $A+W_q(T)\ne0$ for $|\mathrm{Im}\,T|<\pi/(2\lambda_1)$, and the bound is sharp.
+\item $\lambda_2<0<\lambda_1$: $A+W_q(T)\ne0$ for $|\mathrm{Im}\,T|<\pi/(2(\lambda_1+|\lambda_2|))$. The nearest zero
+moves from this value (for $A\ll W_{\min}$) to $\pi/(2\max(\lambda_1,|\lambda_2|))$ (for $A\gg W_{\min}$),
+$W_{\min}=\min_tW_q(t)$.
+\item $\lambda_2=0$ (III): as V with $A$ replaced by $A+C$; the strip is $\pi/(2\lambda_1)$.
+\item With an analytic window placed at a turning point, the windowed covariance decays off the
+diagonal at the strip of the exponential that dominates there.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Proof of (i)--(iii)]
+Positive multiples of $1$, $e^{2i\lambda_1\tau}$, $e^{2i\lambda_2\tau}$ ($\tau=\mathrm{Im}\,T$) cannot sum to zero if their
+arguments lie in an open half-plane. The arguments span an arc of length $2\lambda_1|\tau|$ in (i) and
+$2(\lambda_1+|\lambda_2|)|\tau|$ in (ii). For $A$ large the zero near the right (left) turning point solves
+$Be^{2\lambda_1T}\approx-A$ ($Ce^{2\lambda_2T}\approx-A$), with $\mathrm{Im}\,T\to\pi/(2\lambda_1)$
+($\pi/(2|\lambda_2|)$).
+\end{proof}
+Status: (i)--(iii) \st{D}; the monotone transition in (ii) and item (iv) \st{I}, numerical. H8(a): the
+smallest $|\mathrm{Im}\,T|$ over a grid of $(A,q)$ is $1.57108\ge\pi/2$ for $\lambda=(1,0.4)$ and
+$1.20836\ge1.20830$ for $(1.3,0.2)$. H8(b): for $\lambda=(1,-0.6)$ and $A/W_{\min}=10^{-4},\dots,10^4$ the nearest
+zero is $0.9818$, $0.9873$, $1.4007$, $1.5707$, $1.5708$, inside $[0.9817,1.5708]$ and non-decreasing.
+H8(c): $\lambda=(1,-0.6)$, $\xi=20$, window on the right turning point: fitted rate $1.5434$ against
+$\pi/2$ ($-1.7\%$); on the left turning point $2.5660$ against $\pi/1.2=2.6180$ ($-2.0\%$), the same bias as
+Volume X's C5.
+
+\begin{corollary}[VI$_0$ in closed form]\label{xi:cor:vi0}
+For $\lambda_2=-\lambda_1=-\lambda$ (class A, $c_M=0$, $A=\xi^2$) the zeros satisfy $Bw^2+Aw+C=0$ with
+$w=e^{2\lambda T}$, and the nearest one has
+\begin{equation}
+|\mathrm{Im}\,T|=\frac{\pi-\arccos\big(A/2\sqrt{BC}\big)}{2\lambda}\ \ (A<2\sqrt{BC}),\qquad
+\frac\pi{2\lambda}\ \ (A\ge2\sqrt{BC}).\label{xi:eq:vi0}
+\end{equation}
+\end{corollary}
+Status \st{D}; H8(b) with $\lambda=(1,-1)$ gives $0.7854$, $0.7904$, $\pi/2$, $\pi/2$, $\pi/2$, which is
+(\ref{xi:eq:vi0}). At $\xi=0$ the strip shrinks to $\pi/(4\lambda)$.
+
+\begin{remark}[non-normal $M$]\label{xi:rem:nonnormal}
+In the Ellis--MacCallum form of VI$_h$, $M=aI+\begin{psmallmatrix}0&-n_2\\n_3&0\end{psmallmatrix}$ with
+$n_2n_3<0$ is normal only if $n_2=-n_3$. Otherwise $W_q$ has a cross term $2De^{(\lambda_1+\lambda_2)T}$ with
+$D^2<BC$. For $D\ge0$ its argument lies between the other two and Proposition~\ref{xi:prop:vih} holds
+unchanged \st{D}; for $D<0$ the half-plane argument fails, and the strip is open \st{O}.
+\end{remark}
+
+\section{Status, verification and relation to earlier volumes}
+\label{xi:sec:status}
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{4.0cm}L{3.6cm}L{6.6cm}@{}}
+\toprule
+item & before R165 & after R165\\
+\midrule
+harmonic equation, every type & transform form (Vol.\ VIII \S1) & pointwise, $H_\pi\ge|a|^2$, twist necessary \st{D}\\
+tensor harmonics & rest-space tensors (Vol.\ X) & rank-$\ell$ equation, Ricci and $S_{ab}$ terms \st{D}\\
+hierarchy couplings & FLRW $\kappa_\ell$ only & Lanczos $\kappa_\ell$ in any block; selection rule \st{D}\\
+sky projection & IX single rank (Vol.\ X Prop.\ 7.1) & V reproduces open FLRW \st{D}; anisotropic content \st{I}\\
+Plancherel, semidirect & $p$-picture \st{D}, untested & ten types, orbit form = Duflo--Moore \st{D}/\st{R*}\\
+Plancherel, IX & Peter--Weyl \st{R} & normalization tested; local only \st{D}\\
+Plancherel, VIII (B1.4) & densities \st{R}, constants open & explicit measure \st{R}, volume scaling \st{D}; H5 numerical check\\
+block traces & Berezin--Lieb, IX only & Gauss--Radau and interlacing, IX and VIII \st{D}/\st{R*}\\
+VI$_h$ strip & \st{O} & normal $M$ \st{D}/\st{I}; non-normal, $D<0$ \st{O}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Still open: the three-dimensional windowed bandwidth check for VIII (Volume X, VN19 analogue) \st{O};
+the exact-symbol Paley--Wiener step of Volume X, Proposition~6.2(ii) \st{I}; the VI$_h$ strip for
+non-normal $M$ with $D<0$ \st{O}; the anisotropic ray-map remainder (VN20) \st{I}; class B gluing
+\st{O}; the use of Proposition~\ref{xi:prop:kappa} for line-of-sight radial functions in anisotropic
+models, which needs the ray map \st{I}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{0.9cm}L{4.6cm}L{4.4cm}L{4.2cm}@{}}
+\toprule
+id & test & pass & kill\\
+\midrule
+VN23 & harmonic equation in code (H1) & block Laplacian equals the coordinate Laplacian to $10^{-9}$ for every type & any class B mode without the twist accepted\\
+VN24 & tensor harmonics (H2) & (\ref{xi:eq:Dc}), (\ref{xi:eq:pstf}) to round-off on generated blocks & residual above round-off, or the untwisted block Laplacian passes the symmetry test\\
+VN25 & block streaming (H3) & skew to $10^{-12}$; FLRW $\kappa_\ell$ to $10^{-10}$; ranks 1, 2 pure & non-skew; impurity at $\ell\le2$\\
+VN26 & Plancherel IX and semidirect (H4, H6) & $A_0,A_1,A_2$ of (\ref{xi:eq:heat}) & $A_0\ne1$ or $A_1\ne R/6$\\
+VN27 & Plancherel VIII (H5) & $A_0,A_1,A_2$ for LRS and anisotropic; $(\kappa_P,\kappa_D)=(1,1)$ & $\tau$-blind density accepted\\
+VN28 & certified traces (H7) & brackets contain the exact value; widths fall with depth and window & a bracket excludes the exact value\\
+VN29 & VI$_h$ strip (H8) & zeros outside the proven strip; rate within $5\%$ of the local strip & a zero inside; rate outside\\
+VN30 & sky projection (H9) & isotropic misfit $\le10^{-8}$; anisotropic content linear at small $\chi$ & isotropic misfit; termination broken on round IX\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Volume VIII: the universal-cover normalization part of B1.4 is supplied by Proposition~\ref{xi:prop:plviii}; SCI18 has the finite H4--H6 checks;
+the Plancherel paragraph after Proposition~2.5, marked \st{R} with the normalization to be verified,
+is resolved by Proposition~\ref{xi:prop:plviii}, and Addendum~A of Volume VIII records this. Volume X: Proposition~7.4
+(Berezin--Lieb) is superseded for numerical use by Propositions~\ref{xi:prop:gauss} and
+\ref{xi:prop:interlace}; the VI$_h$ item after Proposition~6.2 and the VIII Plancherel item of
+Section~8.4 are answered here; Addendum~A of Volume X records this. Volume IX is unchanged. The FRG
+links used are Theorem XII.1 (Section~\ref{xi:sec:cert}) and Theorem XVI.3 (identifiability); the RKTE
+rest-space tensors of Volume X are the $\mathrm{PSTF}_\ell$ factor of (\ref{xi:eq:block}).
+
+\section*{Current-edition source and evidence contract}
+\addcontentsline{toc}{section}{Current-edition source and evidence contract}
+This edition incorporates the RKTE--BHIF REVTeX synthesis of 5 December 2026, especially Section VI (pp.~9--12), the physical-measure and moving-basis derivations in Sections 11.8--11.18, the error protocol (pp.~88--90), and the COVSPIN controls (pp.~95--98). Its original round-specific numerical residuals are historical results from the named scripts, not new executions implied by this revision. Algebraic derivation, imported theorems, finite numerical checks and implementation acceptance remain distinct. The source base is BASS commit \path{4d27a99516a4efb2f348742b874cd50907856e00}; the accompanying change log records the exact source and output hashes.
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{enumerate}\itemsep0pt
+\item BASS Research Dossiers VIII, IX (2 December 2026) and X (2 December 2026).
+\item Relativistic kinetic theory with internal degrees of freedom, research report, 2 December 2026
+(RKTE), Chapter~4.
+\item Filtered Relational Geometry, research reports, Volume~I (30 November 2026), Theorems XII.1 and
+XVI.3.
+\item A.~Comtet, On the Landau levels on the hyperbolic plane, Ann.\ Phys.\ 173 (1987) 185,
+doi:10.1016/0003-4916(87)90098-4 \st{R*}.
+\item L.~Puk\'anszky, The Plancherel formula for the universal covering group of SL(R,\,2), Math.\
+Ann.\ 156 (1964) 96, doi:10.1007/BF01359927 \st{R*}.
+\item M.~Duflo and C.~C.~Moore, J.\ Funct.\ Anal.\ 21 (1976) 209 \st{R*}.
+\item G.~H.~Golub and G.~Meurant, Matrices, Moments and Quadrature with Applications (Princeton,
+2010) \st{R*}.
+\item M.~G.~Krein and A.~A.~Nudel'man, The Markov Moment Problem and Extremal Problems (AMS, 1977)
+\st{R*}.
+\item L.~F.~Abbott and R.~K.~Schaefer, Astrophys.\ J.\ 308 (1986) 546 \st{R*}.
+\item A.~Kitaev, Notes on $\widetilde{\mathrm{SL}}(2,\mathbb R)$ representations, arXiv:1711.08169v2 (2018), Section~4.4, equations (76)--(79), read in this revision \st{R}.
+\item NIST Digital Library of Mathematical Functions, 10.32.9 and 14.3 \st{R*}.
+\item P.~B.~Gilkey, Invariance Theory, the Heat Equation, and the Atiyah--Singer Index Theorem (CRC,
+1995) \st{R*}.
+\item G.~F.~R.~Ellis and M.~A.~H.~MacCallum, Commun.\ Math.\ Phys.\ 12 (1969) 108 \st{R*}.
+\item J.~Milnor, Adv.\ Math.\ 21 (1976) 293; V.~I.~Arnold, Ann.\ Inst.\ Fourier 16 (1966) 319 \st{R*}.
+\end{enumerate}
+
+\end{document}

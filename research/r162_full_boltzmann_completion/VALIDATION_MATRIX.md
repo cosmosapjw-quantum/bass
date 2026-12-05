@@ -1,5 +1,7 @@
 # FBC validation matrix
 
+Integration note (2026-12-05): all row IDs, numeric keys, owners and historical EXISTS/NEW/COMMAND states remain. EXISTS means a test exists, not that every condition in the row was freshly passed. Current bounded runs are in `research/rkte_bhif_upgrade_20261205/IMPLEMENTATION_REPORT.md`.
+
 Rows are the checks of the Full Boltzmann Completion program. Tolerances live in
 `docs/full-boltzmann-contract.json` under the key in column "key" (a row ID matches every
 key equal to it or starting with `ID-`); `structural` rows have no numeric tolerance.
@@ -34,11 +36,11 @@ are `tests/file.py::name`.
 | SCI5 | continuity at FLRW | bipolar linearity of H5.2; B1.1; H6.1 | linear response | SCI5 | H3.2, H5.2, H5.3, H6.1, B1.1, B1.3, B1.5 | NEW |
 | SCI6 | collisionless Bianchi I against exact characteristics | rays test of X5.1 | `homogeneous_sky` `Field::Rays` | SCI6 | X5.1, X5.3, L1.1 | NEW |
 | SCI7 | separate universe | `perturb::mode::tests::kappa_zero_mode_is_the_homogeneous_shear_response` | R161 proposition 4 | SCI7 | H3.1 | EXISTS |
-| SCI8 | spatial gauge and E6 gauge test | `perturb::mode::axial_followup_tests::finite_bi_pure_spatial_gauge_kinetic_cancellation`; H4.1 tests | R160 erratum E6 | SCI8 | H4.1 | EXISTS |
+| SCI8 | spatial gauge exists; general temporal E6 is a separate H4.1 obligation | `perturb::mode::axial_followup_tests::finite_bi_pure_spatial_gauge_kinetic_cancellation`; H4.1 tests | R160 erratum E6 | SCI8 | H4.1 | EXISTS |
 | SCI9 | rotation covariance | `perturb::los::tests::rotation_by_one_ray_pixel_rotates_every_response`; rotated fixtures of X4.1 | R160 V11 | SCI9 | X4.1 | EXISTS |
 | SCI10 | polarization parity and E/B conventions | tests of Q3.1, X5.1, Q7.3 | parity; CAMB sign (R160 V8) | SCI10 | Q3.1, X5.1, Q7.3 | NEW |
 | SCI11 | FLRW against CAMB | `perturb::los::tests::debug_flrw_cl` (ignored; `R160_*` settings); `scripts/camb_reference.py` of H5.1 | CAMB, R160 x_e table | SCI11-low, SCI11-high | H3.1, H4.1, H5.1 | EXISTS |
-| SCI12 | Q-perturbation free streaming | Q7.1 test | exp(-i kappa.e delta eta) | SCI12 | Q7.1 | NEW |
+| SCI12 | Q-perturbation free streaming | Q7.1 test | exp(-i k integral c dt/a) in the stated flat fixture | SCI12 | Q7.1 | NEW |
 | SCI13 | tilted background: Codazzi balance, electron-frame equilibrium | tests of H2.1, H2.2, Q5.1 | Python H5, Q7b kernels | SCI13 | H2.1, H2.2, Q5.1 | NEW |
 | SCI14 | exact observer boost | `perturb::los::tests::small_boost_matches_first_order_aberration` (first order); tests of X5.2, H5.2 | Challinor and van Leeuwen 2002 | SCI14 | X5.2, H5.2, L1.5 | EXISTS |
 | SCI15 | superhorizon conservation | `perturb::mode::tests::flrw_superhorizon_curvature_is_conserved_and_constraints_hold`; Q7.2 analogue | analytic | SCI15 | Q7.2, H6.1 | EXISTS |
@@ -142,3 +144,14 @@ their owners (X0.3, H1.2 and X7.1, X8.2, X0.2) and registered in the JSON (ADP1 
 | IND-RAY | RayMap indicator threshold: NUM7 calibration of I_ray | `fullsky::los::tests::fbc_raymap_indicator_calibration` | AP-T16 | IND-RAY | L1.1 | NEW |
 | IND-HQ | threshold for I_HQ (contract section 15; registered in R166 for the R164 key) | calibration inside the ADP2 matrix | dossier IX eq. 16.1 | IND-HQ | H1.2, X7.1 | NEW |
 | IND-GOAL | threshold for I_goal (contract section 15; registered in R166 for the R164 key) | calibration inside the ADP2 matrix | dossier X Prop. 4.2 | IND-GOAL | H1.2, X7.1 | NEW |
+
+
+## Scope of integration requirements
+
+SCI10/LOS-P1 distinguish signed screen convention and Doppler weight.
+SCI18 separates representation theorems, metric rescaling and finite sum-rule
+checks. LOS-HQ preserves initial boundary, all sources, clock/mass adjoint and
+detector identity. NUM7/ADP2 keep I_H angular and I_L bipolar. Sampled fractions
+are not continuum certificates; standalone dossier scripts are not the future
+fullsky tests named here. The bounded document checker
+`python scripts/check_rkte_fbc_contract.py` does not promote SW3/SW5 or product rows.

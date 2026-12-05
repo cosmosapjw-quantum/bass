@@ -2,6 +2,7 @@
 \usepackage[a4paper,margin=2.4cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
 \usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
 \numberwithin{equation}{section}
 \newtheorem{proposition}{Proposition}[section]
 \newtheorem{lemma}[proposition]{Lemma}
@@ -26,7 +27,8 @@
 \large Linear perturbations on Bianchi backgrounds: exact harmonic analysis,\\
 gauge-safe sources, moving electrons and the high-multipole sky}
 \author{BASS research round R162 (theory gates of the Full Boltzmann Completion plan)}
-\date{2 December 2026}
+\date{2 December 2026; revised 5 December 2026}
+\setlength{\emergencystretch}{2em}
 \begin{document}
 \maketitle
 
@@ -62,7 +64,7 @@ backgrounds, and Section~\ref{viii:sec:gates} maps every result to its plan task
 Each result carries one marker. \st{D}: derived in this volume; the check that
 supports it is named next to it. \st{R}: taken from the cited literature or an earlier
 volume and not re-derived here. \st{O}: open; a plan task gated on it stays closed.
-A tracked approximation is a truncation that carries an indicator and a fail-closed
+\st{I} marks a conditional argument, \st{A} a design or cost estimate. A numerical check is identified separately from a derivation or implementation acceptance. A tracked approximation is a truncation that carries an indicator and a fail-closed
 threshold in the contract (\texttt{docs/full-boltzmann-contract.json}).
 
 Conventions follow Volume I, equations (1.1)--(1.6), and Volume II, equations
@@ -83,7 +85,10 @@ with $k=4$ the energy carrier. The kernels $P^h$, $G^h$, $K^{\nabla,h}$ and $K^{
 those of Volume II, (2.35)--(2.37). Thomson scattering uses $\kappa=n_e\sigma_T$ and the
 encounter factor $D=\gamma(1-\boldsymbol\beta\cdot\ee)$ of (2.40). The code works in e-fold
 time $\eta$ with $\dd\eta=H\,\dd s$ and with Hubble-normalized variables; every formula
-below converts by these two substitutions.
+below converts by these two substitutions on an interval with $H\ne0$. At a regular maximum-expansion or static point, the normal-length equations remain valid while e-fold time and Hubble normalization cease to be a regular chart; no division by $H$ is made there.
+
+\paragraph{Geometric and representation inputs.}
+The Bianchi group or a stated cover/quotient belongs to the homogeneous normal slices. A general tilted observer changes energy, screen and clock; a vortical observer rest distribution is not substituted for this spatial manifold. The local angular labels $(j,m,s)$ and the spatial labels $(\pi,\text{multiplicity},\text{occurrence})$ are independent. All statements about inverse transforms and covariances require their declared Haar/physical measure, domain, boundary conditions and occurrence data. The shifted frame derivative is an algebraic transform identity; by itself it is not an unweighted Hilbert--Schmidt Plancherel theorem for every class-B group.
 
 Check scripts are cited by paths relative to the R162 package
 \path{research/r162_full_boltzmann_completion/} of the BASS repository.
@@ -185,8 +190,7 @@ $\Delta_{\mathrm{LB}}=\sum_ie_ie_i-2a^ie_i$ (from Volume I, (1.4)), becomes
 d_i=E_i{}^\alpha\,\dd\pi(X_\alpha),
 \label{viii:eq:lap}
 \end{equation}
-which is manifestly self-adjoint and bounded below by $|a|^2$. In class B the bound is the
-spectral gap of the open families (for Bianchi V it is the curvature scale $a^2$).
+whose non-negative quadratic form defines the self-adjoint realization, with lower bound $|a|^2$, on the stated common domain. The lower bound is attained as the spectral threshold in the hyperbolic V branch; it is not asserted to be the exact bottom of every class-B fibre. Opposite-sign active exponents in VI$_h$ instead give the two-sided confining fibres described below.
 \end{remark}
 
 %======================================================================
@@ -372,14 +376,16 @@ Casimir value gives $|\alpha_m|^2$. The Laplacian follows from
 $-\sum_ac_a^2\dd\pi(L_a)^2$ and $L_2^2-L_3^2=\tfrac12(E_+^2+E_-^2)$.
 \end{proof}
 
-\paragraph{Plancherel measure \st{R; normalization to be verified in code}.}
+\paragraph{Plancherel measure \st{R}; normalization and finite controls in Volume XI.}
 For $\widetilde{\mathrm{SL}}(2,\R)$ the regular representation contains the principal series
-with density proportional to $\nu\sinh(2\pi\nu)/(\cosh2\pi\nu+\cos2\pi\tau)$ in
-$\dd\nu\,\dd\tau$ and the discrete series with density proportional to $|m_0-\tfrac12|$
+with density proportional to
+\[
+ \frac{\nu\sinh(2\pi\nu)}{\cosh(2\pi\nu)+\cos(2\pi\tau)}
+ \quad\hbox{in }\dd\nu\,\dd\tau,
+\]
+and the discrete series with density proportional to $|m_0-\tfrac12|$
 [L.~Puk\'anszky, Math.\ Ann.\ 156 (1964) 96--143]. The density reproduces the two SL(2,$\R$)
-cases, $\nu\tanh\pi\nu$ at $\tau=0$ and $\nu\coth\pi\nu$ at $\tau=\tfrac12$. Task B1.4 must
-fix the overall constants by the sum rule of Section~\ref{viii:sec:sumrule} before any
-covariance is reported.
+cases, $\nu\tanh\pi\nu$ at $\tau=0$ and $\nu\coth\pi\nu$ at $\tau=\tfrac12$. The current normalization is $c_1c_2c_3/(4\pi^2)$ for both series, with the explicit source and numerical controls recorded in Addendum~\ref{viii:sec:addA} and the revised Volume XI. A covariance still needs its declared operator, convergence and truncation control.
 
 \subsection{Flat-symbol limit and its defect}\label{viii:sec:flatlimit}
 
@@ -387,24 +393,17 @@ covariance is reported.
 Consider modes whose fibre content near the observer is concentrated at frame wavenumber
 $|\kappa|\gg|C|$ (semidirect families: $p$ and the local $t$-frequency $k_t$; IX and VIII:
 $K$-types with $|m|\sim|\kappa|/c$). (a) Local defect: the exact operators obey
-$[\Dop_i,\Dop_j]=C^k{}_{ij}\Dop_k$, so any commuting symbol $i\kappa_i$ violates the constraint
-identities of R160 D3 at relative order $|C|/|\kappa|$; in IX and VIII the ladder coefficients
-$\sqrt{(j\mp m)(j\pm m+1)}$ and $\alpha_m$ approach the constant symbol with relative corrections
-$O(1/j)=O(|C|/|\kappa|)$. (b) Global defect: across a region of size $r$ about the observer the exact
+$[\Dop_i,\Dop_j]=C^k{}_{ij}\Dop_k$, so replacing the ordered derivative algebra by commuting symbols drops a commutator of relative size $|C|/|\kappa|$ when the two-derivative scale is $|\kappa|^2$. A corresponding field-error estimate additionally needs a specified localized packet and stability. In IX and VIII, ladder-coefficient expansions are uniform only away from their turning points and on packets whose label width is controlled; they do not make an entire noncommuting representation a constant scalar symbol. (b) Global defect: across a region of size $r$ about the observer the exact
 frame components of a mode drift, in the semidirect families as $q(t,p)=e^{tM^T}p$, by a relative
 amount $O(|C|r)$, which a symbol frozen at the observer misses.
 \end{proposition}
 \begin{proof}
 (a) The commutator identity is (\ref{viii:eq:frameop}); a word of length two in commuting symbols
-differs from the exact word by the commutator, of relative size $|C|/|\kappa|$. For SU(2),
-$J_\pm|jm\rangle$ have the stated coefficients, which equal $j$ up to $O(1)$ for $|m|\ll j$; VIII is the
-same with $|\alpha_m|^2=(m+\tfrac12)^2+\nu^2$. (b) $e^{tM^T}=\mathbb 1+tM^T+O(t^2|M|^2)$ and
+differs from the exact word by the commutator, of relative size $|C|/|\kappa|$. For SU(2), on $|m/j|\le1-\varepsilon$ the coefficients are $j\sqrt{1-(m/j)^2}+O(1)$; the replacement by $j+O(1)$ needs the stronger condition $m^2=O(j)$. Variation over a packet of width $\delta m$ must also be retained. For VIII the explicit expression $|\alpha_m|^2=(m+\tfrac12)^2+\nu^2$ supplies the analogous local expansion. (b) $e^{tM^T}=\mathbb 1+tM^T+O(t^2|M|^2)$ and
 $|M|=O(|C|)$.
 \end{proof}
 
-Part (a) is the theory behind row XFS1: at fixed observer neighbourhood the guarded flat
-symbol and the exact basis agree to $O(|C|/|\kappa|)$, and the measured difference must fall in
-proportion when $|\kappa|$ is raised; this is the scale measured in R161 V-E7. Part (b) is the
+Part (a) motivates row XFS1: for the declared localized input, the guarded flat-symbol approximation must be compared with the exact basis, and any claimed $O(|C|/|\kappa|)$ field error must be observed under refinement and justified by stability; this is the scale measured in R161 V-E7. Part (b) is the
 curvature part of the ray remainder $\Delta$ of Section~\ref{viii:sec:highl}; over the observed
 volume it is $O(|C|r_*)$ and is handled there with its own indicator.
 
@@ -496,33 +495,26 @@ Proposition~\ref{viii:prop:homcov}.
 \begin{proposition}[\st{D}; heat-kernel expansion \st{R}]\label{viii:prop:sumrule}
 For every family the heat-kernel diagonal computed in the mode basis,
 \begin{equation}
-h_\epsilon=\int\dd\mu(\pi)\,\tr\,e^{\epsilon\widehat{\Delta_{\mathrm{LB}}}(\pi)}\quad
+h_\epsilon=\int\dd\mu(\pi)\,\tr\!\left[\mathcal W_\pi e^{\epsilon\widehat{\Delta_{\mathrm{LB}}}(\pi)}\right]\quad
 \Bigl(\text{$p$-picture: }\int\tfrac{\dd^2p}{(2\pi)^2}\,
 \bigl[e^{\epsilon\Delta_p}\bigr](0,0)\Bigr),
 \end{equation}
-must equal $(4\pi\epsilon)^{-3/2}\bigl(1+\tfrac16{}^{(3)}\!R\,\epsilon+O(\epsilon^2)\bigr)$ with
-${}^{(3)}R$ from Volume I, (1.6) [Minakshisundaram--Pleijel]. In Bianchi I and FLRW the
-$p$-picture with a Fourier transform in $t$ is identical to $\int\dd^3k/(2\pi)^3$, so the
-exact basis reproduces the flat-symbol results to roundoff.
+with $\mathcal W_\pi=1$ in the unimodular normalization and the corresponding Duflo--Moore weight in a class-B irreducible orbit formula, must equal $(4\pi\epsilon)^{-3/2}\bigl(1+\tfrac16{}^{(3)}\!R\,\epsilon+O(\epsilon^2)\bigr)$ with
+${}^{(3)}R$ from Volume I, (1.6) [Minakshisundaram--Pleijel]. In Bianchi I, including flat FLRW in Cartesian coordinates, the $p$-picture followed by a Fourier transform in $t$ gives $\int\dd^3k/(2\pi)^3$. Open and closed FLRW require their curved spatial harmonics and the corresponding measures; their equivalence to the flat Fourier symbol is not asserted.
 \end{proposition}
-The leading term fixes the Plancherel constant (needed for VIII); the curvature term tests
-the shape of the measure and the shift $c_M$. These identities are the content of row SCI18.
+Within a specified analytic density family the leading term tests its overall constant and the curvature term tests the proposed shape and modular shift. Finite heat coefficients do not establish a general inverse-transform theorem or identify an unrestricted spectral measure. These identities are the content of row SCI18.
 
 \subsection{Representation-space truncation and $I_{\mathrm{rep}}$}\label{viii:sec:irep}
 
 In the $p$-picture the fibre $L^2(\R_t)$ is discretized on a finite window. Two facts make
 this controllable. First, causality: the observed sky depends on the fields only inside the
-causal past of the observer's past light cone back to the initial slice, which occupies a
-bounded $t$-window $[t_-,t_+]$; an absorbing layer outside the window changes nothing
-inside the domain of dependence. Second, inside the window the fibre functions are smooth
+causal past of the observer's past light cone back to the initial slice, which occupies a bounded $t$-window $[t_-,t_+]$. For a well-posed local hyperbolic evolution with consistent initial data, boundary modifications outside that domain cannot influence it before their characteristics arrive. Elliptic constraint or lapse solves, initial covariances, and numerical boundary reflections require their own compatibility and error controls. Second, inside the window the fibre functions are smooth
 and are expanded in a spectral basis of $-\Delta_p$ (or a polynomial basis).
 
 \begin{definition}[\st{D}]
 $I_{\mathrm{rep}}$ is the largest, over the retained modes, of the share of the response norm
 $\|r_{\ell m}(p,\cdot)\|^2$ carried by the last retained basis block, plus the flux through the
-window boundary normalized by the same norm. For IX and VIII, where every block is finite,
-$I_{\mathrm{rep}}$ is the share of the covariance carried by the largest retained $j$ (IX) or
-$|m|$-band (VIII).
+window boundary normalized by the same physical response norm. IX has finite-dimensional blocks at each $j$; VIII has infinite-dimensional $K$-type blocks that are numerically windowed. The top retained $j$ (IX) or $|m|$ band (VIII) supplies a diagnostic share, with a declared absolute floor when the reference norm vanishes. These last-band shares and two-cutoff differences are indicators, not certified bounds on all omitted content.
 \end{definition}
 
 %======================================================================
@@ -643,8 +635,7 @@ built from N-frame quantities of order $g$ and has no $\kappa^2$ growth; the $\k
 $S_c$ cancel algebraically against those of $-\mathcal L_0G_v$, of which the leading one is
 $-i\kappa_ie^i\,\Kop^{(k)}_{i\boldsymbol\kappa\xi^0}F_k^{\mathrm{bg}}
 =\kappa^2\xi^0(\hat{\boldsymbol\kappa}\cdot\ee)\,\Kop^{(k)}_{\hat{\boldsymbol\kappa}}F_k^{\mathrm{bg}}$.
-The implementation forms $S_N$ term by term from the gauge-transformed N-frame variables, so
-the cancellation is exact and never numerical.
+A conforming implementation must form $S_N$ term by term from the gauge-transformed N-frame variables so that the displayed cancellation is algebraic. The formula does not attest that a current evolution consumer has implemented this map; the temporal/transverse gauge dictionary and the named pure-gauge tests remain separate acceptance obligations.
 \end{proposition}
 \begin{proof}
 Insert $\delta F_{k,c}=\delta F_{k,N}+G$ into the synchronous equation and move
@@ -753,6 +744,8 @@ characteristic, $\tilde F=O^{-1}F_kO^{-T}$ obeys $\dot{\tilde F}=(kR-\kappa D)\t
 integrate. The rank statement is (2.44).
 \end{proof}
 
+The low-rank form of the instantaneous Thomson gain does not imply a closed low-rank evolution: streaming, anisotropic geometry and boosts couple it to higher moments. Its input record and the initial boundary contribution must therefore be converged independently.
+
 Consequences for task X5.3. (i) The observed mean sky at any multipole is a pointwise
 evaluation: for each pixel direction one integrates the ray ODE (direction, screen transport,
 $\int kR$, optical depth) and the gain integral; nothing in (\ref{viii:eq:meansky}) is
@@ -781,18 +774,17 @@ tracked truncations.
 Use canonical coordinates $X\in\R^3$ at the observer, $g=\exp(X^\alpha X_\alpha)$. The past ray of the
 observed line-of-sight direction $\nn=-\ee_0$ obeys
 \begin{equation}
-\frac{\dd X}{\dd s}=-\frac{\mathrm{ad}_X}{1-e^{-\mathrm{ad}_X}}\,\varepsilon(s),\qquad
+\frac{\dd X}{\dd s}=+\frac{\mathrm{ad}_X}{1-e^{-\mathrm{ad}_X}}\,\varepsilon(s),\qquad
 \varepsilon^\alpha(s)=e^i(s)E_i{}^\alpha(s),\qquad X(s_0)=0,
 \label{viii:eq:rayX}
 \end{equation}
-because $g^{-1}\dot g=\frac{1-e^{-\mathrm{ad}_X}}{\mathrm{ad}_X}\dot X$ for $g=\exp X$, and the photon
-moves along $+\ee$ in forward time. Decompose
+because $g^{-1}\dot g=\frac{1-e^{-\mathrm{ad}_X}}{\mathrm{ad}_X}\dot X$ for $g=\exp X$, and the photon moves along $+\ee$ in forward time. The past ray is obtained by integrating this same equation from $s_0$ to smaller $s$, without changing the sign again. The logarithmic chart must remain nonsingular; otherwise a group-valued ray or a chart transition is required. Decompose
 \begin{equation}
 X(s;\nn)=\mathcal A(s)\,\nn+\Delta(s;\nn),\qquad
 \mathcal A(s)=\frac{3}{4\pi}\int X(s;\nn)\,\nn^T\dd^2n ,
 \label{viii:eq:Adecomp}
 \end{equation}
-so that $\Delta$ has no dipole part. In FLRW, $\mathcal A=r(s)\mathbb 1$ and $\Delta=0$.
+so that $\Delta$ has no dipole part. In flat FLRW Cartesian coordinates, $\mathcal A=r(s)\mathbb 1$ and $\Delta=0$. A radial group exponential also works for round IX, with its curved radial basis. Open-FLRW geodesics in solvable-group exponential coordinates need not have $\Delta=0$; their exact isotropic projection is hyperspherical (Volume XI).
 
 \begin{proposition}[\st{D}]\label{viii:prop:Delta}
 (a) Bianchi I: with comoving metric $g_{\alpha\beta}(s)$, orthonormal at the observer
@@ -810,9 +802,9 @@ $g^{-1}=\bar a^{-2}(\mathbb 1+\epsilon)$ with $\tr\epsilon=0$,
 \end{equation}
 so $|\Delta|=O(r\|\epsilon\|)$ with harmonic content of degree three and higher, falling
 geometrically with $\|\epsilon\|$.
-(b) General family: from (\ref{viii:eq:rayX}), $X=-\int\varepsilon\,\dd s'+\tfrac12\int[X,\varepsilon]\dd s'
-+O(|C|^2|X|^3)$, so the curvature part of $\Delta$ is $O(|C|\,r^2)$, while the direction flow
-$V$ of (2.25) adds $O(r\,\|\sigma\|)$ through $e^i(s)$.
+(b) General family: from (\ref{viii:eq:rayX}), $X(s)=-\int_s^{s_0}\varepsilon\,\dd s'-\tfrac12\int_s^{s_0}[X,\varepsilon]\dd s'
++O(|C|^2r^3)$, so the curvature part of $\Delta$ is $O(|C|\,r^2)$, while the direction flow
+$V$ of (2.25) contributes through the dimensionless accumulated shear $\int_s^{s_0}\|\sigma\|\,\dd s'$, giving a displacement estimate $O(r\int_s^{s_0}\|\sigma\|\,\dd s')$ in the small-shear regime.
 \end{proposition}
 \begin{proof}
 (a) $\dd x^\alpha/\dd s=g^{\alpha\beta}P_\beta/E$ with $E=\sqrt{g^{\gamma\delta}P_\gamma P_\delta}$;
@@ -820,8 +812,7 @@ expand $E^{-1}$ in $\epsilon$. The dipole projection of the bracket is absorbed 
 $\mathcal A$. (b) Expand $\mathrm{ad}_X/(1-e^{-\mathrm{ad}_X})=1+\tfrac12\mathrm{ad}_X+\dots$.
 \end{proof}
 
-The ray map itself is never approximated: (\ref{viii:eq:rayX}) is integrated numerically to
-roundoff for every direction of a coarse grid, and $\Delta$ is obtained by harmonic analysis
+The ray map is computed from the exact characteristic equation (\ref{viii:eq:rayX}), with separately controlled ODE and interpolation errors on the direction grid, and $\Delta$ is obtained by harmonic analysis
 of that smooth map (truncation tracked by $I_\Delta$ below).
 
 \subsection{Plane-wave dictionary near the observer}
@@ -869,7 +860,7 @@ needs. Its indicator is $I_\Delta=\|R\|_\infty^Q/Q!$ relative to the retained pr
 \subsection{Source factor, wave frame and covariance}
 
 The line-of-sight source at $(s,\Gamma(s;\nn))$ depends on the local direction $\ee(s;\nn)$, a smooth
-function of $\nn$, through low multipoles of the mode in the local frame, through the anisotropic
+function of $\nn$, through the required multipoles of the mode in the local frame, generally of all ranks on an anisotropic background (Volume XII), through the anisotropic
 redshift factor $\exp\int kR$ and through the screen transport. Write this smooth factor as
 $g(K,s,\nn)=\sum_{LM}g_{LM}(K,s)Y_{LM}(\nn)$, truncated at $L\le L_{\mathrm{src}}$ with indicator $I_{\mathrm{src}}$
 (share of the factor's power at the top degree).
@@ -903,12 +894,11 @@ is an integral over SO(3) with the azimuth about $\hat w$ factored out, and the 
 Wigner functions integrates to the product of two $3j$ symbols.
 \end{proof}
 
-The four truncations, each tracked, are: $L_{\mathrm{src}}$ ($I_{\mathrm{src}}$), $Q$ and $L_\Delta$
+The tracked angular truncations are: $L_{\mathrm{src}}$ ($I_{\mathrm{src}}$), $Q$ and $L_\Delta$
 ($I_\Delta$), $\mu_{\max}$ ($I_\mu$, share of response power at $|\mu|=\mu_{\max}$), and the
-wave-direction degree $L_{\hat k}$ ($I_{\hat k}$), plus the bipolar degree $L_{\max}$ ($I_L$). In FLRW all
-are at their minimum and the result is the standard line of sight of task H5.1 identically.
+wave-direction degree $L_{\hat k}$ ($I_{\hat k}$), plus the bipolar degree $L_{\max}$ ($I_L$). For flat isotropic FLRW in the corresponding Fourier basis these corrections are at their minimum. Curved isotropic FLRW is recovered with its matching hyperspherical radial functions and measure.
 
-\paragraph{Cost model \st{D}.} Per wavenumber shell and time step the transfer costs
+\paragraph{Cost model \st{A}.} Per wavenumber shell and time step the transfer costs
 $\ell_{\max}\,\mu_{\max}\,(L_{\mathrm{src}}+(Q-1)L_\Delta)^2$ Gaunt operations on $L_{\hat k}^2$ wave directions,
 and the assembly costs $\ell_{\max}(2L_{\max}+1)\mu_{\max}^2L_{\hat k}^2$ per shell. With anisotropy
 measured by $\epsilon$ (shear) and $|C|r_*$ (curvature), $\mu_{\max}$, $L_{\hat k}$ and $Q$ grow like
@@ -946,7 +936,7 @@ For one exact mode, write the Q-perturbation equation for the energy moment $F_k
 with $\Dop(\ee)=e^i\Dop_i$ the frame operator along the photon direction, $\delta M$ the perturbation of
 the nine-component rest-frame tensor, $Y$ the finite vector of metric and matter perturbations
 (R160 D3--D6, including the electron velocity through Proposition~\ref{viii:prop:moving}) and $b_A$
-known functions of low degree in $\ee$ built from the background brightness. Along the background
+known angular functions built from the full background brightness, with their rank content controlled rather than assumed to be low degree. Along the background
 characteristic,
 \begin{equation}
 \delta F(s,\ee)=\int_{s_{\mathrm{in}}}^{s}\dd s'\;\mathcal P(s,s';\ee)\Bigl[\Gamma_k[\delta M](s',\ee(s'))
@@ -999,6 +989,9 @@ corresponding pure-gauge test; (3) constraint-satisfying initial data for these 
 of task X2.1). Tasks H6.1 and Q9.1 stay closed until (1)--(3) are written.
 
 %======================================================================
+\paragraph{Norms, cutoffs and source records in the current edition.}
+The physical comparison is the Gram norm of the reconstructed field and the actual detector functional. An observer-clock mass matrix is not generally that Gram matrix. In a moving basis the connection $S^\dagger M_\alpha\dot S$ acts together with streaming, collisions and injection. Report the omitted-content estimate, retained evolution error, reconstruction/filter bias, quadrature error and output error separately. Conservation of a finite coefficient norm or a small final-band share does not bound the continuum error; the finite flat-streaming counterexample at $L=6$, $x=14$ in RKTE--BHIF Section 11.21 is retained as a negative control.
+
 \section{Gate table}
 \label{viii:sec:gates}
 
@@ -1041,9 +1034,11 @@ the same constant for both series. The densities are those of the paragraph afte
 Proposition~\ref{viii:prop:VIII}; the constant and the shape are tested by the heat-kernel coefficients
 $A_0=1$, $A_1=R/6$, $A_2=|{\rm Ric}|^2/60+R^2/120$ for LRS and anisotropic metrics (check H5 in
 \path{research/r165_bianchi_covariant_harmonics/theory/checks/}). Volume XI also tests the sum rule
-SCI18 for IX and for ten semidirect matrices (H4, H6). The status of B1.4 in the plan table above is
-therefore \st{D} with \st{R*} for the representation-theoretic densities. No equation of this volume
-changes.
+SCI18 for IX and for ten semidirect matrices (H4, H6). The explicit universal-cover density is literature-supported: the revised Volume XI cites the actually read formula in Kitaev, arXiv:1711.08169v2, equation (79), and derives the metric-volume factor. H5 checks that density numerically; its heat coefficients alone do not prove the density or general inversion. B1.4 normalization is supplied for this declared cover, while downstream covariance convergence and implementation acceptance remain separate.
+
+\section*{Current-edition source and evidence contract}
+\addcontentsline{toc}{section}{Current-edition source and evidence contract}
+This edition incorporates the RKTE--BHIF REVTeX synthesis of 5 December 2026, especially Section VI (pp.~9--12), the physical-measure and moving-basis derivations in Sections 11.8--11.18, the error protocol (pp.~88--90), and the COVSPIN controls (pp.~95--98). Its original round-specific numerical residuals are historical results from the named scripts, not new executions implied by this revision. Algebraic derivation, imported theorems, finite numerical checks and implementation acceptance remain distinct. The source base is BASS commit \path{4d27a99516a4efb2f348742b874cd50907856e00}; the accompanying change log records the exact source and output hashes.
 
 \section*{References}
 \addcontentsline{toc}{section}{References}

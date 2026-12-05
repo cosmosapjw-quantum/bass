@@ -183,3 +183,5 @@ print(f"(c) eps 0.1 -> 0.05: impurity ratio (l = 3, 4) {np.round(ratio, 3)}; "
 ok &= np.max(imp_big[:2]) < 1e-10 and np.all(imp_big[2:4] > 1e-3) and np.all((ratio > 1.6) & (ratio < 3.5)) \
     and 1.6 < bratio < 2.5
 print("H3", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

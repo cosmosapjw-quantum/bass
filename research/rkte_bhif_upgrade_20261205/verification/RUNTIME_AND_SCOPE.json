@@ -1,0 +1,46 @@
+{
+  "execution_host": "cosmosapjw",
+  "operating_system": "Linux",
+  "kernel": "7.0.0-44-generic",
+  "architecture": "x86_64",
+  "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+  "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+  "remote_python": "3.12.3",
+  "local_high_precision_reference_python": "3.12.16",
+  "cargo_flags": [
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "crate_default_feature": "cpu",
+  "environment_overrides": {
+    "CARGO_TARGET_DIR": "/home/cosmosapjw/bass_rkte_bhif_upgrade_20261205_target",
+    "CARGO_BUILD_JOBS": "4",
+    "RUST_TEST_THREADS": "2",
+    "RAYON_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "compile_warning_lines": [],
+  "ignored_tests": [
+    "kinetic::qevolve::tests::debug_bp1_q",
+    "perturb::background::tests::debug_bp1_h",
+    "perturb::background::tests::debug_hq_fixture",
+    "perturb::background::tests::debug_hq_vii0",
+    "perturb::background::tests::debug_print_shear_history",
+    "perturb::los::tests::debug_flrw_cl",
+    "perturb::mode::tests::debug_drag_conservation",
+    "perturb::mode::tests::debug_imex_modes",
+    "perturb::mode::tests::debug_print_flrw_modes",
+    "perturb::mode::tests::debug_superhorizon_components",
+    "perturb::mode::tests::debug_superhorizon_momentum",
+    "perturb::mode::tests::debug_transfer_vs_camb"
+  ],
+  "ignored_scope": "12 existing source-marked ignored debug probes; default test invocation did not execute them",
+  "not_executed_in_this_code_gate": [
+    "full Python pytest and new matched Python-extension differential tests",
+    "external Vigil ODE twin replay",
+    "all Rust integration targets outside the named affected tests",
+    "ignored debug/manual/CAMB-reference probes",
+    "general Bianchi/collision/source continuum-error certification"
+  ]
+}

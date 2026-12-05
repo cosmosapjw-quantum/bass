@@ -143,3 +143,5 @@ for name, M in {"IV": np.array([[1.0, 1.0], [0.0, 1.0]]), "VI_h": np.array([[1.3
     ok &= max(r["P1"], r["P2"], r["sym"], r["P3"]) < 1e-9 and sa["twisted"] < 1e-10 \
         and sa["untwisted"] > 1e-3 and bound > 0
 print("H2", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

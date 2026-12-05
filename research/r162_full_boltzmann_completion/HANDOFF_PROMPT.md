@@ -1,4 +1,4 @@
-# Handoff prompt for the local coding agent (R166, 2026-12-03)
+# Handoff prompt for the local coding agent (RKTE–BHIF, 2026-12-05)
 
 Copy everything between the two rules into a new local Claude Code session opened in the
 BASS repository (`https://github.com/cosmosapjw-quantum/bass`). This prompt replaces the R162
@@ -19,15 +19,15 @@ superpowers:subagent-driven-development.
 
 Start:
 
-1. `git fetch origin research/r166-bianchi-los-fbc-handoff-20261203`. With
+1. `git fetch origin research/bass-rkte-bhif-upgrade-20261205`. With
    superpowers:using-git-worktrees create a worktree on a new branch
    `agent/fbc/full-boltzmann-completion-<YYYYMMDD>` from that branch head. Make sure
    `rust/bass_integrated` is in the checkout (`cargo test` needs it). The machine is CPU only.
-2. Read, in this order: `research/r162_full_boltzmann_completion/README.md`,
+2. First read `PLAN-NEXT.md` and `docs/RKTE-BHIF-INTEGRATION.md`. Then read, in this order: `research/r162_full_boltzmann_completion/README.md`,
    `research/r162_full_boltzmann_completion/CODE_TASK.md` (with its R162b, R164 and R166
-   addenda), `docs/FULL-BOLTZMANN-CONTRACT.md` (v1.3, sections 0-16),
-   `docs/full-boltzmann-contract.json` (1.3.0),
-   `docs/superpowers/specs/2026-12-02-full-boltzmann-completion-design.md` (D1-D28),
+   addenda), `docs/FULL-BOLTZMANN-CONTRACT.md` (v1.3.1, sections 0-17),
+   `docs/full-boltzmann-contract.json` (1.3.1),
+   `docs/superpowers/specs/2026-12-02-full-boltzmann-completion-design.md` (D1-D34, D21a/D21b),
    `docs/superpowers/plans/2026-12-02-full-boltzmann-completion.md` (once; afterwards only
    through task briefs; 69 tasks), `research/r162_full_boltzmann_completion/DAG.yaml`,
    `research/r162_full_boltzmann_completion/VALIDATION_MATRIX.md`,
@@ -38,7 +38,7 @@ Start:
    `research/r166_bianchi_los_handoff/theory/volume_XII.tex`.
 3. Invoke superpowers:subagent-driven-development and follow it together with the project
    rules of `SUBAGENT_PROTOCOL.md`: ledger, pre-flight conflict scan, one fresh implementer
-   per task in the `DAG.yaml` execution order (begin with Task X0.1; V0.1 follows X0.2), the
+   per task in the `DAG.yaml` execution order (resume the first incomplete task using committed evidence; the bounded upgrade did not complete X0.1; V0.1 follows X0.2), the
    task review plus the scientific and numerical validators the DAG lists for the task, the fix
    loop with its caps, a gate at the end of each milestone, the final whole-branch review in
    X11.1.
@@ -99,7 +99,9 @@ Non-negotiable:
   ask the user whether to relax PERF2 or the scope. Never propose a GPU backend.
 - The witnesses (`_rustcore/src/homogeneous_sky/`, `bianchi/matter/`,
   `research/r161_cloud_approxfree_dual/scripts/p1_reference.py`) and the R166 reference
-  scripts (`research/r166_bianchi_los_handoff/theory/checks/`) are read, not modified. Do not
+  scripts (`research/r166_bianchi_los_handoff/theory/checks/`) are read-only witnesses for the
+  future FBC implementation. Use the 2026-12-05 repaired revision (portable imports and
+  nonzero failure exits); its original inputs, formulas and tolerances are preserved. Do not
   edit `legacy/`, rec_bianchi, rei_bianchi, their pinned revisions or the VigilODE repository,
   and do not lift the transport core freeze.
 
@@ -107,7 +109,7 @@ Process:
 
 - Implementers commit per task with the prefix `FBC <task id>: `. Push the agent branch after
   every completed task; never force-push; never bypass hooks. Open a draft PR from the agent
-  branch into `research/r166-bianchi-los-fbc-handoff-20261203` after milestone M0 and update it
+  branch into `research/bass-rkte-bhif-upgrade-20261205` after milestone M0 and update it
   at every milestone gate. Never merge, and never target `main`.
 - At every milestone gate: full regression (`cargo test --release --locked` from `_rustcore`,
   also with `--features vigilode` once V0.1 lands; `python -m pytest -q`),
@@ -132,6 +134,15 @@ blocked nodes and the handoffs written; the next milestone. Task X11.1 ends the 
 `RESULTS/FBC_CLOSEOUT.md`, a to-research handoff.
 
 ---
+
+## Current integration requirements
+
+Preserve the native local S2 generator and conventions. A same-screen helicity
+adapter is separate from the LOS antipode. Spatial Gram/domain/measure, clock mass
+and basis connection enter their actual consumer. Preserve all source ranks,
+initial boundary and the mass adjoint. Flat phases use conformal distance.
+Dossier proofs and finite checks do not finish the 69-task program or answer Q14–Q18.
+Use the committed check repairs while retaining their original baseline bytes.
 
 ## Superseded prompt (R162, revised in R162b and R164; kept for the record)
 

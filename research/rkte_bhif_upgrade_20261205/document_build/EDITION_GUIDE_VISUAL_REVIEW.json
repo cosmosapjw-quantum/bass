@@ -1,0 +1,56 @@
+{
+  "schema": "bass.dossier.edition-guide-visual-review.v1",
+  "date": "2026-12-05",
+  "timezone": "Asia/Seoul",
+  "reviewer": "bass_dossier",
+  "method": "Direct visual inspection of all four full-page Poppler PNG renders in the assistant image viewer. Not inferred from text extraction.",
+  "input_pdf": "build_dossier/Dossier_00_Edition_Guide/Dossier_00_Edition_Guide.pdf",
+  "input_sha256": "d04f07dc40afcb0ff8b168b048b0621190bdc600c91a84feeabec1a66096cdb8",
+  "pages": 4,
+  "render_command": [
+    "pdftoppm",
+    "-r",
+    "105",
+    "-png",
+    "build_dossier/Dossier_00_Edition_Guide/Dossier_00_Edition_Guide.pdf",
+    "build_dossier/visual_guide/guide"
+  ],
+  "images": [
+    {
+      "page": 1,
+      "image": "build_dossier/visual_guide/guide-1.png",
+      "sha256": "7e5d6b45bba70d7af6b1f9eddb81e9dfdb9760fb52e304938f057c2d3c78e38c",
+      "visually_inspected": true,
+      "observations": "Title, date and connected reading-route paragraphs are readable; no clipping, overlap, missing glyph or footer collision.",
+      "result": "PASS"
+    },
+    {
+      "page": 2,
+      "image": "build_dossier/visual_guide/guide-2.png",
+      "sha256": "3b53a574deb551e582eca0b52ffc8973d15e34da4998610274510e0b6137779f",
+      "visually_inspected": true,
+      "observations": "Source hash wraps within margins; the I--VII table is aligned and readable; the PDF identity and source correspondence paragraphs remain complete.",
+      "result": "PASS"
+    },
+    {
+      "page": 3,
+      "image": "build_dossier/visual_guide/guide-3.png",
+      "sha256": "5580ac0f804567a9713c38c1c4af6d2b14785de9aa42b1ab3ef09eaec3aede6c",
+      "visually_inspected": true,
+      "observations": "All five revision summaries and the displayed full-Jacobian/remainder equation are readable; the inline class-B counterexample and y-variance formula remain intact.",
+      "result": "PASS"
+    },
+    {
+      "page": 4,
+      "image": "build_dossier/visual_guide/guide-4.png",
+      "sha256": "a129d594301e0799655e6190f895f03bac5c0621f2d2a6339a21c2689497a6aa",
+      "visually_inspected": true,
+      "observations": "The implementation/evidence discussion and companion filenames wrap inside margins; all text is complete and the local page footer is separate.",
+      "result": "PASS"
+    }
+  ],
+  "all_four_pages_pass": true,
+  "integrated_pdf_sha256": "6cf830fcf9c27b3968efc114e5d5dafd170bbe8bf8ee844bff914838786d3043",
+  "integration_equivalence": "All four guide pages match the source text and 48-dpi rendered pixels in the integrated assembly manifest. The direct visual review therefore applies to their unchanged integrated content.",
+  "limitations": "This is a layout/glyph/page-completeness review of the guide, not an independent scientific proof or a visual inspection of every page of all volumes."
+}

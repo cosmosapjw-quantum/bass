@@ -230,3 +230,5 @@ print(f"(d) misfit of a_lm(chi) to the FLRW Phi^nu_l (l <= 4): eps = 0: {dev[0.0
       f"eps = 0.1: {dev[0.1]:.3e}; eps = 0.05: {dev[0.05]:.3e}; ratio {dev[0.1] / dev[0.05]:.3f}")
 ok &= dev[0.0] < 1e-7 and dev[0.05] > 1e-4 and 1.6 < dev[0.1] / dev[0.05] < 2.5
 print("H9", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

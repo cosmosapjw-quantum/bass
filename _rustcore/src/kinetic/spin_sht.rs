@@ -44,6 +44,103 @@ fn slot(s: i64) -> usize {
     }
 }
 
+/// Checked, borrowed coefficients in the RKTE screen convention.
+///
+/// BASS native slots are `[I, Q+iU, Q-iU]`, with harmonic spins `[0, +2, -2]`.
+/// RKTE names the same fields `[I, P_+, P_-]`, where `P_+ = Q-iU` and
+/// `P_- = Q+iU`. Consequently the conversion exchanges the two polarization
+/// slots, without conjugating either independent complex Fourier amplitude.
+/// It does not rotate the screen or change the photon/observer direction.
+#[derive(Clone, Copy, Debug)]
+pub struct RkteScreenCoefficients<'a> {
+    slots: [&'a [C64]; 3],
+    lmax: usize,
+    nonzero: [bool; 3],
+}
+
+impl<'a> RkteScreenCoefficients<'a> {
+    fn checked(slots: [&'a [C64]; 3]) -> Result<Self, String> {
+        let n = slots[0].len();
+        let q = (n as f64).sqrt() as usize;
+        if q == 0 || q.checked_mul(q) != Some(n) || slots.iter().any(|a| a.len() != n) {
+            return Err(
+                "three matching square harmonic blocks required for the screen adapter".into(),
+            );
+        }
+        let mut nonzero = [false; 3];
+        for (s, a) in slots.iter().enumerate() {
+            for z in *a {
+                if !z.re.is_finite() || !z.im.is_finite() {
+                    return Err("nonfinite screen coefficient".into());
+                }
+                nonzero[s] |= z.re != 0. || z.im != 0.;
+            }
+        }
+        Ok(Self {
+            slots,
+            lmax: q - 1,
+            nonzero,
+        })
+    }
+
+    /// Adapt native `[I, Q+iU, Q-iU]` coefficient blocks without copying.
+    pub fn from_native(native: &'a [Vec<C64>]) -> Result<Self, String> {
+        if native.len() != 3 {
+            return Err("three native screen coefficient blocks required".into());
+        }
+        Self::checked([&native[0], &native[2], &native[1]])
+    }
+
+    /// Validate canonical `[I, P_+, P_-]` blocks; their spins are `[0, -2, +2]`
+    /// in BASS's unchanged harmonic implementation.
+    pub fn from_canonical(canonical: &'a [Vec<C64>]) -> Result<Self, String> {
+        if canonical.len() != 3 {
+            return Err("three canonical screen coefficient blocks required".into());
+        }
+        Self::checked([&canonical[0], &canonical[1], &canonical[2]])
+    }
+
+    pub fn lmax(self) -> usize {
+        self.lmax
+    }
+
+    pub fn intensity(self) -> &'a [C64] {
+        self.slots[0]
+    }
+
+    /// Canonical `P_+ = Q-iU`, evaluated with BASS harmonic spin `-2`.
+    pub fn plus(self) -> &'a [C64] {
+        self.slots[1]
+    }
+
+    /// Canonical `P_- = Q+iU`, evaluated with BASS harmonic spin `+2`.
+    pub fn minus(self) -> &'a [C64] {
+        self.slots[2]
+    }
+
+    pub fn canonical_slots(self) -> [&'a [C64]; 3] {
+        self.slots
+    }
+
+    /// Inverse naming adapter. No direction reversal or screen rotation occurs.
+    pub fn native_slots(self) -> [&'a [C64]; 3] {
+        [self.slots[0], self.slots[2], self.slots[1]]
+    }
+
+    /// `[I, P_+, P_-]` on the source sphere, with the existing transform's
+    /// direction and dyad convention. Zero coefficient blocks skip synthesis.
+    pub fn evaluate_at(self, direction: [f64; 3]) -> [C64; 3] {
+        let spins = [0, -2, 2];
+        std::array::from_fn(|s| {
+            if self.nonzero[s] {
+                evaluate_at(spins[s], self.slots[s], self.lmax, direction)
+            } else {
+                C64::new(0., 0.)
+            }
+        })
+    }
+}
+
 pub struct SpinSht {
     pub lmax: usize,
     pub grid: SphereGrid,

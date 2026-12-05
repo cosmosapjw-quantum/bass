@@ -246,6 +246,8 @@ def main():
     ok &= res_eq < 1e-10 and errQt < 1e-8 and errHt < 1e-8 and shift > 1e-2
     print(f"time {time.time() - t_start:.1f} s")
     print("L1-L2", "PASS" if ok else "FAIL")
+    if not (ok):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

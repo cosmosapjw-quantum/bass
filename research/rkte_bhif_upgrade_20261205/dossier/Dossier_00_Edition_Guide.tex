@@ -1,0 +1,239 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\newcommand{\BASS}{\textsc{BASS}}
+\newcommand{\RKTE}{RKTE--BHIF}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\title{\BASS\ Research Dossiers\\Current Edition and Reading Guide}
+\author{Geometry, kinetics, microphysics and observable error}
+\date{5 December 2026}
+\begin{document}
+\maketitle
+
+\section*{The purpose of this edition}
+
+This edition connects the original covariant radiation--matter dossiers to the
+current \RKTE\ synthesis and to the corresponding \BASS\ development programme.
+Its organizing sequence is physical definition, derivation, computational form,
+implementation evidence, and controlled observation. The sequence matters because
+an exact local identity, a finite numerical check, and an accepted evolution
+consumer answer different questions.
+
+Volumes I--VII retain their original PDF text. They contain the geometric and
+microphysical foundations, finite reductions, and conditional numerical examples
+on which the later volumes depend. Volumes VIII--XII have been revised in their
+native \LaTeX\ sources: definitions, equations, proofs, abstracts and status
+tables have been made consistent where a concrete conflict or missing condition
+was identified. Volume XIII supplies the current theory-to-implementation
+connection. It reads the preceding results through the geometry, physical
+measure, clock, polarization screen and error contracts of the final \RKTE\
+report.
+
+The earlier results are not replaced by a uniform claim of either completion or
+incompleteness. A derived result remains derived on its stated domain. Imported
+theorems retain their literature basis. A numerical test retains its actual
+finite inputs and tolerance. A general solver capability requires its own
+implementation evidence. The current source change log records the specific
+reason for every substantive revision.
+
+\section*{A connected reading route}
+
+For the physical construction, begin with I and II: the homogeneous normal
+slices, their constraints, the mass shells and the common reaction measure.
+Continue through III and VI for atomic and nuclear events, then IV for the
+coupled abundance, thermal and nonthermal histories. Volume V explains how a
+controlled approximation reaches an observable, and VII specifies the detector,
+ray, screen and finite aperture.
+
+For spatial and angular evolution, read VIII and IX together. VIII supplies
+the representation and ray constructions; IX states the nonlinear field
+equations and their actual reduction conditions. X supplies the generalized
+angular language and finite-response/error constructions. XI fixes the spatial
+harmonic and Plancherel conventions, and XII turns a controlled source record
+into a line-of-sight observation. XIII then connects these results to the
+current development and acceptance documents.
+
+No single numerical residual should be read as evidence for every step of this
+route. The relevant source, domain and error term accompany each transfer.
+
+\newpage
+\section*{Source identity and the preserved foundation}
+
+The native source authority for VIII--XII is \BASS\ commit
+\path{4d27a99516a4efb2f348742b874cd50907856e00} (R166).
+The recovered R166 versions of VIII and X include subsequent normalization and
+harmonic addenda absent from their Dropbox copies. Those addenda have been
+preserved and their consequences brought into the body text. The R166 native
+sources of IX\_R164, XI and XII were byte-identical to the corresponding
+Dropbox sources. Historical dates and numerical results remain identifiable.
+
+The original dossier recovery contains 57 files: the first complete folder
+snapshot of 56 files and the subsequently supplied \path{volume_XII.pdf}.
+All original bytes are retained, with file identifiers, content hashes and
+SHA-256 records. This is a complete recovery of the specified dossier snapshot;
+the separate repository and backup investigations have their own inventories.
+
+\begin{center}
+\small
+\begin{tabular}{P{0.11\textwidth}P{0.70\textwidth}}
+\toprule
+Volume & Foundation retained in this edition\\
+\midrule
+I & Normal-length geometry, all Bianchi constraint strata, realizable initial
+matter and regular maximum expansion.\\
+II & Mass-shell units, common event sources, relative-tilt abundances,
+polarized transport, finite boosts and declared thermal/recoil domains.\\
+III & Atomic transitions and continua, cascade memory, energy allocation,
+finite-window Coulomb results and positive spectral moments.\\
+IV & Abundance and thermal evolution, current-defined opacity, material ages,
+moving events, redshift folds and nonthermal spectral fronts.\\
+V & Physical norms in nonorthogonal spaces, retained memory, residuals,
+adjoints and observable error.\\
+VI & Threshold-regular nuclear capture, reciprocal reactions and the
+distinction between event and equilibrium ensembles.\\
+VII & Positive coherency propagation, transported detectors, finite apertures
+and conditional observable bounds.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The body of the earlier 92-page integrated dossier corresponds exactly to
+these seven volumes after chapter, equation and citation numbering is
+normalized. Its chapters 1 and 2 are I and II; chapters 3--4 are III;
+chapters 5--6 are IV; chapters 7--9 are V--VII. The comparison preserves
+scientific numbers and formula content. It establishes text correspondence,
+not PDF byte identity or a new numerical reproduction of every example.
+
+A source-file defect was found in the original PDFs: the file named as
+Volume XI actually contains Volume XII. Its bytes match both the original
+XII PDF and the user's later \path{volume_XII.pdf}; all three have the
+same 363,473-byte content and the title ``BASS Research Dossier XII.''
+The XI text in this edition therefore comes from the genuine XI native
+source and is regenerated from that source. The supplied XII is preserved
+as an independent recovery record. A filename alone is not used as evidence
+of document content.
+
+\newpage
+\section*{What changed in VIII--XII}
+
+\textbf{VIII: representation and ray consistency.}
+The revision separates the normal-slice spatial domain from a tilted
+observer's energy, screen and clock. It includes the appropriate
+non-unimodular trace weight and the recovered VIII normalization, distinguishes
+finite IX blocks from infinite VIII K-type blocks, and states the actual
+conditions of the flat-symbol approximation. The SU(2) ladder approximation
+now retains its dependence on $m/j$. The canonical-coordinate ray has the
+forward-time sign fixed by its Maurer--Cartan definition; backward integration
+uses the same equation. Flat Cartesian and curved FLRW limits are distinguished.
+
+\textbf{IX: the full nonlinear right-hand side.}
+Writing the evolution as $F=P+A$, with a polynomial sector $P$ and the
+remaining matter/collision terms $A$, requires
+\[
+ J_{\bar U}=D(P+A)|_{\bar U},\qquad
+ R(\Delta)=A(\bar U+\Delta)-A(\bar U)-DA|_{\bar U}\Delta .
+\]
+The perturbation equation, Jacobian action and proof use this same split.
+Fixed-slice CMC lapse uniqueness is distinguished from global foliation
+claims, and an elliptically eliminated lapse is not treated as a finite
+local polynomial. The compact-VIII correction is applied in the body.
+Second-order fields are distinguished from complete one-loop power, and
+derived nonlinear equations from an accepted general collisional consumer.
+
+\textbf{X: physical conventions and finite approximation.}
+Native $p_{+2}=Q+iU$, $p_{-2}=Q-iU$ and their passive screen phases are
+preserved. The \RKTE\ ordered-screen labels, the arrival-direction antipode,
+and $d=1$ versus bolometric $d=4$ transformations are separate operations.
+Physical Gram matrices, clock matrices and moving-basis terms enter the
+adjoint and comparison. A dense exponential Schur taper is no longer called
+finite bandwidth; a genuinely finite positive Bartlett taper is supplied
+with its Gram construction. Positivity, filter bias and dynamical closure
+are not identified with one another.
+
+\textbf{XI: operator domains and spectral statements.}
+The scalar and connection-rough lower bound $H\geq |a|^2$ is retained with its
+quadratic-form realization. A universal class-B continuous-spectrum claim
+is corrected: $M=\operatorname{diag}(2,-1)$ and $q=(1,1)$ give the potential
+$1/4+e^{4t}+e^{-2t}$, which confines in both directions. The VIII Plancherel
+density is connected to an explicit universal-cover source. Cyclic Lanczos
+subspaces, pointwise kernels, finite heat tests and exact-arithmetic trace
+brackets retain their proper domains. Floating-point checks are not relabelled
+as outward-rounded interval certificates.
+
+\textbf{XII: line-of-sight and observer consistency.}
+For optical depth to the observer with $\tau'=-\alpha$, the integrating
+factor is $e^{-\tau}$. The flat-FLRW phase is
+$\int k_{\mathrm{phys}}dt=q\Delta\eta_c$, with conformal time distinguished
+from e-fold time. A change of electron tilt leaves the geometric ray fixed
+only on a prescribed metric; coupled stress can change the geometry.
+The mass/Gram adjoint and class-B half-density orientation are explicit.
+The general-mean blackbody mixing result is
+$y=\tfrac12\operatorname{Var}(\Theta)+O(\Theta^3)$; the original mean-zero
+numerical fixture remains valid.
+
+\newpage
+\section*{Using XIII and the implementation record}
+
+The bridge in XIII is read as a set of physical interfaces. The geometry
+record identifies the normal slices, group, cover or quotient and boundaries.
+The measure and clock record identifies what the coefficients represent,
+which Gram norm measures a field, and which matrix multiplies its time
+derivative. The screen record fixes polarization labels, orientation and
+observer transformation. The source record assigns every reaction leg once
+in a common clock. The error record connects retained evolution, omitted
+content, reconstruction, quadrature and the actual detector output.
+
+These records make a result reusable without changing its physical meaning.
+For example, low rank of an instantaneous scattering gain does not close an
+all-rank transported source; preservation of a finite coefficient norm does
+not bound an omitted continuum tail; and two equal finite evaluators do not
+by themselves prove convergence. Conversely, a valid scalar or tensor
+inequality is not discarded merely because a later summary did not repeat it.
+
+The proper-time or normal-length equations remain the physical starting
+point at a regular turnaround. E-fold time and Hubble normalization require
+a nonzero expansion rate on their interval. Failure of that coordinate
+chart is not a singularity of an otherwise regular geometry or matter state.
+Similarly, a general vortical observer changes measured energy and screen,
+but does not supply a new integrable spatial Fourier manifold.
+
+\section*{Evidence and reproducibility}
+
+The source change log contains the exact R166-to-revision differences and
+the before/after hashes of the substantive content revision. Subsequent
+typesetting changes are recorded separately by the final layout and build
+manifests. The recovery manifest preserves the originals, including the
+misnamed PDF, rather than overwriting the evidence of its identity.
+
+The checks distributed with the dossiers retain their original mathematical
+inputs and tolerances. Their portable execution copies repair import
+resolution and propagate false predicates to a failing exit status. Actual
+executions, skipped optional dependencies and historical results are
+distinguished in the implementation report and its receipts. This guide
+does not substitute a test count for the current implementation authority.
+The original I--VII numerical examples retain their published model domains;
+reading and connecting them here does not claim a new execution or a new
+empirical calibration.
+
+For a particular scientific claim, use the equation and assumptions in the
+relevant volume, then follow XIII to the named implementation and its current
+receipt. For a particular numerical output, begin with the detector and
+physical state definition, identify the actual clock and measure, and read
+the associated error budget before interpreting precision as physical
+accuracy. The source-level review, the finite checks and the current solver
+acceptance then form one traceable chain.
+
+\section*{Companion records}
+
+\path{DOSSIER_CHANGELOG.md} records the mathematical and physical changes.
+\path{DOSSIER_REVISION_MANIFEST.json} records the exact content edits.
+\path{DOSSIER_REVIEW_COVERAGE.md} and its JSON companion distinguish whole-body
+reading, source correspondence, byte identity, targeted code review and
+execution. The current implementation report, final layout manifest and
+build receipts supply their respective later stages of evidence.
+
+\end{document}

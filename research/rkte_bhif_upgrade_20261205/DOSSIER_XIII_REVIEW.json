@@ -1,0 +1,60 @@
+{
+  "schema": "bass.dossier-xiii.targeted-review.v1",
+  "date": "2026-12-05",
+  "scope": "Full XIII source read; mathematical review limited to its new formulas and contract section 4. No TeX edits, no new research campaign.",
+  "sources": [
+    {
+      "path": "revised_dossier/Dossier_XIII_RKTE_BHIF_Integration.tex",
+      "sha256": "54ed7f33856e9d922e5b4407db0b59a839fe16c627c817f7a90849879b9fc885"
+    },
+    {
+      "path": "repo_docs/docs/FULL-BOLTZMANN-CONTRACT.md",
+      "sha256": "abd55363e9223be14b4a8ba5a0852ad36e83f0a04aa12547ceea08a7c6835ad5"
+    }
+  ],
+  "symbolic_checks": {
+    "engine": "sympy 1.14.0",
+    "moving_gram_residual": "Matrix([[0, 0], [0, 0]])",
+    "Gdot_at_zero": "Matrix([[2, 1], [1, -2]])",
+    "bessel_ratio_exponent": "-x**2/((2*n + 3)*(2*n + 5))",
+    "expected_ratio": "a_(n+1)/a_n = |x|/(2n+1) exp[-x^2/((2n+3)(2n+5))], for |x|>0",
+    "claims": "Exact finite symbolic identities only; no continuum or floating interval certification."
+  },
+  "formula_dispositions": {
+    "xiii:eq:tail": "consistent with stated unit single-rank fixed-spin scope",
+    "positive_series_remainder": "sum after K <= a_(K+1)/(1-|x|/(2K+3)) when denominator positive; valid",
+    "xiii:eq:projectederror": "valid exact-operator Duhamel bound under stated scope",
+    "endpoint_tau": "tau_dot=-alpha; integrating factor exp(-tau) and attenuation exp(-tau) valid",
+    "observer_electron_Doppler": "D_o=E_obs/E_N and D_e=E_N/E_e distinguished correctly",
+    "xiii:eq:moving": "correct derivative of U_dagger G U=I",
+    "finite_Gram_witness": "exact symbolic check zero",
+    "xiii:eq:transform": "correct S_dagger M Sdot term",
+    "xiii:eq:adjoint": "correct full derivative and covector form, with invertible M"
+  },
+  "findings": [
+    {
+      "id": "XIII-R1",
+      "severity": "correction_required",
+      "path": "repo_docs/docs/FULL-BOLTZMANN-CONTRACT.md",
+      "location": "section 4 Conventions",
+      "observed": "C^c_ab = eps_abd n^dc + 2 delta^c_[a a_b]",
+      "replacement": "C^c_ab = eps_abd n^dc + a_a delta^c_b - a_b delta^c_a",
+      "reason": "Old shorthand reverses the native class-B a term; JSON and XIII already use correct explicit expansion.",
+      "status": "reported to parent; reviewer did not edit"
+    },
+    {
+      "id": "XIII-R2",
+      "severity": "minor_domain_clarification",
+      "location": "positive-series term-ratio paragraph",
+      "suggestion": "State |x|>0 for division a_(n+1)/a_n; at x=0 all tail and projected errors vanish exactly.",
+      "reason": "Both terms vanish at x=0, so the ratio notation otherwise reads 0/0; code already handles ExactZero."
+    },
+    {
+      "id": "XIII-R3",
+      "severity": "minor_observable_label_clarification",
+      "location": "archived L=6,x=14 example",
+      "suggestion": "Replace state error by projected-state L2 error for the reported 0.8054318.",
+      "reason": "Donor COVSPIN reports the retained projected difference, not the whole-state norm difference."
+    }
+  ]
+}

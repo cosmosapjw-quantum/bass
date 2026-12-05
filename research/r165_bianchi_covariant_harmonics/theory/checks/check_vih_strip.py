@@ -100,3 +100,5 @@ for label, tstar, pred in [("right turning point (l1)", np.log(np.sqrt(xi ** 2 +
           f"local strip pi/(2|l|) = {pred:.4f} ({100 * (rate / pred - 1):+.1f} %)")
     ok &= abs(rate / pred - 1) < 0.06
 print("H8", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

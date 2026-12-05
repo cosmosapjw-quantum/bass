@@ -1,0 +1,51 @@
+{
+  "base": "881408bbb49900aa1fedeef361db5a480dfba718",
+  "branch": "research/bass-rkte-bhif-upgrade-20261205",
+  "file_count": 263,
+  "verified_originals": 27,
+  "transport_sha256": "cc5061e6cf12b413763260f99656769a1ee2fbf827bcdd34c34488927648e431",
+  "source_bytes_verified": true,
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "scripts/check_rkte_fbc_contract.py"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"PASS\",\n  \"scope\": \"document/graph identity only; no physics execution or product admission\",\n  \"contract_version\": \"1.3.1\",\n  \"nodes\": 69,\n  \"requirements\": 15,\n  \"validation_rows\": 83,\n  \"protected_comparisons\": {\n    \"families\": true,\n    \"tolerances\": true,\n    \"coverage\": true,\n    \"approval_boundary\": true,\n    \"change_rules\": true,\n    \"external_dependencies\": true,\n    \"approximation_policy\": true,\n    \"other_conventions\": true,\n    \"structure_constant_transcription\": true\n  },\n  \"errors\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "research/rkte_bhif_upgrade_20261205/check_contract_negative_controls.py"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"scope\": \"six document-validator controls; no numerical or physics claim\",\n  \"status\": \"PASS\",\n  \"controls\": [\n    {\n      \"case\": \"valid\",\n      \"expected_error\": null,\n      \"control_passed\": true,\n      \"validator_result\": {\n        \"status\": \"PASS\",\n        \"scope\": \"document/graph identity only; no physics execution or product admission\",\n        \"contract_version\": \"1.3.1\",\n        \"nodes\": 69,\n        \"requirements\": 15,\n        \"validation_rows\": 83,\n        \"protected_comparisons\": {\n          \"families\": true,\n          \"tolerances\": true,\n          \"coverage\": true,\n          \"approval_boundary\": true,\n          \"change_rules\": true,\n          \"external_dependencies\": true,\n          \"approximation_policy\": true,\n          \"other_conventions\": true,\n          \"structure_constant_transcription\": true\n        },\n        \"errors\": []\n      }\n    },\n    {\n      \"case\": \"unquoted_title_comma\",\n      \"expected_error\": \"unknown DAG fields\",\n      \"control_passed\": true,\n      \"validator_result\": {\n        \"status\": \"FAIL\",\n        \"scope\": \"document/graph identity only; no physics execution or product admission\",\n        \"contract_version\": \"1.3.1\",\n        \"nodes\": 69,\n        \"requirements\": 15,\n        \"validation_rows\": 83,\n        \"protected_comparisons\": {\n          \"families\": true,\n          \"tolerances\": true,\n          \"coverage\": true,\n          \"approval_boundary\": true,\n          \"change_rules\": true,\n          \"external_dependencies\": true,\n          \"approximation_policy\": true,\n          \"other_conventions\": true,\n          \"structure_constant_transcription\": true\n        },\n        \"errors\": [\n          \"X0.1: unknown DAG fields ['title fragment parsed as a key'] (unquoted title comma?)\"\n        ]\n      }\n    },\n    {\n      \"case\": \"hard_cycle\",\n      \"expected_error\": \"hard dependency cycle\",\n      \"control_passed\": true,\n      \"validator_result\": {\n        \"status\": \"FAIL\",\n        \"scope\": \"document/graph identity only; no physics execution or product admission\",\n        \"contract_version\": \"1.3.1\",\n        \"nodes\": 69,\n        \"requirements\": 15,\n        \"validation_rows\": 83,\n        \"protected_comparisons\": {\n          \"families\": true,\n          \"tolerances\": true,\n          \"coverage\": true,\n          \"approval_boundary\": true,\n          \"change_rules\": true,\n          \"external_dependencies\": true,\n          \"approximation_policy\": true,\n          \"other_conventions\": true,\n          \"structure_constant_transcription\": true\n        },\n        \"errors\": [\n          \"hard dependency cycle at X0.1\",\n          \"execution order violates X0.1 -> X0.1\"\n        ]\n      }\n    },\n    {\n      \"case\": \"unknown_acceptance\",\n      \"expected_error\": \"unknown acceptance row\",\n      \"control_passed\": true,\n      \"validator_result\": {\n        \"status\": \"FAIL\",\n        \"scope\": \"document/graph identity only; no physics execution or product admission\",\n        \"contract_version\": \"1.3.1\",\n        \"nodes\": 69,\n        \"requirements\": 15,\n        \"validation_rows\": 83,\n        \"protected_comparisons\": {\n          \"families\": true,\n          \"tolerances\": true,\n          \"coverage\": true,\n          \"approval_boundary\": true,\n          \"change_rules\": true,\n          \"external_dependencies\": true,\n          \"approximation_policy\": true,\n          \"other_conventions\": true,\n          \"structure_constant_transcription\": true\n        },\n        \"errors\": [\n          \"X0.1: unknown acceptance row SCI-NONEXISTENT-CONTROL\"\n        ]\n      }\n    },\n    {\n      \"case\": \"fixed_tolerance_changed\",\n      \"expected_error\": \"protected block changed: tolerances\",\n      \"control_passed\": true,\n      \"validator_result\": {\n        \"status\": \"FAIL\",\n        \"scope\": \"document/graph identity only; no physics execution or product admission\",\n        \"contract_version\": \"1.3.1\",\n        \"nodes\": 69,\n        \"requirements\": 15,\n        \"validation_rows\": 83,\n        \"protected_comparisons\": {\n          \"families\": true,\n          \"tolerances\": false,\n          \"coverage\": true,\n          \"approval_boundary\": true,\n          \"change_rules\": true,\n          \"external_dependencies\": true,\n          \"approximation_policy\": true,\n          \"other_conventions\": true,\n          \"structure_constant_transcription\": true\n        },\n        \"errors\": [\n          \"protected block changed: tolerances\"\n        ]\n      }\n    },\n    {\n      \"case\": \"stale_loader_version\",\n      \"expected_error\": \"planned loader major.minor\",\n      \"control_passed\": true,\n      \"validator_result\": {\n        \"status\": \"FAIL\",\n        \"scope\": \"document/graph identity only; no physics execution or product admission\",\n        \"contract_version\": \"1.3.1\",\n        \"nodes\": 69,\n        \"requirements\": 15,\n        \"validation_rows\": 83,\n        \"protected_comparisons\": {\n          \"families\": true,\n          \"tolerances\": true,\n          \"coverage\": true,\n          \"approval_boundary\": true,\n          \"change_rules\": true,\n          \"external_dependencies\": true,\n          \"approximation_policy\": true,\n          \"other_conventions\": true,\n          \"structure_constant_transcription\": true\n        },\n        \"errors\": [\n          \"planned loader major.minor does not match the current contract\"\n        ]\n      }\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import sys; sys.path.insert(0,'research/r166_bianchi_los_handoff/theory/checks'); import r166_common; print('native-layout XII helper import OK')"
+      ],
+      "returncode": 0,
+      "stdout": "native-layout XII helper import OK\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "returncode": 2,
+      "stdout": "STATE.md:46: new blank line at EOF.\ndocs/development/PR_AUTOCOMMIT_POLICY.md:26: new blank line at EOF.\ndocs/superpowers/plans/2026-12-02-full-boltzmann-completion.md:1165: new blank line at EOF.\nresearch/r162_full_boltzmann_completion/CODE_TASK.md:152: new blank line at EOF.\nresearch/r162_full_boltzmann_completion/HANDOFF_PROMPT.md:259: new blank line at EOF.\nresearch/r162_full_boltzmann_completion/QUESTIONS.md:205: new blank line at EOF.\nresearch/r162_full_boltzmann_completion/README.md:92: new blank line at EOF.\nresearch/r162_full_boltzmann_completion/README_KO.md:69: new blank line at EOF.\nresearch/r162_full_boltzmann_completion/SUBAGENT_PROTOCOL.md:265: new blank line at EOF.\n",
+      "stderr": ""
+    }
+  ]
+}

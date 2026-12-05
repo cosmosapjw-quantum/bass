@@ -156,6 +156,8 @@ def main():
         json.dump(record, fh, indent=1, default=float)
     print(f"(d) provenance written to vigil_twin_stats.json (route {st['route']}; Jacobians {st['jacobian']}, {stt['jacobian']})")
     print("V1", "PASS" if ok else "FAIL")
+    if not (ok):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

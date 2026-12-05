@@ -80,3 +80,5 @@ for w1, w2, label in [(np.array([0, 0, 0.5]), np.array([0, 0, 0.4]), "collinear"
     else:
         ok &= angle > 1.0
 print("L3", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

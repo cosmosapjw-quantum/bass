@@ -1,4 +1,7 @@
 1. Use the scalar ablations to choose a goal-aware switch by k and opacity
+
+Historical next-step note. Current authority is `PLAN-NEXT.md` at the repository root. Later spin-C2F/R166 work supersedes the low-rank receiver and source-family next steps below; retain this text as its dated record.
+
    derivative. Do not enforce higher order if it worsens the actual receiver.
    Refine the LOS quadrature and full k integration independently; implement
    nonperturbative BI background linear perturbation operator with all

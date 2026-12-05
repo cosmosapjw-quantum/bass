@@ -146,3 +146,5 @@ for Wd in (6, 10, 16):
     ok &= good
 ok &= (hi_all[6] - lo_all[6]) > (hi_all[10] - lo_all[10]) and (hi_all[16] - lo_all[16]) / exact < 1e-10
 print("H7", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

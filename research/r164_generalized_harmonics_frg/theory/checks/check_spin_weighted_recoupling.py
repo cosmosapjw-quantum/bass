@@ -202,3 +202,5 @@ for k_, v_ in report.items():
     print(f"{k_:48s} {v_:.2e}")
     ok &= v_ < 1e-10
 print("C2", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

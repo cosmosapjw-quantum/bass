@@ -112,3 +112,5 @@ side_ok = all(peaks[i + 1] < peaks[i] for i in range(3)) and all(
     troughs[i] < 0.5 * peaks[i] for i in range(3))
 print("rate_ok", rate_ok, "unif_ok", unif_ok, "psd_ok", psd_ok, "side_ok", side_ok)
 print("C5", "PASS" if (rate_ok and unif_ok and psd_ok and side_ok) else "FAIL")
+if not ((rate_ok and unif_ok and psd_ok and side_ok)):
+    raise SystemExit(1)

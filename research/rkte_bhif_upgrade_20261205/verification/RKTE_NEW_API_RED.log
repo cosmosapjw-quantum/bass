@@ -1,0 +1,17 @@
+   Compiling bianchi_rustcore v0.1.0 (/home/cosmosapjw/worktrees/bass-rkte-bhif-upgrade-20261205/_rustcore)
+error[E0432]: unresolved import `bianchi_rustcore::kinetic::flat_streaming`
+ --> tests/rkte_flat_bounds.rs:1:32
+  |
+1 | ...tic::flat_streaming::{flat_single_rank_bounds, FlatBoundEvaluation};
+  |         ^^^^^^^^^^^^^^ could not find `flat_streaming` in `kinetic`
+
+error[E0432]: unresolved import `bianchi_rustcore::kinetic::spin_sht::RkteScreenCoefficients`
+ --> tests/rkte_screen_adapter.rs:2:19
+  |
+2 |     index, modes, RkteScreenCoefficients, SpinSht, C64,
+  |                   ^^^^^^^^^^^^^^^^^^^^^^ no `RkteScreenCoefficients` in `kinetic::spin_sht`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `bianchi_rustcore` (test "rkte_flat_bounds") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `bianchi_rustcore` (test "rkte_screen_adapter") due to 1 previous error

@@ -1,0 +1,858 @@
+{
+  "schema_version": 1,
+  "edition": "2026-12-05 Asia/Seoul",
+  "review_scope": "bounded theory-to-implementation transfer; no project code modification or BASS executable run by this reviewer",
+  "report_pdf_sha256": "c27921611236c10444b1df956643af1a16df671232e0273ca8a83f132ecadf62",
+  "requirements": [
+    {
+      "id": "BASS-RKTE-01",
+      "topic": "geometry-observer-domain separation",
+      "computational_contract": "C Jacobi; q>0; B q B^T=I; observer timelike; spatial domain/cover/quotient explicit",
+      "source_labels": [
+        {
+          "label": "ed:homogeneous",
+          "number": "6.1",
+          "page": 9
+        },
+        {
+          "label": "sec:f01geometryimporter",
+          "number": "9.1.1",
+          "page": 34
+        }
+      ],
+      "source_files": [
+        "editorial/bhif.tex",
+        "tex/bhif/c02_F12.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/geom/lie.rs",
+        "_rustcore/src/geom/group.rs"
+      ],
+      "implementation_assessment": "LieData validation and canonical family mapping are already explicit; fixed orthonormal homogeneous input inspected",
+      "recommended_action": "Retain current Lie input; declare separate future spatial transform domain and observer input rather than replacing working angular hierarchy",
+      "minimum_discriminating_tests": [
+        "I/II/V/IX algebra and rotation invariance",
+        "nonzero tilt with unchanged normal spatial slice"
+      ],
+      "scientific_obligations": [
+        "U02",
+        "U04"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "X2.1",
+        "B0.1",
+        "B1.1",
+        "B1.2",
+        "B1.3",
+        "B1.4",
+        "B1.5"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-02",
+      "topic": "local angular and global spatial labels",
+      "computational_contract": "F_hat(pi,alpha,beta;j,m,multiplicity); successive isometry requires actual unitary spatial map and common-fibre comparison",
+      "source_labels": [
+        {
+          "label": "ed:two-stage",
+          "number": "6.3",
+          "page": 9
+        },
+        {
+          "label": "prop:bhifSuccessiveAnalysis",
+          "number": "11.5",
+          "page": 74
+        }
+      ],
+      "source_files": [
+        "editorial/bhif.tex",
+        "tex/bhif/c04_F12.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/kinetic/spin_sht.rs",
+        "_rustcore/src/kinetic/lie_hierarchy.rs"
+      ],
+      "implementation_assessment": "Current inspected solver is a local angular S² hierarchy, not a generic global spatial Plancherel implementation",
+      "recommended_action": "Preserve local solver and create/describe spatial realization contract with supplied transform and occurrence data",
+      "minimum_discriminating_tests": [
+        "angular synthesis/analysis independently of spatial norm",
+        "supported transform inverse and correct measure"
+      ],
+      "scientific_obligations": [
+        "U01",
+        "U02"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "B0.1",
+        "B1.1",
+        "B1.2",
+        "B1.3",
+        "B1.4",
+        "B1.5",
+        "L1.2"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-03",
+      "topic": "Class B modular correction",
+      "computational_contract": "mu_L=exp(-tau z) dz dy; X_i^dagger=-X_i+chi_i; half-density action dpi(X_i)+chi_i/2",
+      "source_labels": [
+        {
+          "label": "ed:haar",
+          "number": "6.4",
+          "page": 10
+        },
+        {
+          "label": "ed:haar-adjoint",
+          "number": "6.5",
+          "page": 10
+        },
+        {
+          "label": "ed:classB-transform",
+          "number": "6.6",
+          "page": 10
+        },
+        {
+          "label": "eq:bhifClassBWard",
+          "number": "11.69",
+          "page": 77
+        }
+      ],
+      "source_files": [
+        "editorial/bhif.tex",
+        "tex/bhif/c04_F12.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/geom/lie.rs",
+        "_rustcore/src/kinetic/lie_hierarchy.rs"
+      ],
+      "implementation_assessment": "Local angular class-B potentials already include A·n drift. Global half-density term is a different representation contract",
+      "recommended_action": "Apply modular term only in declared spatial representation; avoid adding it to existing local angular RHS",
+      "minimum_discriminating_tests": [
+        "tau !=0 weighted integration by parts",
+        "omit-half-density negative control",
+        "spatial/momentum weak cancellation"
+      ],
+      "scientific_obligations": [
+        "U01",
+        "U07"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "B0.1",
+        "B1.5",
+        "L1.2"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-04",
+      "topic": "operator spectrum semantics",
+      "computational_contract": "lambda belongs to declared operator/domain; k_phys²=q^ij k_i k_j only for supplied flat covector; shell momentum distinct",
+      "source_labels": [
+        {
+          "label": "ed:spectral",
+          "number": "6.7",
+          "page": 10
+        },
+        {
+          "label": "sec:bhifSpectralRealizations",
+          "number": "11.13",
+          "page": 81
+        }
+      ],
+      "source_files": [
+        "editorial/bhif.tex",
+        "tex/bhif/c04_F12.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/perturb/mode.rs"
+      ],
+      "implementation_assessment": "R160 spatial mode construction remains scoped; no general lambda-to-wavevector map established by inspected angular code",
+      "recommended_action": "Document operator, spectrum and shell variables separately; preserve actual mode branch scopes",
+      "minimum_discriminating_tests": [
+        "anisotropic Ricci action on scalar gradient",
+        "SU2 vs SO3 occurrence difference"
+      ],
+      "scientific_obligations": [
+        "U01",
+        "U02"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "B0.1",
+        "B1.2",
+        "B1.4",
+        "B1.5"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-05",
+      "topic": "nonorthogonal spectral Gram",
+      "computational_contract": "K U=G U Lambda; Udagger G U=I; projector=U_I U_I^dagger G; detector=vdagger G a",
+      "source_labels": [
+        {
+          "label": "ed:gram-projector",
+          "number": "6.8",
+          "page": 10
+        },
+        {
+          "label": "eq:f10dual",
+          "number": "11.93",
+          "page": 87
+        }
+      ],
+      "source_files": [
+        "editorial/bhif.tex",
+        "tex/bhif/c04_F12.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/kinetic/spin_sht.rs"
+      ],
+      "implementation_assessment": "Current fixed orthonormal S² basis uses a legitimate specialized G=I; generalized spatial metric code not inspected as present",
+      "recommended_action": "Keep G=I specialization; require explicit Gram when adding nonorthogonal/global representation",
+      "minimum_discriminating_tests": [
+        "nonunit positive G projector identities",
+        "direct-field vs weighted detector row"
+      ],
+      "scientific_obligations": [],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "B0.1",
+        "L1.2",
+        "L1.3"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-06",
+      "topic": "observer clock mass",
+      "computational_contract": "M_alpha=<B_i,alpha B_j>; alpha=p_N0/p_u0>0; scale streaming, connection, collision and source by same c²/E",
+      "source_labels": [
+        {
+          "label": "ed:master",
+          "number": "6.11",
+          "page": 11
+        },
+        {
+          "label": "eq:f10master",
+          "number": "11.90",
+          "page": 87
+        },
+        {
+          "label": "eq:f10moments",
+          "number": "11.92",
+          "page": 87
+        }
+      ],
+      "source_files": [
+        "editorial/bhif.tex",
+        "tex/bhif/c04_F12.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/kinetic/tilted_hier.rs",
+        "_rustcore/src/kinetic/tilted_terms.rs"
+      ],
+      "implementation_assessment": "No inspected result establishes arbitrary tilted spatial clock implementation; existing tilted finite fixture must retain own units",
+      "recommended_action": "Add clock convention to interface/tests at actual tilted consumer; do not identify arbitrary error Gram with weak mass",
+      "minimum_discriminating_tests": [
+        "nonconstant alpha and transformed physical window",
+        "same source convention in two clocks"
+      ],
+      "scientific_obligations": [
+        "U04",
+        "U05"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "H6.1",
+        "Q9.1",
+        "L1.3"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-07",
+      "topic": "moving basis and finite evolution",
+      "computational_contract": "a=S b gives M_b=Sdagger M S, K_b=Sdagger K S+Sdagger M Sdot; C=Udagger G Udot and C+Cdagger=-Udagger Gdot U",
+      "source_labels": [
+        {
+          "label": "eq:f10congruence",
+          "number": "11.91",
+          "page": 87
+        },
+        {
+          "label": "eq:bhifMetricBasisConnection",
+          "number": "11.84",
+          "page": 82
+        }
+      ],
+      "source_files": [
+        "tex/bhif/c04_F12.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/kinetic/lie_hierarchy.rs"
+      ],
+      "implementation_assessment": "Current local angular basis is fixed; basis-connection insertion there has no justification",
+      "recommended_action": "Implement only for actual moving spectral trial spaces; use fixed representation at unresolved rank-changing crossing",
+      "minimum_discriminating_tests": [
+        "nonunit time-dependent S evolution comparison",
+        "nontrivial Gdot norm identity",
+        "isolated-cluster vs eigenvector gauge"
+      ],
+      "scientific_obligations": [
+        "U03"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "H3.2",
+        "B0.1",
+        "L1.2"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-08",
+      "topic": "native-to-RKTE helicity bridge",
+      "computational_contract": "BASS native(+2)=Q+iU=RKTE Pminus; native(-2)=Q-iU=RKTE Pplus; arbitrary complex Fourier pair independent",
+      "source_labels": [
+        {
+          "label": "ed:screen",
+          "number": "6.13",
+          "page": 11
+        },
+        {
+          "label": "ed:screen-phase",
+          "number": "6.14",
+          "page": 11
+        },
+        {
+          "label": "eq:f12screenTransfer",
+          "number": "11.114",
+          "page": 91
+        }
+      ],
+      "source_files": [
+        "editorial/bhif.tex",
+        "editorial/covspin_controls.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/kinetic/spin_sht.rs",
+        "_rustcore/src/kinetic/sky_spectrum.rs",
+        "_rustcore/src/perturb/los.rs"
+      ],
+      "implementation_assessment": "Native convention already explicit and consistent; LOS already exchanges helicities for arrival antipode",
+      "recommended_action": "Add explicit same-screen conversion at interchange boundary without globally flipping native code or conjugating Fourier slots",
+      "minimum_discriminating_tests": [
+        "2x2 coherency passive rotation",
+        "complex independent pair round-trip",
+        "nonzero signed B/EB",
+        "no duplicated antipodal exchange"
+      ],
+      "scientific_obligations": [],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "Q3.1",
+        "X5.2",
+        "L1.4",
+        "L1.5"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-09",
+      "topic": "observable Doppler weight",
+      "computational_contract": "d=1 thermodynamic-temperature polarization vs d=4 bolometric; bolometric I_v=D^4 I_u and domega_v=D^-2 domega_u",
+      "source_labels": [
+        {
+          "label": "ed:screen-phase",
+          "number": "6.14",
+          "page": 11
+        },
+        {
+          "label": "eq:f11observererror",
+          "number": "11.111",
+          "page": 90
+        }
+      ],
+      "source_files": [
+        "editorial/bhif.tex",
+        "tex/bhif/F11_error_protocol.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/kinetic/lie_hierarchy.rs",
+        "_rustcore/src/perturb/los.rs",
+        "research/bass_spin_c2f_20261202/THEORY.md"
+      ],
+      "implementation_assessment": "LieHierarchy explicitly has carrier=4; spin theory already distinguishes brightness g^4 from temperature g",
+      "recommended_action": "Preserve unit/observable identity on receiver and exports; do not apply d=1 no-mixing to generic anisotropic propagation",
+      "minimum_discriminating_tests": [
+        "same full-sky pure-E boost input for d=1 and d=4",
+        "isotropic Planck brightness/temperature conversion"
+      ],
+      "scientific_obligations": [
+        "U09"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "X5.2",
+        "L1.5",
+        "L1.6"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-10",
+      "topic": "force and exchange Ward identity",
+      "computational_contract": "tangency p·K=0 plus invariant measure or explicit divergence; total reciprocal exchange sums each physical leg once",
+      "source_labels": [
+        {
+          "label": "ed:affine-law",
+          "number": "6.10",
+          "page": 11
+        },
+        {
+          "label": "eq:f10observationward",
+          "number": "11.94",
+          "page": 87
+        },
+        {
+          "label": "ed:physical-moments",
+          "number": "6.12",
+          "page": 11
+        }
+      ],
+      "source_files": [
+        "editorial/bhif.tex",
+        "tex/bhif/c04_F12.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/kinetic/collision.rs",
+        "_rustcore/src/kinetic/pol_collide.rs",
+        "_rustcore/src/homogeneous_sky/material.rs"
+      ],
+      "implementation_assessment": "Current detailed collision consumers require their own source audit; no blanket closed Einstein-source claim inferred",
+      "recommended_action": "Retain per-leg exchange and units, prescribed-reservoir scope, boundary flux and no multiplicity duplication",
+      "minimum_discriminating_tests": [
+        "tangent but compressible drag negative control",
+        "force/stress moment equality",
+        "duplicate-balanced-pair control"
+      ],
+      "scientific_obligations": [
+        "U05",
+        "U06"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "Q4.1",
+        "H4.2",
+        "Q7.2"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-11",
+      "topic": "spin streaming truncation",
+      "computational_contract": "mu recurrence includes -s m/[ell(ell+1)], absent lower term and ell=0 diagonal=0; x=c k Delta eta",
+      "source_labels": [
+        {
+          "label": "eq:covspin-tail",
+          "number": "11.125",
+          "page": 95
+        },
+        {
+          "label": "eq:covspin-duhamel",
+          "number": "11.126",
+          "page": 95
+        }
+      ],
+      "source_files": [
+        "editorial/covspin_controls.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/kinetic/wigner.rs",
+        "_rustcore/src/kinetic/spin_sht.rs",
+        "_rustcore/src/perturb/mode.rs"
+      ],
+      "implementation_assessment": "Existing harmonic machinery is Gaunt-based; new flat-tail helper may be checked against the actual same convention",
+      "recommended_action": "Expose scoped flat source-free single-rank bound and test actual streaming generator against independent quadrature",
+      "minimum_discriminating_tests": [
+        "s=m=2,l0=2,x=10 refinements",
+        "L=6,x=14 norm-preserving inaccurate negative control",
+        "ell endpoint and x=0"
+      ],
+      "scientific_obligations": [
+        "U10"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "H1.1",
+        "H1.2",
+        "Q7.4",
+        "B2.1"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-12",
+      "topic": "collision quadrature order",
+      "computational_contract": "Thomson gain eigenvalues 1,.7,.5 with multiplicities 1,5,3; second moment exactness alone insufficient",
+      "source_labels": [
+        {
+          "label": "sec:historicalThomsonQuadrature",
+          "number": "22.4",
+          "page": 184
+        }
+      ],
+      "source_files": [
+        "editorial/k10_controls.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/kinetic/quad.rs",
+        "_rustcore/src/kinetic/pol_collide.rs"
+      ],
+      "implementation_assessment": "Existing quadrature must be assessed with correct polarized kernel; no new defect asserted from report alone",
+      "recommended_action": "Reuse sixth-axis negative control and fourth-moment exact GL×azimuth control",
+      "minimum_discriminating_tests": [
+        "false unit-gain multiplicity on six-axis rule",
+        "streaming refinement separate from collision exactness"
+      ],
+      "scientific_obligations": [],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "Q3.1",
+        "H2.2",
+        "Q5.1",
+        "Q7.2"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-13",
+      "topic": "error semantics and moving-mass adjoint",
+      "computational_contract": "field error=unresolved+retained+reconstruction; -d(Mdagger z)/dt+Kdagger z=ell; q=Mdagger z has no extra Mdot term",
+      "source_labels": [
+        {
+          "label": "eq:f11fieldsplit",
+          "number": "11.99",
+          "page": 89
+        },
+        {
+          "label": "eq:f11goalsplit",
+          "number": "11.100",
+          "page": 89
+        },
+        {
+          "label": "eq:f11massadjoint",
+          "number": "11.106",
+          "page": 89
+        },
+        {
+          "label": "eq:f11covectoradjoint",
+          "number": "11.108",
+          "page": 89
+        }
+      ],
+      "source_files": [
+        "tex/bhif/F11_error_protocol.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/perturb/los.rs"
+      ],
+      "implementation_assessment": "SkyResponse.tail is computed as high/total retained power fraction, not certified omitted-mode norm",
+      "recommended_action": "Name/document retained high-band diagnostic; add bound provenance only for actual theorem conditions",
+      "minimum_discriminating_tests": [
+        "manufactured variable-M goal identity",
+        "same norm but different state error",
+        "retained-band diagnostic cannot be continuum-bound tag"
+      ],
+      "scientific_obligations": [
+        "U10"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "H1.2",
+        "X7.1",
+        "L1.3",
+        "X8.2"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-14",
+      "topic": "stress readout and CMB product",
+      "computational_contract": "T rank0..2 instantaneous readout; full dynamics can depend on high ranks; distinguish alm, deterministic pseudo-power, ensemble covariance and likelihood",
+      "source_labels": [
+        {
+          "label": "eq:covspin-stress-readout",
+          "number": "11.130",
+          "page": 96
+        },
+        {
+          "label": "sec:a12anilos",
+          "number": "60.28.1",
+          "page": 791
+        }
+      ],
+      "source_files": [
+        "editorial/covspin_controls.tex",
+        "editorial/bhif.tex"
+      ],
+      "bass_source_paths": [
+        "_rustcore/src/kinetic/sky_spectrum.rs",
+        "_rustcore/src/perturb/covariance.rs",
+        "research/r160_cloud_perturbed_lie_sky/THEORY.md"
+      ],
+      "implementation_assessment": "Current code documents deterministic spectrum and R160 covariance goal; current spin DAG explicitly keeps temporal gauge/full admission open",
+      "recommended_action": "Preserve current measured outputs and explicit unresolved E6/curved gauge scope; no full CMB promotion",
+      "minimum_discriminating_tests": [
+        "rank0..2 direct stress integral",
+        "nonzero polarization initial boundary",
+        "shared physical IC and endpoint for cross-lane comparison"
+      ],
+      "scientific_obligations": [
+        "U06",
+        "U09"
+      ],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "Q4.1",
+        "H5.2",
+        "Q8.1",
+        "L1.6",
+        "X10.1"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    },
+    {
+      "id": "BASS-RKTE-15",
+      "topic": "current source-program progress",
+      "computational_contract": "Original R118-C2F admission remains +0; state0 parents27/459, other3 states24/459 each; temporal gauge untested",
+      "source_labels": [
+        {
+          "label": "sec:a12index",
+          "number": "E.5",
+          "page": 856
+        }
+      ],
+      "source_files": [
+        "provenance/current_edition/historical_A12_observables.json"
+      ],
+      "bass_source_paths": [
+        "research/bass_spin_c2f_20261202/DAG.json",
+        "research/bass_spin_c2f_20261202/THEORY.md",
+        "research/bass_spin_c2f_20261202/CODING.md"
+      ],
+      "implementation_assessment": "Current source documents already distinguish bounded result and original completion",
+      "recommended_action": "Retain these source-backed statuses in upgraded active plan; investigation/editing request does not authorize automatic remaining432-family campaign",
+      "minimum_discriminating_tests": [
+        "cross-check latest DAG fields against latest results identity"
+      ],
+      "scientific_obligations": [],
+      "current_review_status": "source-reviewed; no BASS executable run by this reviewer",
+      "fbc_existing_tasks": [
+        "X0.1",
+        "X0.3",
+        "X11.1"
+      ],
+      "product_admission_change": "none; acceptance remains in the existing contract"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "build/main.aux",
+      "sha256": "2759154edd613390bbc255f655330533404373a3ed569323a6c3788c12bd2d2b"
+    },
+    {
+      "path": "editorial/bhif.tex",
+      "sha256": "01b3a1e2468ed11cdca43d9fc67e11f52252b5997466b8218c9d24bd1323d38e"
+    },
+    {
+      "path": "editorial/covspin_controls.tex",
+      "sha256": "5296c1d0b72ed0f82fb7a2d41efe22a0b9d2a0eff079a9869393e664b5f8806a"
+    },
+    {
+      "path": "editorial/k10_controls.tex",
+      "sha256": "0e2573b8032df60fe6e2249a455d0a601b59f228586f3354a658345264c829a9"
+    },
+    {
+      "path": "provenance/current_edition/historical_A12_observables.json",
+      "sha256": "eeb77a9e63efba68b8926a52c76fe4ddf26d7a9a6f9c4b03762ed85971b93ba4"
+    },
+    {
+      "path": "provenance/current_edition/obligation_dispositions.json",
+      "sha256": "d0f8a3cfec8cb1ab6be8a124183281c0ed43100dc431352f30a7e7b96cd98e01"
+    },
+    {
+      "path": "tex/bhif/F11_error_protocol.tex",
+      "sha256": "91ef4a9ccb63b44cb1d65b2612155ab7d4da0af6a12c87120c6b93fc60b58395"
+    },
+    {
+      "path": "tex/bhif/c02_F12.tex",
+      "sha256": "db0f8492a8785c9f5608ecb26ddedf6d6209b5685c4ab5a783206ec277031ce0"
+    },
+    {
+      "path": "tex/bhif/c04_F12.tex",
+      "sha256": "8f040d5c6979ba413c25660e29884600a54c14ceb05828c92c3fd15919badd8d"
+    }
+  ],
+  "bass_files": [
+    {
+      "path": "_rustcore/src/geom/group.rs",
+      "sha256": "2cc050bad01c286c69e81971b362673a2385a0160ba892ad3683d9f8311c1ae3",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/geom/lie.rs",
+      "sha256": "864edf9418e958fea809b5df62761090a26dd9cc2df5010f970547fa7112a9e0",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/homogeneous_sky/material.rs",
+      "sha256": "a5d04ecbf72bdcf4e3364bea783a06ca06af4ab7cf1868fe5db1bd5bfc170af0",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/kinetic/collision.rs",
+      "sha256": "c4b00428addf5889d4e58a89b76f024bb0f5ca4d942fde308e718cf033f8104a",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/kinetic/lie_hierarchy.rs",
+      "sha256": "7c5cec5709f34e0b5936686edcc25469d0b0c29a88a7f189c3f166d7697feb1a",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/kinetic/pol_collide.rs",
+      "sha256": "e2472459aaf0f6b404010306fa6302801d2e21470079ba9f80c625bbc0f6ad6b",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/kinetic/quad.rs",
+      "sha256": "cc2fae6351171a9e4a17b6720a3aebb97e6341378305ecf2619a50ad6782a1eb",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/kinetic/sky_spectrum.rs",
+      "sha256": "94036b71de12cc59b432d05478337d52480168c586dfb69b1ad60432a37e5feb",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/kinetic/spin_sht.rs",
+      "sha256": "524a0f5366d9c013860757fe8baa88fb7ee2e9b354196261eea0307f42d47dbc",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/kinetic/tilted_hier.rs",
+      "sha256": "9999e19e3dc1abf3f461f927260d1171ed986dadd8943b0fbca9fa6eba1346b0",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/kinetic/tilted_terms.rs",
+      "sha256": "c245987d1f226bd245f48332e4e7ac4264f64a00deeebd376ff9acb4d20113d1",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/kinetic/wigner.rs",
+      "sha256": "ad840e72ff0273af126898819c5e84ec31753efb17505843d1489c45358e2791",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/perturb/covariance.rs",
+      "sha256": "a5367c1b106c03ae3362c8e1a78b3e25114a9e1dbb3a2d11668cd3c4ff19aac9",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/perturb/los.rs",
+      "sha256": "bf43d0185bfb845beb20e07a74ec088ffe0257f6df1a020ce3158ff46a6ee37c",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "_rustcore/src/perturb/mode.rs",
+      "sha256": "6d1809e629ff6203e730ec504e519429c15a60fdea3ec07a16562c129a49c0f2",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "research/bass_spin_c2f_20261202/CODING.md",
+      "sha256": "68a8401aa70cbf22d5b9a97ffc423ab59aa97e7cd9fb538247b367a68d3f93f1",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "research/bass_spin_c2f_20261202/DAG.json",
+      "sha256": "d36859d16401702b01ecd06b433c569e8ad050ce9fe9b6cb7015191a9e99efcc",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "research/bass_spin_c2f_20261202/THEORY.md",
+      "sha256": "a981e441a50cadfa19dfc8dd75bb486937f796826aace0bb8ca24084df2921cf",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    },
+    {
+      "path": "research/r160_cloud_perturbed_lie_sky/THEORY.md",
+      "sha256": "2e3e69e51b0a24afb26b083c59360a7b870e1ceb4cc44a11788ed6bf56dc45d8",
+      "inspection_scope": "referenced code or planning source at reviewed tip 1092dd41; detailed examined functions are listed in review markdown"
+    }
+  ],
+  "unexecuted_tests_explicit": true,
+  "fresh_BASS_test_pass_claim": false,
+  "governance": "Requested investigation, correction and editing only; no new DAG automatic execution. Earlier RKTE obligations are not a veto over separately established newer BASS dossier results.",
+  "bass_tip_reviewed": "1092dd41bee48553cad94c64752ec84510706bfe",
+  "bass_authority_correction": {
+    "latest_tip_reported_by_parent": "4d27a99516a4efb2f348742b874cd50907856e00",
+    "latest_branch": "research/r166-bianchi-los-fbc-handoff-20261203",
+    "ahead_of_reviewed_tip": 31,
+    "behind_reviewed_tip": 0,
+    "latest_contract_version_reported": "1.3.0",
+    "direct_R166_source_comparison": "Contract v1.3.0, related spec/plan sections, 69-node DAG, and complete los.rs diff examined; whole R166 code not independently re-reviewed."
+  },
+  "additional_R166_sources": [
+    {
+      "path": "intake_r166/compare_to_spin_c2f.json",
+      "sha256": "6150d0dd64a27fd83a05cde1ca05957bb34daefb12e7866331292fc799db0734",
+      "scope": "JSON structure/protected values or related semantic sections; full production los.rs diff examined, not entire codebase"
+    },
+    {
+      "path": "intake_r166/docs/full-boltzmann-contract.json",
+      "sha256": "5bb534e3c6177d5be36d87b320d1788fcaa65c12329f2f46b3b5afe07842dc97",
+      "scope": "JSON structure/protected values or related semantic sections; full production los.rs diff examined, not entire codebase"
+    },
+    {
+      "path": "intake_r166/docs/FULL-BOLTZMANN-CONTRACT.md",
+      "sha256": "916d2de2a54368463ac9ab4919644b4d2a739f9d8342061d413d67ca4ddc158e",
+      "scope": "JSON structure/protected values or related semantic sections; full production los.rs diff examined, not entire codebase"
+    },
+    {
+      "path": "intake_r166/docs/superpowers/specs/2026-12-02-full-boltzmann-completion-design.md",
+      "sha256": "eba11ec827735a296faee079096b93102938eaa1b9a2faf11f45262701df6af4",
+      "scope": "JSON structure/protected values or related semantic sections; full production los.rs diff examined, not entire codebase"
+    },
+    {
+      "path": "intake_r166/docs/superpowers/plans/2026-12-02-full-boltzmann-completion.md",
+      "sha256": "f9a74a37ce46b7b5cde6ac1b75067e0e666f1289206997f97f479a0b1e11ea6b",
+      "scope": "JSON structure/protected values or related semantic sections; full production los.rs diff examined, not entire codebase"
+    },
+    {
+      "path": "intake_r166/research/r162_full_boltzmann_completion/DAG.yaml",
+      "sha256": "cb42e5fa00bc323cd5e3e6a47d8ae8a6fd86eb78afda7fc7eaa18d9f1f36e08e",
+      "scope": "JSON structure/protected values or related semantic sections; full production los.rs diff examined, not entire codebase"
+    },
+    {
+      "path": "intake_r166/_rustcore/src/perturb/los.rs",
+      "sha256": "7a58062999f3ba1c0337216fa91b454aae64757d44a9187296040b48bfd5d210",
+      "scope": "JSON structure/protected values or related semantic sections; full production los.rs diff examined, not entire codebase"
+    }
+  ],
+  "separate_dossier_check_run": {
+    "report": "reviewed_checks/REPRODUCE.md",
+    "manifest": "reviewed_checks/CHECK_RESULTS.json",
+    "finite_predicate_scripts_passed": 20,
+    "optional_binary_skips": 1,
+    "original_DAG_admission_changed": false
+  },
+  "integration_baseline": "4d27a99516a4efb2f348742b874cd50907856e00"
+}

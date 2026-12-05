@@ -1,0 +1,50 @@
+--- content_revision/Dossier_XIII_RKTE_BHIF_Integration.tex
++++ final/Dossier_XIII_RKTE_BHIF_Integration.tex
+@@ -1,8 +1,6 @@
+ \documentclass[11pt]{article}
+ \usepackage[a4paper,margin=2.4cm]{geometry}
+ \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+-\usepackage[T1]{fontenc}
+-\usepackage{lmodern}
+ \usepackage[hidelinks]{hyperref}
+ \usepackage{xurl}
+ \numberwithin{equation}{section}
+@@ -20,6 +18,7 @@
+ and reproducible computational controls}
+ \author{BASS research programme}
+ \date{5 December 2026}
++\setlength{\emergencystretch}{2em}
+ \begin{document}
+ \maketitle
+ \begin{abstract}
+@@ -62,7 +61,7 @@
+ approval boundary remain. The physical conventions are unchanged. One
+ structure-constant shorthand is corrected to the explicit expansion already
+ implemented by the native code. The full programme retains status
+-\texttt{HANDOFF\_DRAFT\_NOT\_IMPLEMENTED}.
++\path{HANDOFF_DRAFT_NOT_IMPLEMENTED}.
+ 
+ We use \st{D} for a derivation with stated hypotheses, \st{R} for an imported
+ literature result, \st{N} for a finite numerical check, \st{V} for an executed
+@@ -360,10 +359,11 @@
+  a_n=\frac{|x|^n}{(2n-1)!!}
+        \exp\!\left[\frac{x^2}{4n+6}\right]
+ \]
+-gives
++gives, for $|x|>0$,
+ \[
+  \frac{a_{n+1}}{a_n}\le\frac{|x|}{2n+1}.
+ \]
++For $x=0$, the unresolved and evolution errors are exactly zero.
+ After summing through $K$, if $r=|x|/(2K+3)<1$, the uncomputed tail is at most
+ $a_{K+1}/(1-r)$. A numerical evaluator must also state its rounding and
+ overflow policy. A floating evaluation of this analytic inequality is not
+@@ -372,7 +372,7 @@
+ This control is restricted to the stated flat, source-free, single-rank
+ problem. It is not a general Bianchi/collision/gravity error certificate.
+ The archived spin-$2$ example $s=m=\ell_0=2$, $L=6$, $x=14$ has norm
+-$1.0000000000000002$ and state error about $0.8054318$:
++$1.0000000000000002$ and projected-state $L^2$ error about $0.8054318$:
+ a conserved norm can coexist with a large field error.
+ 
+ \section{Executed repairs and current development status}

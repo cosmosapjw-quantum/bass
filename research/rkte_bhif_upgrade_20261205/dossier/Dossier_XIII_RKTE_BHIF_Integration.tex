@@ -1,0 +1,458 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\numberwithin{equation}{section}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\title{BASS Research Dossier XIII\\[4pt]
+\large RKTE--BHIF integration, corrected harmonic contracts\\
+and reproducible computational controls}
+\author{BASS research programme}
+\date{5 December 2026}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+\begin{abstract}
+The RKTE--BHIF research edition and the R166 BASS development programme describe
+different levels of the same kinetic calculation: covariant distribution functions,
+spatial and angular representations, finite evolution and observable readout.
+This volume connects these levels without identifying their distinct measures,
+clocks or error claims. We preserve the native fixed angular-sphere solver and
+its polarization convention, give its explicit conversion to the RKTE screen
+notation, and state the spatial Gram, observer-clock and moving-basis contracts
+needed by the existing exact-basis tasks. A class-B fibre counterexample corrects
+an unconditional spectral statement. A flat single-rank streaming estimate
+separates unresolved angular content from finite-generator error and explains why
+norm preservation is insufficient. The accompanying revision corrects the
+negative-carrier time-step estimate, the interpretation of a sampled LOS tail,
+the portable reference-check runners and the 69-task development documents.
+Finite numerical verification, imported theorems, implementation status and
+unresolved cosmological work are recorded separately.
+\end{abstract}
+\tableofcontents
+
+\section{Source identity and scope}
+
+The BASS source baseline is R166,
+\path{4d27a99516a4efb2f348742b874cd50907856e00}, on
+\path{research/r166-bianchi-los-fbc-handoff-20261203}.
+It is 31 commits beyond the earlier cumulative spin-C2F tip
+\path{1092dd41bee48553cad94c64752ec84510706bfe}.
+The final RKTE--BHIF donor is the 872-page REVTeX edition dated 5 December 2026,
+with PDF SHA-256
+\path{c27921611236c10444b1df956643af1a16df671232e0273ca8a83f132ecadf62}.
+Its common equations are in Sections 6 and 11; the spin-streaming controls are
+in Section 11.21. Exact labels, pages, source hashes and implementation-task
+links are supplied in the accompanying
+\path{THEORY_TRANSFER_REQUIREMENTS.json}.
+
+This revision preserves the scientific programme of FBC 1.3.0 and corrects its
+implementation specification as version 1.3.1. Its 69 task IDs, dependency edges,
+70 tolerance records, required families, coverage rows, external pins and
+approval boundary remain. The physical conventions are unchanged. One
+structure-constant shorthand is corrected to the explicit expansion already
+implemented by the native code. The full programme retains status
+\path{HANDOFF_DRAFT_NOT_IMPLEMENTED}.
+
+We use \st{D} for a derivation with stated hypotheses, \st{R} for an imported
+literature result, \st{N} for a finite numerical check, \st{V} for an executed
+implementation check, and \st{O} for an unresolved obligation. These labels
+do not substitute for the product-coverage registry. An older unresolved RKTE
+entry also does not invalidate a later, more specific BASS derivation.
+
+The Dropbox collection originally contained 56 files; the subsequently uploaded
+\path{volume_XII.pdf} is a separately preserved 57th file. It is the actual
+R166 Volume XII and is byte-identical to the earlier XII PDF. The file named
+Volume XI was another copy of that XII PDF. The revised XI is therefore rebuilt
+from the actual XI source. R166 addenda in VIII and X, absent from the older
+Dropbox TeX copies, are retained. Volumes I--VII are preserved as historical
+PDF sources: their native source was not present in the inspected dossier folder.
+
+\section{Local angle and spatial representation}
+
+\subsection{The specialization that already works}
+
+The native \path{SpinSht} and \path{LieHierarchy} describe the local direction
+sphere in a fixed orthonormal basis. They have Gram matrix $G=I$. Their
+Class B direction drift is already in the kinetic generator. General spatial
+Gram matrices, moving spatial eigenvectors and half-density corrections must
+not be added to this angular right-hand side merely because they appear in
+the covariant theory.
+
+A spatial realization instead carries
+\[
+ (C^k{}_{ij},q_{ij},B_a{}^i,\mathcal D,\mu,\mathcal A,\pi),
+ \qquad BqB^{\mathsf T}=I,
+\]
+where $\mathcal D$ includes the global space and operator domain, $\mu$ is its
+measure, $\mathcal A$ the chosen operator and $\pi$ the spatial representation.
+The Jacobi identity and positive definiteness of $q$ are required.
+A Lie algebra alone does not select a quotient or a self-adjoint extension.
+Scalar, connection-rough and Hodge Laplacians must not be assigned a common
+spectrum without a derivation. Local angular indices and spatial representation
+indices remain separate; neither is a particle momentum.
+
+The native structure constants are
+\begin{equation}
+ C^c{}_{ab}=\epsilon_{abd}n^{dc}
+             +a_a\delta^c_b-a_b\delta^c_a,\qquad n^{ab}a_b=0.
+ \label{xiii:eq:structure}
+\end{equation}
+The former JSON text $2\delta^c{}_{[a}a_{b]}$ has the opposite $a$ term under
+standard antisymmetrization. For $n=0$ and $a=(1,0,0)$, the existing code gives
+$C^2{}_{12}=+1$ and $\chi_a=C^b{}_{ab}=(2,0,0)$. Correcting the transcription
+in the contract restores the existing convention; it does not change a kernel.
+
+\subsection{Class B measure and a fibre counterexample}
+
+For $\mathbb R^2\rtimes_M\mathbb R$, put $\tau=\tr M$ and
+$\chi_i=C^j{}_{ij}$. In the convention of the final RKTE edition,
+\begin{equation}
+ \dd\mu_L=e^{-\tau z}\,\dd z\,\dd^2y,\quad
+ \dd V_q=\sqrt{\det q}\,\dd\mu_L,\quad
+ \operatorname{div}_{\mu_L}X_i=-\chi_i,\quad
+ X_i^\dagger=-X_i+\chi_i.
+ \label{xiii:eq:measure}
+\end{equation}
+The last identity assumes compact support or vanishing boundary pairing.
+A physical boundary flux must be retained. In the declared half-density
+representation the shifted generator is $\dd\pi(X_i)+\chi_i/2$.
+It is a measure correction rather than a new physical force.
+
+\begin{proposition}[A class-B fibre need not be a continuous branch]\st{D}
+The nonunimodular semidirect example $M=\diag(2,-1)$ and transverse momentum
+$q=(1,1)$ has a two-sided confining scalar fibre potential,
+\begin{equation}
+ H_q=-\frac{\dd^2}{\dd z^2}+\frac14+e^{4z}+e^{-2z}.
+ \label{xiii:eq:counterexample}
+\end{equation}
+It does not have the universally asserted continuous fibre spectrum starting
+at the modular shift $1/4$.
+\end{proposition}
+\begin{proof}
+Here $\tr M=1\ne0$. The potential tends to infinity at both ends of the real
+line. Its minimum occurs at $e^{6z}=1/2$ and equals
+$1/4+3\,2^{-2/3}$. The standard closed Schr\"odinger form is therefore confining,
+with discrete fibre spectrum. The spectrum of a direct integral over fibres
+is a different question.
+\end{proof}
+
+The revised VIII and XI classify the actual potential and domain.
+For VIII, the universal-cover Plancherel density is imported with its stated
+Haar normalization \st{R}; conversion to the metric volume is derived \st{D}.
+A heat-kernel check supplies finite normalization evidence \st{N}, not a proof
+of the entire measure. The actual cover, parameter range and Plancherel support
+remain part of the input \cite{Kitaev}.
+
+\section{Clocks, Gram matrices and moving bases}
+
+The native kinetic clock is the e-fold variable $N$, called \texttt{eta} or
+\texttt{tau} in BASS:
+\[
+ \dd N=H\,\dd t.
+\]
+This chart requires $H\ne0$ and is normally used on an expanding branch.
+The conformal clock satisfies $\dd\eta_{\rm conf}=\dd t/a$.
+The phase of a spatially flat FLRW streaming control is
+\begin{equation}
+ x=k\chi,\qquad
+ \chi=\int\frac{c\,\dd t}{a}
+      =\int\frac{c\,\dd N}{aH}.
+ \label{xiii:eq:clock}
+\end{equation}
+Thus $k\Delta t$ is appropriate only when its scale and clock assumptions
+justify it. Curved FLRW uses the corresponding radial functions.
+Constants are restored in this volume to make dimensions explicit; the native
+natural-unit convention is retained.
+
+For a nonorthogonal spatial trial basis,
+\begin{equation}
+ KU=GU\Lambda,\qquad U^\dagger GU=I,\qquad
+ P_I=U_IU_I^\dagger G.
+ \label{xiii:eq:gram}
+\end{equation}
+The coefficient analysis is $U^\dagger G$.
+For a physical test in the same trial space, the detector is $v^\dagger Ga$,
+rather than the unweighted coefficient row.
+The stiffness form must include the full differentiated basis before
+discarding components outside the retained trial space.
+
+An observer-clock transformation gives
+\begin{equation}
+ M_\alpha\dot a+Ka=c_u[a]+s_u,\qquad
+ (M_\alpha)_{ij}=\langle B_i,\alpha B_j\rangle,\quad
+ \alpha=\frac{p_N^{\hat0}}{p_u^{\hat0}}>0.
+ \label{xiii:eq:mass}
+\end{equation}
+In general $M_\alpha\ne G$. Transport, connection, collision and injection
+receive the same clock conversion. For $a=S(t)b$,
+\begin{equation}
+ S^\dagger M_\alpha S\dot b+
+ \bigl(S^\dagger KS+S^\dagger M_\alpha\dot S\bigr)b
+ =S^\dagger\{c_u[Sb]+s_u\}.
+ \label{xiii:eq:transform}
+\end{equation}
+For a complete $G(t)$-orthonormal $U(t)$,
+\begin{equation}
+ C=U^\dagger G\dot U,\qquad
+ C+C^\dagger=-U^\dagger\dot G U.
+ \label{xiii:eq:moving}
+\end{equation}
+An instantaneous eigenvalue list is not the time propagator.
+
+A finite symbolic witness takes
+\[
+ S(t)=\begin{pmatrix}e^t&t\\0&e^{-t}\end{pmatrix},\quad
+ G=S^{\mathsf T}S,\quad A=-S^{-1}\dot S.
+\]
+Direct evaluation gives $\dot G+A^{\mathsf T}G+GA=0$.
+Omitting $A$ instead gives
+$\dot G(0)=\left(\begin{smallmatrix}2&1\\1&-2\end{smallmatrix}\right)$.
+With clock weight $\diag(2,3)$, $M_\alpha(0)=\diag(2,3)$ while $G(0)=I$.
+This verifies the finite algebraic distinction. It does not implement or
+prove the arbitrary unbounded spatial problem.
+
+\section{Polarization and observer weights}
+
+The native BASS screen convention is
+\begin{equation}
+ P^{\rm BASS}_{+}=Q+\ii U,\qquad P^{\rm BASS}_{-}=Q-\ii U,\qquad
+ E=-\frac{a_++a_-}{2},\quad B=\frac{\ii(a_+-a_-)}{2}.
+ \label{xiii:eq:native}
+\end{equation}
+The final RKTE ordered screen uses
+\begin{equation}
+ J=\frac12\begin{pmatrix}I+Q&U-\ii V\\U+\ii V&I-Q\end{pmatrix},
+ \qquad P^{\rm RKTE}_{+}=Q-\ii U,\quad P^{\rm RKTE}_{-}=Q+\ii U.
+\end{equation}
+At the same direction and ordered screen, the conversion is the linear
+exchange
+\begin{equation}
+ (P^{\rm RKTE}_{+},P^{\rm RKTE}_{-})
+ =(P^{\rm BASS}_{-},P^{\rm BASS}_{+}).
+ \label{xiii:eq:bridge}
+\end{equation}
+There is no complex conjugation: Fourier amplitudes $Q$ and $U$ may themselves
+be complex. A test with real data alone cannot establish this property.
+
+The existing LOS propagation-to-arrival antipode already exchanges helicities
+with its geometric screen change. It is distinct from Eq.~\eqref{xiii:eq:bridge}.
+The adapter must not repeat that operation.
+Tests include independent complex pairs, nonzero $U$, round trip and a
+nonzero passive screen rotation. A sign error in $B$ is invisible to $BB$ alone.
+
+Define $D_o=E_{\rm obs}/E_N$ for the observer map,
+\[
+ I_{\rm obs}=D_o^4I_N,\qquad
+ \dd\Omega_{\rm obs}=D_o^{-2}\dd\Omega_N.
+\]
+The scattering expression instead uses $D_e=E_N/E_e$ in
+$D_e^3G_e[D_e^{-4}J_N]$; $E_e/E_N$ is its reciprocal.
+The symbols must not be identified merely because both describe a boost.
+Thermodynamic-temperature polarization has Doppler weight $d=1$,
+whereas bolometric brightness has $d=4$. The full-sky $d=1$ no-$E/B$-mixing
+control \cite{DaiChluba} is not a condition of vanishing $B$ for a bolometric
+boost or for anisotropic propagation.
+
+The unresolved temperature-output choice remains under Q16. Its current
+ruling is labelled bolometric temperature
+$T_{\rm bol}=T_{\rm CMB}(J/J_0)^{1/4}$.
+For small temperature mixtures the second-order distortion is
+$y=\Var(\Theta)/2$; the form $\langle\Theta^2\rangle/2$ requires the centered
+fixture at the retained order.
+
+\section{All-rank line of sight and weak exchange}
+
+For $\dot y+A(t)y=s(t)$ define
+$\partial_tU(t,t')=-A(t)U(t,t')$ and $U(t',t')=I$. Then
+\begin{equation}
+ y(t_o)=U(t_o,t_i)y_i+\int_{t_i}^{t_o}U(t_o,t)s(t)\,\dd t.
+ \label{xiii:eq:duhamel}
+\end{equation}
+Both the initial boundary and every retained source rank are required.
+A low-rank electron-frame Thomson gain does not close the metric or boosted
+source on an anisotropic background.
+
+For scalar extinction $\alpha$ and endpoint optical depth
+$\tau(t)=\int_t^{t_o}\alpha(u)\,\dd u$, $\dot\tau=-\alpha$.
+The integrating factor is $e^{-\tau}$ and the attenuation from $t$ to $t_o$
+is also $e^{-\tau}$. This endpoint convention fixes the sign in the proof.
+It leaves the physical damping in the characteristic solution unchanged.
+
+For a time-dependent mass system $M\dot a+Ka=s$, the goal adjoint is
+\begin{equation}
+ -\frac{\dd}{\dd t}(M^\dagger z)+K^\dagger z=\ell.
+ \label{xiii:eq:adjoint}
+\end{equation}
+With $q=M^\dagger z$ this becomes
+$\dot q=K^\dagger M^{-\dagger}q-\ell$.
+Omitting $\dot M$ from the first form or adding it again to the second changes
+the equation.
+
+On a prescribed geometry electron tilt changes extinction and source, not
+the null geodesic. An evolved tilt can change a self-consistent geometry and
+therefore the geodesic indirectly. Geometry/screen caches depend on the
+background and event; transmission caches additionally depend on electron
+history. Class B representation weights occur once, in their declared measure.
+
+Mass-shell tangency of a force and preservation of the integration measure are
+different assumptions. Weak moments include the actual detector, window and
+boundary flux and every required source/reservoir exchange. Count each exchange
+leg once: duplicating a balanced pair can evade a total-only Ward residual.
+Cold Thomson quadrature needs the second and fourth angular moments.
+A spurious quadrature invariant is not a physical collision invariant.
+
+\section{Angular error: an indicator and an analytic control}
+
+\subsection{The sampled LOS quantity}
+
+The native \path{SkyResponse.tail} is the largest resolved high-band power
+fraction inside $(L_{\rm rem},L_{\rm ray}]$.
+It does not inspect ranks above $L_{\rm ray}$ or bound source, radial, time
+interpolation or gauge error. Its API is preserved with this precise meaning.
+Likewise $I_H$ is an angular-order indicator, whereas $I_L$ is a bipolar-degree
+indicator. The old adaptive-order text used $I_L>\mathrm{IND\!-\!H}$; the corrected
+text uses $I_H>\mathrm{IND\!-\!H}$ and retains
+$I_L$ against $\mathrm{IND\!-\!L}$. No threshold changes.
+
+\subsection{Flat single-rank estimate}
+
+Let $f_0$ have unit angular $L^2$ norm and support at one rank $\ell_0$ in a
+fixed-spin sector. Consider source-free flat propagation
+$e^{-\ii x\mu}f_0$, with $x$ from Eq.~\eqref{xiii:eq:clock}, and let $P_L$
+be the orthogonal angular projection, $L\ge\ell_0$.
+The plane-wave expansion and angular selection rule give
+\begin{align}
+ \|(1-P_L)e^{-\ii x\mu}f_0\|
+ &\le T_L(x)
+ =\sum_{n>L-\ell_0}(2n+1)|j_n(x)|,\\
+ T_L(x)&\le \overline T_L(x)
+ =\sum_{n>L-\ell_0}
+ \frac{|x|^n}{(2n-1)!!}
+ \exp\!\left[\frac{x^2}{2(2n+3)}\right].
+ \label{xiii:eq:tail}
+\end{align}
+The Bessel majorant follows by absolute summation of its power series.
+The exact multiplication and projected generators are self-adjoint before
+multiplication by $-\ii$. Duhamel therefore gives
+\begin{equation}
+ \|P_Le^{-\ii x\mu}f_0-e^{-\ii xP_L\mu P_L}f_0\|
+ \le\int_0^{|x|}T_L(u)\,\dd u
+ \le |x|\overline T_L(|x|).
+ \label{xiii:eq:projectederror}
+\end{equation}
+Unitarity separately bounds the unresolved norm by 1 and the projected
+difference by 2. These are exact-operator statements.
+
+A finite positive-series sum is not an upper bound on the whole series.
+Writing its term as
+\[
+ a_n=\frac{|x|^n}{(2n-1)!!}
+       \exp\!\left[\frac{x^2}{4n+6}\right]
+\]
+gives, for $|x|>0$,
+\[
+ \frac{a_{n+1}}{a_n}\le\frac{|x|}{2n+1}.
+\]
+For $x=0$, the unresolved and evolution errors are exactly zero.
+After summing through $K$, if $r=|x|/(2K+3)<1$, the uncomputed tail is at most
+$a_{K+1}/(1-r)$. A numerical evaluator must also state its rounding and
+overflow policy. A floating evaluation of this analytic inequality is not
+automatically an interval certificate.
+
+This control is restricted to the stated flat, source-free, single-rank
+problem. It is not a general Bianchi/collision/gravity error certificate.
+The archived spin-$2$ example $s=m=\ell_0=2$, $L=6$, $x=14$ has norm
+$1.0000000000000002$ and projected-state $L^2$ error about $0.8054318$:
+a conserved norm can coexist with a large field error.
+
+\section{Executed repairs and current development status}
+
+The negative Mellin-carrier fixture uses carrier $-80$, $L=6$ and step $0.2$.
+The original subdivision estimate used $L+2+\text{carrier}$ and could cancel
+despite a large anisotropic generator. Replacing the carrier by its absolute
+value in that estimate changes no positive-carrier expression.
+For the same finite matrix and independently computed matrix exponential, the
+observed relative error fell from $0.7323439549672222$ to
+$1.478995907334\times10^{-5}$.
+This is a regression for the accepted finite input domain, not a new general
+cosmological accuracy claim. Exact commands and final source identities are in
+\path{IMPLEMENTATION_REPORT.md}.
+
+The reference-check distribution is also repaired. The original XII helper
+failed to import its XI dependency from the Dropbox layout. The portable
+helper recognizes both repository and adjacent-volume layouts.
+Twenty predicate-bearing numerical scripts passed their original criteria;
+the missing optional VigilODE executable produced one explicit SKIP.
+The prior false-success defect was reproduced: a deliberately failing H4
+predicate printed FAIL while exiting zero; the corrected script exits nonzero.
+The seven older IX diagnostic scripts retain their original numerical output
+semantics and are not included in the 20-pass count.
+
+The R166 baseline native library run had 233 passes, zero failures and 12
+ignored tests. Subsequent changed-source checks and their exact final counts
+belong to the implementation report; a baseline count is not a final test result.
+The optional package-wide VigilODE programme, a fresh Python extension baseline,
+the entire 69-task FBC completion campaign and all old research campaigns are
+not completed by these checks.
+
+\begin{longtable}{L{2.7cm}L{11.5cm}}
+\toprule
+Existing owner & Required integration\\
+\midrule
+\endhead
+X0.2, X0.3 & Version 1.3 loader; corrected YAML titles; exact task/dependency and protected-field checks.\\
+X1.1, X1.2 & PARTIAL remains diagnostic-only; GUARDED requires its actual predicate.\\
+B0.1, B1.x & Global domain, operator, measure, cover and Gram; fibre-specific spectrum and Plancherel support.\\
+H3.2, L1.2 & Moving-basis connection with an actual caller; avoid duplication in the local sphere.\\
+Q3.1, X5.2, L1.5 & Complex helicity bridge, signed screen checks and weight-specific observer maps.\\
+H4.1, H6.1, Q9.1 & All-rank and tilted-variable mapping; general temporal E6 remains explicit.\\
+H4.2, Q4.1, Q7.2 & Individual weak-exchange legs and fourth-moment collision quadrature.\\
+L1.1, L1.3 & Correct clock, initial boundary, source ranks, mass adjoint and detector.\\
+H1.2, Q7.4, X8.2 & Distinct angular/bipolar indicators, finite differences and analytic bounds.\\
+X11.1 & Actual execution evidence, failures, SKIP records and stated claim scope.\\
+\bottomrule
+\end{longtable}
+
+\section{Conclusion}
+
+The revised dossier and development documents give the existing solver programme
+a consistent path from its covariant equations to concrete numerical consumers.
+The changes preserve working local angular specializations and native conventions,
+correct specific false statements and connect new contracts to the existing tasks.
+General spatial inversion, unbounded moving domains, complete polarized tilted
+LOS, temporal-gauge closure, nonlinear coupled dynamics and full observational
+inference retain their individual implementation or research obligations.
+The present evidence supports the stated finite repairs and source integration;
+future product admission follows the unchanged scientific targets and the
+actual validation rows.
+
+\begin{thebibliography}{9}
+\bibitem{RKTE} RKTE--BHIF research edition, 5 December 2026,
+Sections 6, 11.8--11.21 and 22.4; source identity given in Section 1.
+\bibitem{BASS} BASS R166, commit
+\href{https://github.com/cosmosapjw-quantum/bass/commit/4d27a99516a4efb2f348742b874cd50907856e00}{4d27a995},
+Full Boltzmann contract 1.3.0 and Research Dossiers VIII--XII.
+\bibitem{DaiChluba} L. Dai and J. Chluba,
+Doppler boosting the CMB: A unitary operator approach,
+Phys.\ Rev.\ D \textbf{89}, 123504 (2014),
+\href{https://arxiv.org/abs/1403.6117}{arXiv:1403.6117}.
+\bibitem{Kitaev} A. Kitaev, Notes on $\widetilde{\mathrm{SL}}(2,\mathbb R)$
+representations, Section 4.4,
+\href{https://arxiv.org/abs/1711.08169}{arXiv:1711.08169}.
+\bibitem{PitrouPereira} C. Pitrou and T. S. Pereira,
+Beyond scalar, vector, and tensor harmonics in maximally symmetric
+three-dimensional spaces, Phys.\ Rev.\ D \textbf{100}, 123535 (2019),
+\href{https://arxiv.org/abs/1909.13687}{arXiv:1909.13687}.
+\end{thebibliography}
+\end{document}
+

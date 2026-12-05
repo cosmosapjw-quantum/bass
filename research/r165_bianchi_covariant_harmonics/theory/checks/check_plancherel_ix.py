@@ -65,3 +65,5 @@ dbig = np.abs(ix_heat(c, s_big) / ix_heat(c, s_big, integer_only=True) - 1)
 print(f"(c) SU(2)/SO(3) heat traces at s <= {ss.max():.3f}: max ratio - 1 = {d:.1e}; at s = 2, 4: {dbig}")
 ok &= d < 1e-12 and np.min(dbig) > 1e-3
 print("H4", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

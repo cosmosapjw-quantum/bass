@@ -1,5 +1,7 @@
 # Full Boltzmann Completion (FBC) Implementation Plan
 
+Integration revision: **2026-12-05 / FBC 1.3.1**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. All **69** tasks remain. Read `PLAN-NEXT.md` and `docs/RKTE-BHIF-INTEGRATION.md` before resuming a task. This bounded revision does not complete M0–M6.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Complete both BASS solver families, H (hierarchy decomposition) and Q (direction grid without decomposition), from the nonperturbative background through the mean sky and linear perturbations to the observed T/E/B covariance, for all eleven required Bianchi families, untilted and tilted, approximation-free, with H-Q consistency as defined in the contract.
@@ -77,14 +79,16 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Create: `tests/test_fbc_contract.py`
 
 **Interfaces:**
-- Produces (Rust): `pub const CONTRACT_VERSION: &str = "1.0"` (major.minor; patch bumps from PROVISIONAL rulings do not touch code); `pub enum Status { Fixed, Provisional, Tbd }`; `pub struct Tolerance { pub key: String, pub status: Status, /* value */ }`; `Contract::load() -> Result<Contract, String>` reading `env!("CARGO_MANIFEST_DIR")/../docs/full-boltzmann-contract.json` (test-time only); `Contract::tolerance(&self, key: &str) -> Result<&Tolerance, String>`; `Tolerance::scalar(&self) -> Result<f64, String>` (error for TBD or non-scalar values).
-- Produces (Python): `bianchi.full_contract.CONTRACT_VERSION = "1.0"`, `load(path=None) -> dict`, `tolerance(key) -> dict`, `scalar(key) -> float`, `class ContractTBD(Exception)` raised for TBD keys.
+- Produces (Rust): `pub const CONTRACT_VERSION: &str = "1.3"` (major.minor; patch bumps from PROVISIONAL rulings do not touch code); `pub enum Status { Fixed, Provisional, Tbd }`; `pub struct Tolerance { pub key: String, pub status: Status, /* value */ }`; `Contract::load() -> Result<Contract, String>` reading `env!("CARGO_MANIFEST_DIR")/../docs/full-boltzmann-contract.json` (test-time only); `Contract::tolerance(&self, key: &str) -> Result<&Tolerance, String>`; `Tolerance::scalar(&self) -> Result<f64, String>` (error for TBD or non-scalar values).
+- Produces (Python): `bianchi.full_contract.CONTRACT_VERSION = "1.3"`, `load(path=None) -> dict`, `tolerance(key) -> dict`, `scalar(key) -> float`, `class ContractTBD(Exception)` raised for TBD keys.
 
 - [ ] Write failing tests: Rust `fullsky::contract::tests::fbc_contract_loads_and_matches_version` (schema `bass.full_boltzmann_contract/v1`, the JSON version starts with `CONTRACT_VERSION` followed by a dot, every tolerance has a status in {FIXED, PROVISIONAL, TBD} and a `quantity`, FIXED and PROVISIONAL have non-null values, TBD has a null value); Python `tests/test_fbc_contract.py::test_schema_version_status`, `::test_tbd_raises`, `::test_fixed_values` (SCI1 = 1e-3, SCI9 = 1e-8, XB1 `strong_shear_nu2` = [1e-7, 1e-9, 1e-7, 1e-9]).
 - [ ] Verify they fail because the modules do not exist.
 - [ ] Implement both loaders. Record a ruling if `serde_json` is added.
 - [ ] Verify they pass; run the full Rust suite and pytest.
 - [ ] Commit `FBC X0.2: contract registry loaders`.
+
+**RKTE–BHIF integration:** Use major.minor 1.3 with JSON 1.3.1. Preserve structured tolerances; TBD never passes as a number.
 
 **Acceptance:** SW2, ADP4
 
@@ -104,6 +108,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Implement `scripts/fbc_trace.py`; run it on the repository; files that do not exist yet are skipped by the lint and reported as absent.
 - [ ] Commit `FBC X0.3: traceability check and family lint`.
 
+**RKTE–BHIF integration:** Run the bounded existing utility `python scripts/check_rkte_fbc_contract.py`. It checks data links and graph structure, not the full planned family lint or all scientific rows.
+
 **Acceptance:** SW3, SW5, ADP1
 
 ### Task X1.1: Coverage table with fail-closed checks
@@ -115,12 +121,14 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Modify: `_rustcore/src/fullsky/mod.rs`
 
 **Interfaces:**
-- Produces: `pub enum Sector { Background, MeanSky, Perturbation, Covariance }`; `pub enum Solver { H, Q }`; `pub enum CoverageStatus { Supported, Guarded, Partial, NotImplemented, UnsupportedFailClosed }`; `pub fn status(sector, solver, class: &Classification, tilt: bool, mode_b: bool) -> CoverageStatus`; `pub fn require(...) -> Result<CoverageStatus, String>` (error for NotImplemented and UnsupportedFailClosed, message naming the cell, the reason and the plan task in `until`).
+- Produces: `pub enum Sector { Background, MeanSky, Perturbation, Covariance }`; `pub enum Solver { H, Q }`; `pub enum CoverageStatus { Supported, Guarded, Partial, NotImplemented, UnsupportedFailClosed }`; `pub fn status(sector, solver, class: &Classification, tilt: bool, mode_b: bool) -> CoverageStatus`; `pub fn require(...) -> Result<CoverageStatus, String>` (error for Partial, NotImplemented and UnsupportedFailClosed; Guarded requires its domain/indicator predicate; errors name the cell, reason and task in `until`).
 - Consumes: `geom::group::BianchiGroup::classify`.
 
 - [ ] Write failing test `fullsky::coverage::tests::fbc_coverage_matches_contract_rows`: for each JSON `coverage` row and each family in it, `status(...)` equals the row status.
-- [ ] Write failing test `fbc_coverage_require_fails_closed` for one NOT_IMPLEMENTED and one UNSUPPORTED_FAIL_CLOSED cell (message contains the cell and the `until` task).
+- [ ] Write failing test `fbc_coverage_require_fails_closed` for PARTIAL, NOT_IMPLEMENTED, UNSUPPORTED_FAIL_CLOSED and a GUARDED cell with a failing predicate (message contains the cell and `until` task).
 - [ ] Implement; verify; commit `FBC X1.1: coverage table and fail-closed checks`.
+
+**RKTE–BHIF integration:** PARTIAL is diagnostic-only. GUARDED requires its actual predicate and evidence; test a missing indicator as non-admission.
 
 **Acceptance:** SW4
 
@@ -135,12 +143,14 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Modify: `_rustcore/src/fullsky/mod.rs`
 
 **Interfaces:**
-- Produces: `Problem` (fields per spec section 4.1; JSON input), `Product { provenance, background_summary, mean_sky, covariance, cl, mask, diagnostics }`, `Product::write(dir)` producing `product.json` and `.npy` arrays (NPY v1.0, `<c16` complex, `<f8` float, `|b1` bool), `run(&Problem) -> Result<Product, String>` (this task: solver H, sectors Background and MeanSky, untilted; solver Q returns the coverage error until X5.1), example `fbc_run PROBLEM.json OUT_DIR`.
+- Produces: `Problem` (fields per spec section 4.1; JSON input), `Product { provenance, background_summary, mean_sky, covariance, cl, mask, diagnostics }`, `Product::write(dir)` producing `product.json` and `.npy` arrays (NPY v1.0, `<c16` complex, `<f8` float, `|b1` bool), `run(&Problem) -> Result<Product, String>` (a diagnostic driver may exercise the historical H paths; admitted Product construction still requires X1.1 and all indicator evidence; Q returns the coverage error until X5.1), example `fbc_run PROBLEM.json OUT_DIR`.
 - Provenance fields: `git_sha` (runtime `git rev-parse HEAD`, `"unknown"` flagged when unavailable), `contract_version`, `problem_hash` (FNV-1a 64 of the canonical problem JSON), `ionization_sha256`, `rec_rev`, `rei_rev`, `tolerance_keys`, `coverage`.
 
 - [ ] Write failing tests: Rust `fullsky::product::tests::fbc_npy_writer_matches_numpy_golden` (byte equality with `tests/golden/fbc_npy_golden.npy` for the same array); `fullsky::run::tests::fbc_run_flrw_and_bianchi_i_mean_sky` (FLRW gives a_lm = 0 for l >= 2 to 1e-14; Bianchi I equals `perturb::los::mean_sky` called directly, bitwise); Python `tests/test_fbc_product.py::test_npy_golden_roundtrip`.
 - [ ] Implement; record rulings for any dependency added (serde, sha2).
 - [ ] Commit `FBC X1.2: problem, product and run skeleton`.
+
+**RKTE–BHIF integration:** Separate development diagnostics from admitted products. Record clock, screen/Doppler weight, source scope and error-evidence kind.
 
 **Acceptance:** SW7, REP2
 
@@ -237,6 +247,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Ruling: set SCI3-bg PROVISIONAL from the matrix (3 x the largest residual at lmax = 16); add the asserting test `fbc_h_background_constraints_propagate` over a fast subset.
 - [ ] Commit `FBC H1.1: H background matrix and truncation indicator`.
 
+**RKTE–BHIF integration:** I_H is sampled angular power. Keep the accepted negative-carrier regression separate from carrier-3/4 historical results.
+
 **Acceptance:** SCI3, NUM2, NUM7, IND-H
 
 ### Task H1.2: H closure policy on non-FLRW backgrounds
@@ -251,6 +263,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Measure, for Bianchi I strong shear, VII0, IX and VIIh fixtures, closure on and off at lmax in {8, 12, 16, 24}, background and modes at k in {1e-3, 1e-2, 5e-2}/Mpc; the closure effect must shrink with lmax; record rates.
 - [ ] Ruling (D13): non-FLRW default = the variant meeting NUM2 with fewer multipoles. The switch criterion is a Lie-data predicate (vanishing Sigma, N and A), never a family name; FLRW defaults stay bitwise unchanged.
 - [ ] Write the asserting test `fbc_h_closure_effect_vanishes_with_lmax`; commit `FBC H1.2: H closure policy`.
+
+**RKTE–BHIF integration:** Angular I_H uses IND-H; bipolar I_L uses IND-L. Norm conservation alone is not retained-field accuracy.
 
 **Acceptance:** NUM2, SW6, ADP2, IND-HQ, IND-GOAL
 
@@ -285,6 +299,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 - [ ] Write failing tests: collision parity with `bianchi.q.polarization.collide` on random grid states within 1e-12 relative; screen transport parity with `screen_vector_rate` and `tensor_rate` on a collisionless Bianchi I run within 1e-10; polarized B-P1 with f2 = 3/4 within SCI1; zero initial polarization with the unpolarized kernel reproduces the Q2.1 path within 1e-14.
 - [ ] Implement; commit `FBC Q3.1: polarized Q Mode A on IMEX`.
+
+**RKTE–BHIF integration:** Test second and fourth collision-quadrature moments; the helicity bridge uses independent complex amplitudes and nonzero U.
 
 **Acceptance:** SCI1, SCI10, SW8
 
@@ -412,6 +428,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Write failing tests: a uniform sky boosted with beta = 1.23e-3 against the analytic D^4 series for l <= 8 within SCI14; the Stokes spin phase for a pure E pattern; H against Q boosted mean sky for a VIIh fixture within XS1; `boost = [0, 0, 0]` bitwise unchanged.
 - [ ] Commit `FBC X5.2: exact observer boost of the mean sky`.
 
+**RKTE–BHIF integration:** Naming conversion is distinct from the arrival antipode. Compare signed B/EB and state Doppler weight; d=1 and d=4 are different observables.
+
 **Acceptance:** SCI14, XS1
 
 ### Task X5.3: Mean sky to l_max by exact characteristics
@@ -517,6 +535,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Write failing tests: FLRW identical to H3.1 with mu = 0 only (SCI5); anisotropic Bianchi I converges in mu_max (NUM2) and calibrates I_mu (IND-MU); the cost reduction is recorded for X9.0 (PERF1).
 - [ ] Commit `FBC H3.2: wave-aligned frame with azimuthal truncation`.
 
+**RKTE–BHIF integration:** Keep the connection of a moving wave frame; test a nonzero rotation rate, not only a static rotation.
+
 **Acceptance:** SCI5, NUM2, IND-MU, PERF1
 
 ### Task H4.1: E6 gauge-safe sources on an anisotropic background brightness
@@ -532,6 +552,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] R166: write the E6 sources of every rank into ModeRecord v2 (Task L1.3) once it lands; on a non-FLRW background a source truncated to l <= 2 is an AP-F6 violation (dossier XII section 5, row LOS-ALLRANK).
 - [ ] Implement; commit `FBC H4.1: E6 gauge-safe sources`.
 
+**RKTE–BHIF integration:** A spatial-gauge cancellation does not close general temporal E6. Preserve all-rank sources and the initial polarized boundary.
+
 **Acceptance:** SCI8, SCI11, XM2
 
 ### Task H4.2: Polarized moving-electron term on an anisotropic background
@@ -545,6 +567,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Use dossier VIII Proposition 5.1: delta C_v[F] = kappa{[S, K^(k)_v] + (v.e)(1 - S)} F with the spin-harmonic kernel of Proposition 4.1 (numerically checked against the exact boosted operator there).
 - [ ] Write failing tests: FLRW bitwise unchanged (isotropic J_bg); Bianchi I: the linearized term against a finite difference of the exact kernel (Q3.1, Q5.1) at small dv within 1e-8 relative; total momentum transfer consistent with the drag (SCI4).
 - [ ] Commit `FBC H4.2: polarized moving-electron term`.
+
+**RKTE–BHIF integration:** Check individual physical exchange legs and their sum; a balanced duplicated pair can pass total-only conservation.
 
 **Acceptance:** SCI4, XM1
 
@@ -579,6 +603,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Write failing tests: FLRW superhorizon k = 1e-6/Mpc with the SCI15 thresholds; FLRW k in {1e-3, 5e-3}/Mpc: radiation moments and sector state against the H engine at common eta nodes (recorded for XM1); stiffness sweep nu_0 in {0, 2, 1e3, 1e5, 1e8} continuous with bounded steps (NUM5); collision conservation SCI4 on the grid; delta_b (K - 1)[J_bg] is exactly zero for isotropic J_bg.
 - [ ] Commit `FBC Q7.2: gravity, matter and Thomson in the Q-perturbation engine`.
 
+**RKTE–BHIF integration:** Use the mass-shell measure and each source/reservoir exchange once. Kernel conservation alone is not complete Einstein-source closure.
+
 **Acceptance:** SCI15, SCI3, SCI4, NUM5, XM1
 
 ### Task Q7.3: Polarization and neutrinos in the Q-perturbation engine
@@ -606,6 +632,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 
 - [ ] Write failing tests: filtered fields at grid n against unfiltered fields at grid 2n agree within XM1 while I_Q stays below IND-Q (NUM7 calibration sets IND-Q); beyond the domain the engine returns an error naming I_Q and k; fields band-limited below l_f are unchanged within 1e-15.
 - [ ] Commit `FBC Q7.4: band-limit filter, indicator and k-domain`.
+
+**RKTE–BHIF integration:** A sampled top-band indicator and a flat source-free analytic bound are separate evidence types.
 
 **Acceptance:** NUM7, SW4, IND-Q
 
@@ -640,6 +668,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] XNP1 for modes: differences beyond XM1 occur only where I_H exceeds IND-H.
 - [ ] Upgrade perturbation/Q/untilted to SUPPORTED inside k_Q in the same commit.
 - [ ] Commit `FBC X7.1: H-Q mode agreement matrix`.
+
+**RKTE–BHIF integration:** I_HQ misses common-mode errors. Preserve independent source, gauge, collision-moment and external FLRW controls.
 
 **Acceptance:** XM1, XNP1, NUM2, NUM3, NUM8, ADP2, IND-HQ, IND-GOAL
 
@@ -709,6 +739,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Write failing tests: XM1 against Q7 inside k_Q and against H above it; FLRW transfer functions against H3.1; IND-DELTA calibrated.
 - [ ] Commit `FBC B2.1: Q characteristic form`.
 
+**RKTE–BHIF integration:** All anisotropic source ranks remain. The flat single-rank bound applies only to its stated source-free control.
+
 **Acceptance:** XM1, IND-DELTA
 
 ### Task H5.3: High-l anisotropic covariance in H
@@ -750,6 +782,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Matrix: FLRW and Bianchi I up to l_max; VII0, V and IX with the guarded flat symbol up to the multipole each family reaches; XC1 = 3 x max refinement error; XNP1 at the covariance level for strong-shear Bianchi I.
 - [ ] Commit `FBC X8.2: H-Q covariance agreement up to l_max`.
 
+**RKTE–BHIF integration:** Separate angular, radial, time, source and goal errors; dossier checks alone do not promote coverage.
+
 **Acceptance:** XC1, XNP1, ADP3
 
 ### Task Q6.1: Q Mode B on IMEX
@@ -771,10 +805,12 @@ The controller passes this block verbatim to every implementer and reviewer.
 **Files:**
 - Modify: `_rustcore/src/perturb/sector.rs`, `_rustcore/src/perturb/mode.rs`, `_rustcore/src/perturb/los.rs`
 
-- [ ] Check dossier VIII section 9. Items (1)-(3) there are open in R162: report NEEDS_CONTEXT and the controller writes `RESULTS/H6.1_to_research.md` naming them. The moving-electron part is available (Proposition 5.2, exact in the background tilt).
+- [ ] Read the R166 references below and revised VIII/IX/XII. Map tilted variables, gauge and clock to the engine; report NEEDS_CONTEXT only for a concrete unmapped step. Preserve the R162 open-items list as historical context.
 - [ ] With it: tests for constraint propagation (SCI3), superhorizon conservation in the zero-tilt limit (SCI15), FLRW continuity (SCI5).
 - [ ] R166 (R163 proposal P1, spec D28): the linearization about a tilted background is now in dossier IX sections 8.1-8.3 (Jacobian of the generated right-hand side, CMC slicing) and the collision part in XII section 3. Map those variables to the engine variables and proceed; return NEEDS_CONTEXT only for a step that does not map. Whether the generator of the nonlinear program may be shared is QUESTIONS Q17.
 - [ ] Commit `FBC H6.1: tilted perturbations in H`.
+
+**RKTE–BHIF integration:** Clock factors apply to transport, collision and source together. Normal-slice harmonics are not automatically a vortical observer rest-space transform.
 
 **Acceptance:** SCI3, SCI15, SCI5
 
@@ -789,6 +825,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] R166: same theory references as H6.1 (dossier IX sections 8.1-8.3, XII section 3); the tilted line of sight is Task L1.4.
 - [ ] Commit `FBC Q9.1: tilted perturbations in Q`.
 
+**RKTE–BHIF integration:** Compare physical fields at the same observer/domain, not raw coefficients expressed in different bases.
+
 **Acceptance:** XM1, XC1
 
 ### Task B0.1: Exact-basis framework
@@ -802,6 +840,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Implement the frame operators of dossier VIII Proposition 1.2 and the substitution of Proposition 1.3 for any model; the semidirect p-picture of Proposition 2.2 with M obtained from (N, A) through Lemma 2.1, not from a family switch (SW5).
 - [ ] Write failing tests: frame-operator commutators equal C^k_ij D_k to roundoff (SCI3); type I and FLRW reproduce the flat-symbol results to roundoff and pass the heat-kernel sum rule of Proposition 3.3 (SCI18); I_rep defined and reported (IND-REP).
 - [ ] Commit `FBC B0.1: exact-basis framework`.
+
+**RKTE–BHIF integration:** Declare domain/cover, measure, operator, spatial and local angular indices. Test a nonidentity Gram and observer mass with a real consumer; preserve fixed local S2.
 
 **Acceptance:** SCI3, SCI18, SW5, IND-REP
 
@@ -851,10 +891,12 @@ The controller passes this block verbatim to every implementer and reviewer.
 **Files:**
 - Modify: `_rustcore/src/perturb/basis.rs`, `_rustcore/src/perturb/repbasis.rs`
 
-- [ ] K-type model of dossier VIII Proposition 2.5 (principal, complementary and discrete series of the universal cover); fix the Plancherel constants by the heat-kernel sum rule before any covariance is reported.
+- [ ] K-type models with the actual universal-cover occurrence and Plancherel support. Import the cited principal/discrete density with its Haar normalization. Existence of a unitary representation does not imply nonzero Plancherel weight. Check metric rescaling and the heat-kernel sum rule before reporting covariance.
 - [ ] Write failing tests: commutators (SCI3); sum rule including the curvature term (SCI18); XFS1. High l stops at the affordable block sum (dossier VIII section 7.6, open) and the product says so.
-- [ ] R166: the Plancherel constants are derived (dossier XI Proposition 7.3, VIII Addendum A): c1 c2 c3 / 4 pi^2 for the principal and the discrete series; use them and keep the sum-rule test (SCI18) as the check.
+- [ ] Revised XI Proposition 7.3 and VIII Addendum A import the universal-cover density from the primary theorem and derive the metric Haar factor. Keep principal/discrete parameter ranges explicit. SCI18 checks normalization and implementation, not the theorem itself.
 - [ ] Commit `FBC B1.4: exact mode basis for VIII`.
+
+**RKTE–BHIF integration:** Keep the actual cover, Plancherel support and primary normalization. A finite K-type truncation is not the entire representation.
 
 **Acceptance:** SCI3, SCI18, XFS1
 
@@ -865,9 +907,11 @@ The controller passes this block verbatim to every implementer and reviewer.
 **Files:**
 - Modify: `_rustcore/src/perturb/basis.rs`, `_rustcore/src/perturb/repbasis.rs`
 
-- [ ] Class-B fibre operators with the shift c_M = tr M / 2 (dossier VIII Propositions 2.2 and 2.3; continuous spectra above a^2, pure point spectrum for VIh with |h| < 1).
+- [ ] Class-B fibre operators with signed c_M = tr M / 2 and the declared domain (revised VIII/XI). Classify by M and nonzero momentum components. Include M=diag(2,-1), q=(1,1): the potential 1/4+exp(4z)+exp(-2z) confines at both ends. A global direct integral is not an individual fibre.
 - [ ] Write failing tests: commutators (SCI3); sum rule with the class-B curvature term (SCI18); XFS1; continuity at small structure constants (SCI5); the high-l projection of H5.3 extended to these families (NUM7).
 - [ ] Commit `FBC B1.5: exact mode bases for IV, V, VIh and VIIh`.
+
+**RKTE–BHIF integration:** Test both scattering and two-sided confining fibre potentials with actual domains and the explicit mixed-sign class-B counterexample.
 
 **Acceptance:** SCI3, SCI5, SCI18, XFS1, NUM7
 
@@ -911,6 +955,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Tests: the binding product equals the example product bitwise (SW8); the generated document matches the JSON (SW7); every RESULTS file names its command (REP4).
 - [ ] Commit `FBC X10.1: run API, coverage document and usage notes`.
 
+**RKTE–BHIF integration:** One-sky harmonic power, ensemble covariance and a likelihood are distinct products.
+
 **Acceptance:** SW7, SW8, REP4
 
 ### Task X11.1: Final review, closeout and pull request
@@ -926,6 +972,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] R166: the closeout covers the L and V lanes (LOS and VG rows, VigilODE tag and toolchain, routes used per product) and lists the VigilODE requests still open.
 - [ ] Commit `FBC X11.1: final review and closeout`.
 
+**RKTE–BHIF integration:** Use revised sources and exact execution identities. Retain failures and SKIP records; distinguish bounded repairs from 69-task completion.
+
 **Acceptance:** SW1, SW3, REP4
 
 ---
@@ -933,7 +981,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 ## R166 addendum: tasks of the V lane (VigilODE) and the L lane (line of sight)
 
 Contract section 16, spec D22-D28, dossier Volume XII. `DAG.yaml` places these tasks in the
-execution order; the plan now has 69 tasks. R166 reference scripts (read, never modified):
+execution order; the plan now has 69 tasks. R166 reference scripts (retain committed originals as baseline; the 2026-12-05 portable/exit-code repairs are the current runners):
 `research/r166_bianchi_los_handoff/theory/checks/` (L1-L2, L3, L4, L6, V1; README there).
 
 ### Task V0.1: VigilODE adapter with fixed-method routes
@@ -1017,8 +1065,10 @@ execution order; the plan now has 69 tasks. R166 reference scripts (read, never 
 - Read: dossier XII sections 2-4 and 9; `research/r166_bianchi_los_handoff/theory/checks/check_los_bianchi_I.py` (functions `rays`, `adjoint`)
 
 - [ ] RayMap per (background run, observation event, electron velocity field): Gauss-Legendre in cos(theta) times uniform phi, N_dir adaptive by I_ray (AP-T16, IND-RAY; no hard-coded cap, contract section 15); backward characteristics with the drift of Volume X (3.5), the redshift weight -4 sigma(e,e), the extinction nu gamma (1 - v.e), the screen angle; dense time interpolation; memory estimate checked before allocation.
-- [ ] Tests: reproduce R166 L1-L2 (b) and (d): rays against the hierarchy within LOS-HQ on sheared Bianchi I, untilted and tilted; collisionless Bianchi I brightness against the exact solution (SCI6); FLRW radial functions sqrt(2l+1)(-i)^l j_l(k dt) through the ray quadrature to 1e-12.
+- [ ] Tests: reproduce R166 L1-L2 (b) and (d): rays against the hierarchy within LOS-HQ on sheared Bianchi I, untilted and tilted; collisionless Bianchi I brightness against the exact solution (SCI6); flat-FLRW radial functions sqrt(2l+1)(-i)^l j_l(k chi), chi=integral c dt/a=integral c dN/(a H), through quadrature to 1e-12 in the declared fixture; curved FLRW uses its corresponding radial functions.
 - [ ] Commit `FBC L1.1: RayMap from the observation event`.
+
+**RKTE–BHIF integration:** Native eta is e-fold. Flat phase uses conformal distance. Geometry/screen and electron-dependent attenuation have distinct cache dependencies.
 
 **Acceptance:** LOS-RAY, LOS-HQ, SCI6, IND-RAY
 
@@ -1037,6 +1087,8 @@ execution order; the plan now has 69 tasks. R166 reference scripts (read, never 
 - [ ] Tests: LOS-HQ (FLRW and sheared Bianchi I, untilted); LOS-ALLRANK (separate-universe response through the line of sight against a central finite difference of the background; the miss of the l <= 2 truncated source reported, R166 1.5e-1); SCI16 direct-evolution closure; FLRW products bit-identical to the existing `perturb::los` path (SW6).
 - [ ] Commit `FBC L1.3: shared line of sight with two evaluators`.
 
+**RKTE–BHIF integration:** Use corrected Duhamel sign, all ranks and initial boundary. For moving M use -d(M^dagger z)/dt+K^dagger z=ell, or its covector form without duplicate Mdot.
+
 **Acceptance:** LOS-HQ, LOS-ALLRANK, SCI16, SW6
 
 ### Task L1.4: Tilted line of sight
@@ -1049,6 +1101,8 @@ execution order; the plan now has 69 tasks. R166 reference scripts (read, never 
 - [ ] Extinction nu gamma (1 - v.e) and source D^3 G'[D^-4 J](e') with the exact aberration maps, exact in the background velocity (AP-F8); the polarized source with the polarized G' of dossier VIII section 5 and the screen angle.
 - [ ] Tests: LOS-TILT (equilibrium D^4 residual; rays against the tilted hierarchy, R166 L1-L2 (d)); LOS-HQ tilted; LOS-P2 (theory I: a failure goes to `RESULTS/L1.4_to_research.md`, no guessed physics).
 - [ ] Commit `FBC L1.4: tilted line of sight`.
+
+**RKTE–BHIF integration:** Tilt changes geodesics only indirectly through a changed self-consistent geometry; at fixed geometry it changes collision weighting. Transport the actual screen.
 
 **Acceptance:** LOS-TILT, LOS-HQ, LOS-P2
 
@@ -1063,6 +1117,8 @@ execution order; the plan now has 69 tasks. R166 reference scripts (read, never 
 - [ ] Tests: LOS-BOOST (first-order kernel, monopole, flux, composition; R166 L3); LOS-P1 (spin-2 covariance); SCI14 unchanged; `beta = 0` bitwise unchanged.
 - [ ] Commit `FBC L1.5: observer boost of the perturbation sky`.
 
+**RKTE–BHIF integration:** Use separate d=1 and d=4 controls. Exchange independent complex helicities for the convention adapter; do not conjugate.
+
 **Acceptance:** LOS-BOOST, LOS-P1, SCI14
 
 ### Task L1.2: RayMap on exact bases
@@ -1076,6 +1132,8 @@ execution order; the plan now has 69 tasks. R166 reference scripts (read, never 
 - [ ] Tests: R166 L4 reproduced (static IX, round and anisotropic, j = 2, H against Q within LOS-HQ, round selection rule); LOS-B for V and VII_h (theory I: a failure goes to `RESULTS/L1.2_to_research.md`).
 - [ ] Commit `FBC L1.2: RayMap on exact bases`.
 
+**RKTE–BHIF integration:** Apply the spatial half-density/twist once, including the detector measure. It is distinct from local angular Class B drift.
+
 **Acceptance:** LOS-HQ, LOS-B
 
 ### Task L1.6: Spectral diagnostic and the reported temperature
@@ -1088,6 +1146,8 @@ execution order; the plan now has 69 tasks. R166 reference scripts (read, never 
 - [ ] Mode B report of the y-type distortion of the background sky against dossier XII Proposition 8.1; the temperature column follows the answer to Q16 (until then labelled bolometric, T_bol = T_cmb (J/J_0)^(1/4)).
 - [ ] Tests: LOS-SPEC (ignored with `FBC TBD LOS-SPEC` until Q16 is answered).
 - [ ] Commit `FBC L1.6: spectral diagnostic and reported temperature`.
+
+**RKTE–BHIF integration:** Second-order mixed-temperature y is Var(Theta)/2. The centered fixture gives <Theta^2>/2. Q16 remains unanswered.
 
 **Acceptance:** LOS-SPEC
 

@@ -90,3 +90,5 @@ ok = (worst < 1e-12
       and all(abs(r[3] - 1) < 0.01 and abs(r[4] - 2) < 0.02 for r in rows)
       and first < 5e-3)
 print("C3", "PASS" if ok else "FAIL")
+if not (ok):
+    raise SystemExit(1)

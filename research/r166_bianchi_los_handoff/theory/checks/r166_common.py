@@ -18,7 +18,19 @@ import numpy as np
 from numpy.polynomial.legendre import leggauss
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(_HERE, "..", "..", "..", "r165_bianchi_covariant_harmonics", "theory", "checks"))
+# The Dropbox dossier bundle stores the XI and XII checks as siblings; the
+# original research checkout stores R165 under its own theory/checks tree.
+# Resolve an explicit bundled source rather than relying on the caller's cwd.
+_R165_CANDIDATES = (
+    os.path.join(_HERE, "..", "Dossier_XI_checks"),
+    os.path.join(_HERE, "..", "..", "..", "r165_bianchi_covariant_harmonics", "theory", "checks"),
+)
+_R165_DIR = next((os.path.abspath(path) for path in _R165_CANDIDATES
+                  if os.path.isfile(os.path.join(path, "r165_common.py"))), None)
+if _R165_DIR is None:
+    raise ImportError("r165_common.py is required in sibling Dossier_XI_checks "
+                      "or the original R165 theory/checks directory")
+sys.path.insert(0, _R165_DIR)
 from r165_common import C_milnor, C_semidirect, gl, koszul, spin_matrices  # noqa: E402,F401
 
 

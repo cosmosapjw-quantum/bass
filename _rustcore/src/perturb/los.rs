@@ -14,12 +14,14 @@
 //! first factor exactly with spherical Bessel functions and the slowly varying
 //! remainder exp(i k.dx) h is expanded to l <= remainder_lmax on the ray grid.
 //! In FLRW dx = 0 and this is the standard Bessel line of sight; the band
-//! (remainder_lmax, ray_lmax] of the remainder is reported as the truncation error.
+//! (remainder_lmax, ray_lmax] reports the sampled high-band power fraction.
+//! It is a finite-grid diagnostic; it does not bound unresolved power above
+//! ray_lmax or the continuum state, source, phase, and time-integration errors.
 use super::algebra::{self as alg, C64, T3};
 use super::background::Background;
 use super::mode::ModeRecord;
 use crate::kinetic::sky_spectrum::normalized_wigner_d_table;
-use crate::kinetic::spin_sht::{evaluate_at, index, modes, SpinSht};
+use crate::kinetic::spin_sht::{evaluate_at, index, modes, RkteScreenCoefficients, SpinSht};
 use crate::kinetic::wigner::{gaunt, LogFactorial};
 use std::f64::consts::PI;
 
@@ -35,8 +37,9 @@ pub struct SkySettings {
     pub lmax: usize,
     /// Band limit of the slowly varying remainder (>= 2).
     pub remainder_lmax: usize,
-    /// Band limit of the ray grid (> remainder_lmax); the band above
-    /// remainder_lmax measures the remainder truncation.
+    /// Band limit of the ray grid (> remainder_lmax); the resolved band above
+    /// remainder_lmax supplies a sampled high-band power diagnostic, not an
+    /// upper bound on the unrepresented angular tail.
     pub ray_lmax: usize,
     /// The line of sight starts where the optical depth to the observer drops below this.
     pub tau_cut: f64,
@@ -63,11 +66,20 @@ pub struct SkyResponse {
     pub t: Vec<C64>,
     pub e: Vec<C64>,
     pub b: Vec<C64>,
-    /// Largest fraction of the remainder power above `remainder_lmax`.
+    /// Largest sampled fraction of resolved remainder power in
+    /// `(remainder_lmax, ray_lmax]`. Historical field name retained for API
+    /// compatibility. This is not a certified continuum truncation/state error;
+    /// it omits power above `ray_lmax` and quadrature/source/phase errors.
     pub tail: f64,
 }
 
 impl SkyResponse {
+    /// Explicit name for the finite-grid diagnostic stored in the legacy
+    /// `tail` field. Angular-grid refinement is still required.
+    pub fn sampled_high_band_power_fraction(&self) -> f64 {
+        self.tail
+    }
+
     /// Response of the mode -k: a_lm(-k) = (-1)^m conj(a_{l,-m}(k)) (THEORY D9).
     pub fn conjugate(&self, lmax: usize) -> SkyResponse {
         let f = |a: &Vec<C64>| -> Vec<C64> {
@@ -821,6 +833,40 @@ mod tests {
     use crate::geom::lie::{linear_coefficients, quadratic_coefficients};
 
     #[test]
+    fn rkte_view_preserves_antipodal_exchange_once_for_complex_stokes() {
+        let mut native: [Vec<C64>; 3] = std::array::from_fn(|_| vec![Z0; modes(3)]);
+        native[0][index(1, 1)] = C64::new(0.2, -0.4);
+        native[1][index(2, 1)] = C64::new(0.3, 0.7);
+        native[2][index(2, -2)] = C64::new(-0.6, 0.1);
+        native[2][index(3, 2)] = C64::new(0.2, -0.8);
+        let canonical = RkteScreenCoefficients::from_native(&native).unwrap();
+        let direction = normalize([0.48, -0.6, 0.64]);
+        let intensity = evaluate_at(0, &native[0], 3, direction);
+        let native_plus = evaluate_at(2, &native[1], 3, direction);
+        let native_minus = evaluate_at(-2, &native[2], 3, direction);
+        // The two source Fourier helicities are independent: this screen has
+        // complex Q and U and cannot be converted by taking a conjugate.
+        assert!((native_plus.conj() - native_minus).norm() > 0.01);
+        let q = (native_plus + native_minus) * 0.5;
+        let u = (native_plus - native_minus) / (2. * IU);
+        assert!(u.norm() > 0.01);
+        for psi in [0., 0.37, -0.91] {
+            let rot = C64::from_polar(1., 2. * psi);
+            let mut ray = [0.; STRIDE];
+            ray[..3].copy_from_slice(&direction);
+            ray[30] = rot.re;
+            ray[31] = rot.im;
+            // Photon-direction reversal changes the sign of U once; the
+            // transported screen then supplies the existing opposite phases.
+            let expected = [intensity, rot * (q - IU * u), rot.conj() * (q + IU * u)];
+            let actual = ray_stokes(canonical, &ray);
+            for (a, b) in actual.iter().zip(expected) {
+                assert!((*a - b).norm() < 2e-14);
+            }
+        }
+    }
+
+    #[test]
     fn tensor_and_vector_inverses_and_spin_two_contraction() {
         let x = [[0.3, -0.2, 0.7], [-0.2, -0.5, 0.1], [0.7, 0.1, 0.2]];
         let q = quadratic_coefficients(&x);
@@ -1141,18 +1187,15 @@ fn harmonic_degree(n: usize) -> Result<usize, String> {
     }
     Ok(q - 1)
 }
-// Antipodal sky direction exchanges the source helicities (as in mean_sky).
-fn ray_stokes(c: &[Vec<C64>], nonzero: &[bool; 3], l: usize, r: &[f64]) -> [C64; 3] {
-    let dir = [r[0], r[1], r[2]];
+// Antipodal sky direction exchanges source helicities (as in mean_sky).
+// The checked view names source P_+ = Q-iU and P_- = Q+iU. The existing
+// antipodal map sends them to observer-native +2 and -2 respectively. Thus
+// this preserves the physical exchange once, with no extra slot swap or
+// conjugation of independent complex Fourier coefficients.
+fn ray_stokes(c: RkteScreenCoefficients<'_>, r: &[f64]) -> [C64; 3] {
+    let [intensity, plus, minus] = c.evaluate_at([r[0], r[1], r[2]]);
     let rot = C64::new(r[30], r[31]);
-    let val = |slot: usize, s: i64| {
-        if nonzero[slot] {
-            evaluate_at(s, &c[slot], l, dir)
-        } else {
-            Z0
-        }
-    };
-    [val(0, 0), rot * val(2, -2), rot.conj() * val(1, 2)]
+    [intensity, rot * plus, rot.conj() * minus]
 }
 impl LineOfSight<'_> {
     fn project_stokes(&self, pixels: &[[C64; 3]]) -> Result<[Vec<C64>; 3], String> {
@@ -1186,16 +1229,12 @@ impl LineOfSight<'_> {
     }
     /// Project all three local brightness slots into the observer screen.
     pub fn local_stokes(&self, fields: &[Vec<C64>]) -> Result<[Vec<C64>; 3], String> {
-        if fields.len() != 3 || fields.iter().any(|c| c.len() != fields[0].len() || !finite_coefficients(c)) {
-            return Err("three matching local spin slots required".into());
-        }
-        let l = harmonic_degree(fields[0].len())?;
-        let nz = std::array::from_fn(|s| fields[s].iter().any(|v| *v != Z0));
+        let canonical = RkteScreenCoefficients::from_native(fields)?;
         let j = self.nodes() - 1;
         let v = (0..self.n_pix)
             .map(|p| {
                 let r = &self.rays[(j * self.n_pix + p) * STRIDE..][..STRIDE];
-                ray_stokes(fields, &nz, l, r).map(|z| z * r[24])
+                ray_stokes(canonical, r).map(|z| z * r[24])
             })
             .collect::<Vec<_>>();
         self.project_stokes(&v)
@@ -1233,11 +1272,7 @@ impl LineOfSight<'_> {
         {
             return Err("source time grid does not match the background".into());
         }
-        if initial.len() != 3 || initial.iter().any(|a| a.len() != initial[0].len() || !finite_coefficients(a)) {
-            return Err("three matching initial spin slots required".into());
-        }
-        let li = harmonic_degree(initial[0].len())?;
-        let ni = std::array::from_fn(|s| initial[s].iter().any(|v| *v != Z0));
+        let canonical_initial = RkteScreenCoefficients::from_native(initial)?;
         let len = rec.scatter[0].len();
         let m = len / 3;
         let l = harmonic_degree(m)?;
@@ -1278,14 +1313,14 @@ impl LineOfSight<'_> {
                         .collect()
                 })
                 .collect();
-            let nz = std::array::from_fn(|s| source[s].iter().any(|v| *v != Z0));
+            let canonical_source = RkteScreenCoefficients::from_native(&source)?;
             for p in 0..self.n_pix {
                 let r = &self.rays[(j * self.n_pix + p) * STRIDE..][..STRIDE];
-                let a = ray_stokes(&source, &nz, l, r).map(|z| z * r[24]);
+                let a = ray_stokes(canonical_source, r).map(|z| z * r[24]);
                 let phase = k[0] * r[21] + k[1] * r[22] + k[2] * r[23];
                 if j == 0 {
                     let fac = C64::from_polar(att * r[24], phase);
-                    pixels[p] = ray_stokes(initial, &ni, li, r).map(|z| z * fac);
+                    pixels[p] = ray_stokes(canonical_initial, r).map(|z| z * fac);
                 } else {
                     let (m0, m1) = affine_phase_moments(phase - phases[p]);
                     let w = C64::from_polar(self.bg.settings.step, phases[p]);
