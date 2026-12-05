@@ -43,3 +43,7 @@ The bound is derived for the finite retained system in a specified norm. A trunc
 ## R9. Coding contract
 
 Test the native finite unpolarized Thomson diagonal block for $\ell=0,1,2$, with signed initial components. Use a common fixed screen basis, piecewise constant rest-frame optical rates and no electron velocity. Keep the physical collision term for all intervals. The reference is $J_\ell(t)=J_\ell(a)\exp[-(1-\lambda_\ell)\int_a^t\nu(s)ds]$. A locally rotating dipole can introduce a skew transport term; for commuting constant rotation and scalar dipole damping, the exponential remains an independent reference. Compare fixed nonstiff and stiff routes and a declared route plan; publish actual error and method work. A sampled residual is a diagnostic only unless its between-sample supremum or integral is bounded. Preserve product solver settings and source pins.
+
+## R10. Release for coding
+
+Produce the X0.1 original receipt for the coordinator source revision, release build with Rust 1.94.1, native extension 0.1.0 and locked Python packages. Compare against R161's 42 suites/358 passed/12 ignored. Capture the five exact diagnostic names and observed outputs. Count tests only when executed. Independent research compares same-RHS temporal routes against R9's closed form. The next core node X0.2 requires an accepted X0.1 in the coordinator. Every unresolved baseline failure retains its module-specific dependency.
