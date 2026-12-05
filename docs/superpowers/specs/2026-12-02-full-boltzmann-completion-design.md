@@ -4,7 +4,7 @@ Read `DEVELOPMENT-DAG.json` and `docs/THREE-REPOSITORY-EXCHANGE.md` for the2026-
 
 # Full Boltzmann Completion (FBC) — Design
 
-Current revision: **2026-12-05 / FBC 1.3.2**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. D29–D34 and `docs/RKTE-BHIF-INTEGRATION.md` supply the integration requirements; historical starting-point facts remain dated.
+Current revision **FBC 2.0.0** applies section 19 of the numerical contract and `docs/native-compute-contract.json`. Previous integration revision **2026-12-05 / FBC 1.3.2**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. D29–D34 and `docs/RKTE-BHIF-INTEGRATION.md` supply the integration requirements; historical starting-point facts remain dated.
 
 Round R162 (cloud, documents only), 2026-12-02. Base: `53f77b5d` on
 `research/r161-cloud-approxfree-dual-20261202`. Contract:
@@ -134,7 +134,7 @@ D7. Tilt. Tilted baryon and CDM dynamics (Codazzi flux balance, fluid momentum
 equations) have one owner in the background code and are called by H and Q. Collisions
 with tilted electrons: Q uses the exact boosted kernel on the grid (Q7b physics on IMEX);
 H uses the exact boost in its moment basis, truncated at lmax with the I_H indicator
-(the PLAN-H5d boosted-quadrature route), validated against the Python H5 oracle. The
+(the PLAN-H5d boosted-quadrature route), validated with a native Rust H5 oracle and the original Python comparison data. The
 perturbation sector of tilted backgrounds (H6.1, Q9.1) is theory-gated: R160 D3-D6 assume
 an untilted background.
 
@@ -161,8 +161,7 @@ D11. Legacy controls. The Strang paths (`Collisions { imex: None, .. }`,
 `ModeSettings { imex: None, .. }`, Q `strang_step_at`, Python Strang trials) remain
 selectable and bit-identical; no default returns to them.
 
-D12. Rust first. Production numerics are Rust; Python orchestrates, holds oracles and
-exposes the run API through `bindings.rs`.
+D12. Native Rust executes production numerics and all final scientific oracles and scoring. Python exposes the run API through `bindings.rs`, validates input and presents native output. Historic oracle files provide frozen comparison records.
 
 D13. H closure policy. Wherever H applies a truncation closure (the MB95 free-streaming
 form of `ModeSettings::closure`, background hierarchy truncation), non-FLRW runs must show
@@ -292,7 +291,7 @@ in the commit where its rows pass.
 |---|---|
 | Q perturbation cost and resolution at higher k | resolved grid diagnostics and the required B2.1 route; incomplete ranges are reported gaps |
 | E6 derivation does not close | H anisotropic covariance stays fail-closed; Q direct evolution supplies low-k evidence; to-research handoff |
-| tilted hierarchy collision operator | Python H5 oracle; exact Q kernel as cross-check |
+| tilted hierarchy collision operator | Native Rust H5 oracle, archived Python H5 data and the exact Q kernel |
 | shared sector hides a common-mode error | CAMB, separate universe, constraints, superhorizon, gauge audit |
 | cost of anisotropic covariance (three-dimensional k quadrature) | rayon over labels with fixed reduction order, FLRW control variate (R160 D9), visibility-aware tolerance |
 | REC/REI interface gaps | stop at the repository boundary; labelled FLRW controls |
@@ -460,14 +459,15 @@ its numerical error. The second-order y = Var(Theta)/2 is a Mode B diagnostic. T
 temperature waits for QUESTIONS Q16; until then the column is labelled bolometric.
 
 D27. VigilODE (tasks V0.1-V1.4, V2.1; dossier XII section 10). An adapter
-`_rustcore/src/ode/vigil.rs` behind the cargo feature `vigilode` exposes only fixed-method
+`_rustcore/src/ode/vigil.rs` behind the cargo feature `vigilode` exposes the fixed-method
 routes: `Rodas5p::solve` with a banded Jacobian for H hierarchies (widths measured from the
 operator pattern; R166 V1 measured 4L in the multipole index), dense or JVP for the tilted
 Thomson block (banded transport plus rank 6 unpolarized) until VigilODE offers banded plus low
 rank (VX4), sparse or JVP for Q grids, `Dopri5Ensemble` for the RayMap, `Solution::at` for
 records. Complex systems are split into interleaved real and imaginary parts. The route is a run
-parameter, recorded with tag, commit, Jacobian form and counters, and never changes inside a
-run; automatic selection is a diagnostic (AP-F5, QUESTIONS Q14). The VigilODE path is a twin of
+parameter for these controls, recorded with tag, commit, Jacobian form and counters.
+FBC 2.0.0 §19 permits same-equation numerical selection only after scope-qualified validation.
+Automatic selection without this evidence remains diagnostic. Final numerical owners are native Rust. The VigilODE path is a twin of
 the IMEX default on every PR that touches a solver path (VG1) and enters PERF2 only through the
 route review of V2.1 (VG4). The repository is read only for this program; the pin is
 PROVISIONAL (QUESTIONS Q15).

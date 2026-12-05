@@ -15,6 +15,7 @@ from check_rkte_fbc_contract import FBC, PLAN, check as check_fbc, yaml
 
 
 ENTRY_FILE = Path("DEVELOPMENT-DAG.json")
+NATIVE_CONTRACT = Path("docs/native-compute-contract.json")
 CORE_FILE = FBC / "DAG.yaml"
 CORE_COUNT = 69
 OWNERS = ("bass", "rec_bianchi", "rei_bianchi")
@@ -36,6 +37,7 @@ class Plan:
     repositories: dict
     dispatch_priority: list[str]
     parent_plan_paths: list[str]
+    native_compute: dict
 
 
 def read_json(path: Path):
@@ -84,6 +86,20 @@ def load_plan(root: Path) -> Plan:
     entry = as_object(read_json(root / ENTRY_FILE), str(ENTRY_FILE))
     if entry.get("schema") != "bass.tri_repo_development.v1":
         raise ValueError("unsupported development DAG schema")
+    policy_path = repository_path(entry.get("native_compute_contract"), "native_compute_contract")
+    if policy_path != NATIVE_CONTRACT:
+        raise ValueError(f"native_compute_contract must point to {NATIVE_CONTRACT}")
+    policy = as_object(read_json(root / policy_path), str(policy_path))
+    expected = {"schema": "tri_repo.native_compute.v1", "numeric_backend": "rust",
+                "python_role": "frontend_only", "fbc": "2.0.0"}
+    if any(policy.get(key) != value for key, value in expected.items()) or (
+        policy.get("allow_python_compute_fallback") is not False
+    ):
+        raise ValueError("native compute contract requires Rust and frontend-only Python")
+    requirements = as_object(policy.get("requirements"), "native compute requirements")
+    for key in ("ownership", "vectorization", "parallelism", "memory", "validation", "physics"):
+        if not nonempty_string(requirements.get(key)):
+            raise ValueError(f"missing native compute requirement {key}")
     core = as_object(entry.get("core"), "core")
     if repository_path(core.get("path"), "core.path") != CORE_FILE:
         raise ValueError(f"core.path must point to {CORE_FILE}")
@@ -93,7 +109,7 @@ def load_plan(root: Path) -> Plan:
     repositories = as_object(entry.get("repositories"), "repositories")
     if set(repositories) != set(OWNERS):
         raise ValueError(f"repositories must define {', '.join(OWNERS)}")
-    parent_paths = ["PLAN-NEXT.md", str(ENTRY_FILE)]
+    parent_paths = ["PLAN-NEXT.md", str(ENTRY_FILE), str(NATIVE_CONTRACT)]
     if "plan_path" in entry:
         parent_paths.append(str(repository_path(entry["plan_path"], "plan_path")))
     for owner, config in repositories.items():
@@ -170,7 +186,7 @@ def load_plan(root: Path) -> Plan:
         if task_id not in nodes:
             raise ValueError(f"dispatch_priority references unknown task {task_id}")
 
-    return Plan(nodes, repositories, priority, parent_paths)
+    return Plan(nodes, repositories, priority, parent_paths, policy)
 
 
 def read_progress(path: Path | None, plan: Plan) -> dict:
@@ -311,6 +327,9 @@ def packet_markdown(task: dict) -> str:
         f"Owner repository **{task['owner_repo']}**", "",
         f"Source baseline **{task['source_baseline']}**", "",
         *[f"{instruction}\n" for instruction in DISPATCH_INSTRUCTIONS],
+        "## Native computation contract", "",
+        task["native_compute_contract"]["scope"], "",
+        *[f"- {value}" for value in task["native_compute_contract"]["requirements"].values()], "",
         "## Plan sources", "",
         *[f"- BASS root / {path}" for path in task["parent_root_plan_paths"]],
         f"- {task['owner_repo']} root / {task['native_plan_path']}",
@@ -358,6 +377,7 @@ def write_packet(root: Path, plan: Plan, progress: dict, task_id: str, destinati
         parent_paths.append(owner["parent_plan_path"])
     task.update(
         source_baseline=owner["baseline_commit"],
+        native_compute_contract=plan.native_compute,
         parent_root_plan_paths=parent_paths,
         native_plan_path=owner.get("current_plan_path", "PLAN-NEXT.md"),
         dependency_evidence={dep: progress[dep] for dep in task["depends"]},
@@ -414,6 +434,7 @@ def main(argv: list[str] | None = None) -> int:
                                 for owner in OWNERS},
                 effective_edges={edge_type: sum(len(set(row[field])) for row in plan.nodes.values())
                                  for edge_type, field in (("hard", "depends"), ("soft", "soft_depends"))},
+                native_compute_contract=str(NATIVE_CONTRACT),
                 fbc=fbc,
             )
         elif fbc["status"] != "PASS":

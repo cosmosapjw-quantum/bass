@@ -1,6 +1,7 @@
 """Bounded FBC document/graph consistency checks; does not admit scientific products."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -23,6 +24,21 @@ AUTHORIZED_APPROVAL = (
     "changes to the pinned rec_bianchi or rei_bianchi production revisions; "
     "scoped repository development is authorized by the 2026-12-05 co-development request"
 )
+
+# Digests lock the complete, reviewed effective blocks. Only the documented
+# AP-F5, method routing and failure changes supersede the retained R166 text.
+R166_BASELINE_SHA256 = "4ef42745556034b77cc19fafbe4c225dc669ad1612ba7e8028a54175bde3a219"
+FBC2_BLOCK_DIGESTS = {
+    "approximation_policy": "0ed8c513e1b05cd4f02c64b7c6a0baa1ca64559c89de932a8579c6f77eb699de",
+    "external_dependencies": "aa2ab12736236df44f1f55de30a926d0e8f8a168e865a8f6860e1f43c0a4be54",
+    "method_qualification": "950627092707a37fab452dfafb08f3b2f2772dcd59b0268535b8c92448572eeb",
+    "failure_semantics": "0e9f7f12537ea4909a980a3931dcfd92ce63736113dddfb9d6b4c7651f22fc9b",
+}
+
+def block_digest(value: object) -> str:
+    data = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                      allow_nan=False)
+    return hashlib.sha256(data.encode("ascii")).hexdigest()
 
 def check(root: Path) -> dict:
     errors = []
@@ -101,10 +117,20 @@ def check(root: Path) -> dict:
     baseline_path = root/REV/"R166_CONTRACT_BASELINE.json"
     protected = {}
     authorized_exception = None
+    if contract.get("version") != "2.0.0" or contract["authority"].get("native_compute") != "docs/native-compute-contract.json":
+        errors.append("effective FBC 2.0.0 native computation authority is missing")
+    if contract.get("status") != "HANDOFF_DRAFT_NOT_IMPLEMENTED":
+        errors.append("numerical policy revision grants no product admission")
+    for key, expected_digest in FBC2_BLOCK_DIGESTS.items():
+        protected[key] = block_digest(contract.get(key)) == expected_digest
+        if not protected[key]:
+            errors.append(f"protected block changed: {key}")
     if baseline_path.exists():
-        old = json.loads(baseline_path.read_text())
-        for key in ["families","tolerances","coverage","approval_boundary","change_rules",
-                    "external_dependencies","approximation_policy"]:
+        baseline_bytes = baseline_path.read_bytes()
+        if hashlib.sha256(baseline_bytes).hexdigest() != R166_BASELINE_SHA256:
+            errors.append("R166 reference bytes differ from the immutable baseline")
+        old = json.loads(baseline_bytes)
+        for key in ["families","tolerances","coverage","approval_boundary","change_rules"]:
             protected[key] = old[key] == contract[key]
             if key == "approval_boundary" and old[key].count(ORIGINAL_APPROVAL) == 1:
                 authorized = [

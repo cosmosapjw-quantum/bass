@@ -157,8 +157,7 @@ switch. Options: (a) Auto stays a labelled diagnostic, never in a product path; 
 choose once at run start, after which the method is fixed and recorded; (c) switching inside a
 run is allowed, which changes the forbidden list (major version, your approval).
 
-Ruling until answered: (a). Products use only the fixed-method routes of contract section 16
-item 2; row VG2 enforces it.
+Historical R166 interim ruling: (a). On 2026-12-05 the user authorized numerical polyalgorithms on the complete represented equations. FBC 2.0.0 §19 supersedes that interim ruling with scope-qualified option (c). VG2 rejects an unqualified switch. Q15 remains separate.
 
 ## Q15. VigilODE pin and approval
 

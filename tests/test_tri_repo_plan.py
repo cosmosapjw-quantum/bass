@@ -18,6 +18,7 @@ PLAN = Path("docs/superpowers/plans/2026-12-02-full-boltzmann-completion.md")
 CORE = FBC / "DAG.yaml"
 MATRIX = FBC / "VALIDATION_MATRIX.md"
 CONTRACT = Path("docs/full-boltzmann-contract.json")
+NATIVE = Path("docs/native-compute-contract.json")
 BASELINE = REV / "R166_CONTRACT_BASELINE.json"
 REQUIREMENTS = REV / "THEORY_TRANSFER_REQUIREMENTS.json"
 OWNERS = ("bass", "rec_bianchi", "rei_bianchi")
@@ -76,6 +77,25 @@ def commit_record(status="complete", **overrides):
 
 
 class ActualGraphTest(unittest.TestCase):
+    def test_every_original_node_inherits_native_contract(self):
+        # Synthetic predecessor receipts exercise packet generation without changing real progress.
+        sys.path.insert(0, str(ROOT / "scripts"))
+        try:
+            import tri_repo_plan
+        finally:
+            sys.path.pop(0)
+        plan = tri_repo_plan.load_plan(ROOT)
+        self.assertEqual(len(plan.nodes), 90)
+        with tempfile.TemporaryDirectory() as workspace:
+            for task_id, node in plan.nodes.items():
+                with self.subTest(task_id=task_id):
+                    output = Path(workspace) / task_id
+                    parents = {dep: commit_record() for dep in node["depends"]}
+                    tri_repo_plan.write_packet(ROOT, plan, parents, task_id, output)
+                    self.assertEqual(json_read(output / "task.json")["native_compute_contract"],
+                                     json_read(ROOT / NATIVE))
+                    self.assertIn("independent lanes", (output / "brief.md").read_text())
+
     def test_actual_graph_and_parallel_initial_wave(self):
         code, result = cli(ROOT, "validate")
         self.assertEqual(code, 0, result)
@@ -96,7 +116,7 @@ class CoordinatorTest(unittest.TestCase):
         tempdir = tempfile.TemporaryDirectory()
         self.addCleanup(tempdir.cleanup)
         self.root = Path(tempdir.name)
-        for source in (CORE, MATRIX, PLAN, CONTRACT, BASELINE, REQUIREMENTS):
+        for source in (CORE, MATRIX, PLAN, CONTRACT, NATIVE, BASELINE, REQUIREMENTS):
             target = self.root / source
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / source, target)
@@ -107,6 +127,7 @@ class CoordinatorTest(unittest.TestCase):
         self.entry = {
             "schema": "bass.tri_repo_development.v1",
             "core": {"path": str(CORE), "expected_node_count": 69},
+            "native_compute_contract": str(NATIVE),
             "node_sets": [str(NODES)],
             "repositories": {
                 owner: {"baseline_commit": "a" * 40, "default_path": f"/fixture/{owner}"}
@@ -139,6 +160,32 @@ class CoordinatorTest(unittest.TestCase):
         self.assertEqual(code, 1, result)
         self.assertIn(message, result.get("error", ""))
         return result
+
+    def test_native_backend_policy_failures(self):
+        policy = json_read(self.root / NATIVE)
+        for key, value in (("numeric_backend", "numpy"), ("python_role", "solver"),
+                           ("allow_python_compute_fallback", True)):
+            with self.subTest(key=key):
+                json_write(self.root / NATIVE, {**policy, key: value})
+                self.assert_failure("validate", "requires Rust")
+        for key in ("vectorization", "parallelism", "memory"):
+            with self.subTest(key=key):
+                weakened = {**policy, "requirements": {**policy["requirements"], key: ""}}
+                json_write(self.root / NATIVE, weakened)
+                self.assert_failure("validate", f"missing native compute requirement {key}")
+
+    def test_native_contract_in_all_owner_packets(self):
+        expect = json_read(self.root / NATIVE)
+        for task_id in ("X0.1", "REC.A", "REI.A"):
+            output = self.root / task_id
+            code, result = cli(self.root, "packet", task_id, "--output-dir", output)
+            self.assertEqual(code, 0, result)
+            packet = json_read(output / "task.json")
+            self.assertEqual(packet["native_compute_contract"], expect)
+            self.assertIn(str(NATIVE), packet["parent_root_plan_paths"])
+            brief = (output / "brief.md").read_text()
+            for rule in expect["requirements"].values():
+                self.assertIn(rule, brief)
 
     def test_cycle_from_dependency_extension(self):
         self.entry["dependency_extensions"] = {"REC.A": ["REI.AFTER"]}

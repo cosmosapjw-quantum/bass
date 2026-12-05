@@ -1,0 +1,18 @@
+{
+  "schema": "tri_repo.native_compute.v1",
+  "effective": "2026-12-05",
+  "fbc": "2.0.0",
+  "numeric_backend": "rust",
+  "python_role": "frontend_only",
+  "allow_python_compute_fallback": false,
+  "scope": "Current research results, final code and every future BASS, REC, REI and joint DAG task with a computational deliverable.",
+  "requirements": {
+    "ownership": "Run physics, collision terms, integration, linear algebra, quadrature, interpolation, numerical diagnostics, scoring and computational reference checks in Rust. Python may parse commands, validate schemas, marshal input/output, invoke Rust and present or plot native results. Report an unavailable native backend as an error.",
+    "vectorization": "Use contiguous data and vectorized kernels on independent lanes. Record hardware/compiler evidence or direct SIMD versus portable scalar parity. Keep data-dependent recurrences scalar where required for correctness and batch independent instances.",
+    "parallelism": "Parallelize independent modes, rays, cells, profiles or trajectories, reusing workers and choosing grain size for the available work. Preserve temporal dependencies, deterministic reductions and one-thread reproducibility.",
+    "memory": "Reuse work buffers, avoid per-element heap traffic and excess copies in the hot loop, and measure peak memory or allocations on the named workload.",
+    "validation": "Record toolchain, release command, fixed physical RHS, resolution, accuracy, one-thread and multi-thread parity, and measured work or timings and memory. Treat a slower parallel or adaptive run as a measured cost. Preserve failures, coverage limits and admission owners.",
+    "physics": "Adapt numerical kernels to measured error and stiffness on the complete declared finite system. Specify state, physical time, closure and basis cutoffs, and compare at fixed precision. Preserve TCA/FSA and FLRW-specific closure prohibitions. Existing product admission requirements and pins apply."
+  },
+  "historical_evidence": "Immutable historic comparisons keep their original languages and status. Use the Rust entry point for current or future scientific claims."
+}

@@ -1,6 +1,6 @@
 {
   "schema": "bass.full_boltzmann_contract/v1",
-  "version": "1.3.2",
+  "version": "2.0.0",
   "date": "2026-12-05",
   "status": "HANDOFF_DRAFT_NOT_IMPLEMENTED",
   "base_commit": "53f77b5d",
@@ -22,7 +22,7 @@
       "docs/dossier/Dossier_XV_REI_RKTE_Extension.tex (REI native edition, 2026-12-05)",
       "docs/dossier/Dossier_XVI_Three_Repository_Development.tex (joint edition, 2026-12-05)"
     ],
-    "revision": "1.3.2 three-repository development on BASS63c9df8; scientific targets and coverage remain inherited",
+    "revision": "2.0.0: native Rust owns final computation; qualified numerical routing may switch methods on identical physical equations.",
     "inherits": [
       "docs/Q-CONTRACT.md v1.0",
       "research/r160_cloud_perturbed_lie_sky/THEORY.md D1-D11, errata E3, E6, E7",
@@ -32,7 +32,8 @@
     "integration": "docs/RKTE-BHIF-INTEGRATION.md",
     "requirements": "research/rkte_bhif_upgrade_20261205/THEORY_TRANSFER_REQUIREMENTS.json",
     "core_dag": "research/r162_full_boltzmann_completion/DAG.yaml",
-    "co_development_plan": "docs/plans/2026-12-05-three-repository-co-development.md"
+    "co_development_plan": "docs/plans/2026-12-05-three-repository-co-development.md",
+    "native_compute": "docs/native-compute-contract.json"
   },
   "change_rules": {
     "user_approval_required": [
@@ -202,7 +203,7 @@
       },
       {
         "id": "AP-F5",
-        "name": "integrator regime or era switch; the step size follows the error estimate"
+        "name": "era- or model-prescribed method switches, any change of physical equations, and product use of an unqualified switching controller"
       },
       {
         "id": "AP-F6",
@@ -326,8 +327,8 @@
       "IMEX ARS(4,4,3) with step doubling",
       "adaptive steps from embedded or step-doubling error estimates; dmax caps only",
       "legacy Strang paths as explicit controls, never as defaults",
-      "VigilODE fixed-method routes (R166, user request 2026-12-03 04:14 KST; contract section 16 item 2): Rodas5p::solve (protected RODAS5P with dense, banded, JVP or sparse Jacobian), solve_method with one declared method for the whole run (BDF1/2, Radau IIA3, Lawson with a declared split), solve_sparse with a declared pattern, Dopri5Ensemble for RayMap families, Solution::at dense output for records; the route is a run parameter and never changes during a run",
-      "VigilODE automatic method selection (VigilODE::solve Auto, ProductionSolver Auto, any switching driver) only as a labelled diagnostic, never in a product path (AP-F5; QUESTIONS Q14); low_rank_endpoint never"
+      "VigilODE fixed-method controls: Rodas5p::solve (dense, banded, JVP or sparse Jacobian), solve_method with a declared BDF1/2, Radau IIA3 or Lawson split, solve_sparse with a declared pattern, Dopri5Ensemble and Solution::at; record route and pin.",
+      "Numerical method selection on the same represented equations is eligible only under method_qualification. Unqualified automatic routes are diagnostics. low_rank_endpoint remains forbidden."
     ]
   },
   "structural_rows": [
@@ -894,7 +895,7 @@
       "flat-symbol ratio below IND-FS for a mode that enters a product",
       "ionization table without provenance, or H(z) handshake failure without the control label",
       "contract schema or version mismatch",
-      "a VigilODE solve that does not return success (the stop reason is part of the error), or an automatic-selection entry point reached from a product path (VG2, VG3)",
+      "a VigilODE solve that does not return success (record the stop reason), or product use of an unqualified automatic controller (VG2, VG3)",
       "I_ray above IND-RAY once the threshold is PROVISIONAL"
     ],
     "covariance_masks": "multipoles whose k-integral needs excluded modes beyond the mask tolerance are masked, never filled"
@@ -1086,9 +1087,7 @@
         "Solution::at"
       ],
       "entry_points_diagnostic_only": [
-        "VigilODE::solve (Auto)",
-        "ProductionSolver Auto",
-        "any switching driver"
+        "automatic controllers without scope-qualified same-equation evidence"
       ],
       "entry_points_forbidden": [
         "low_rank_endpoint"
@@ -1100,7 +1099,12 @@
         "VX4": "banded plus low-rank Jacobian with a Woodbury solve (R166)",
         "VX5": "dense output on the JVP route (R166)"
       },
-      "twin_evidence": "research/r166_bianchi_los_handoff/theory/checks/check_vigil_twin.py and vigil_twin/ (row VN38 of dossier XII)"
+      "twin_evidence": "research/r166_bianchi_los_handoff/theory/checks/check_vigil_twin.py and vigil_twin/ (row VN38 of dossier XII)",
+      "entry_points_conditionally_eligible": [
+        "VigilODE::solve (Auto)",
+        "ProductionSolver Auto",
+        "a switching driver satisfying method_qualification"
+      ]
     }
   },
   "references": {
@@ -1149,5 +1153,14 @@
       "rei_bianchi": "reionization, late thermal/radiation/sources and own accepted evolution"
     },
     "historical_core_task_count": 69
+  },
+  "method_qualification": {
+    "scope": "Native Rust numerical selection on a common physical state, operators, sources, closure, parameters, and boundary/initial data.",
+    "default": "The existing fixed IMEX default and named fixed-method controls remain available. This revision admits no new product route.",
+    "selection": "Use local numerical evidence such as stiffness, full-equation defect or error estimate. Record accepted and rejected method attempts, controller and solver versions, tolerances, work and termination.",
+    "retry": "Reject failed trials before mutating accepted state, radiation, history or ledgers. Retry from the same accepted state using the declared full-equation route, or fail closed.",
+    "evidence": "Bind qualification to the exact controller, physical domain, goal and source/pin. Compare fixed-method twins and verify applicable native conservation, convergence, accuracy, provenance and cost rows. A failed or TBD acceptance row does not confer product authority.",
+    "physics": "No FLRW-only reduction, TCA/FSA, era-triggered equation change or truncation for speed. A switch may change the numerical method or split only when the complete physical operator remains the same.",
+    "implementation": "Use native Rust for all final numerical evolution, quadrature, interpolation, validation and scoring across BASS, REC and REI. Python may invoke Rust and render completed results. Document CPU layout, parallel work and bounded storage for expensive kernels; retain scalar reference controls."
   }
 }

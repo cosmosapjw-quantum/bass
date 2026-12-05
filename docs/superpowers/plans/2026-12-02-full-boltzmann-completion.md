@@ -1,6 +1,8 @@
 # Full Boltzmann Completion (FBC) Implementation Plan
 
-Integration revision: **2026-12-05 / FBC 1.3.2**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. All **69** tasks remain. Read `PLAN-NEXT.md`, `DEVELOPMENT-DAG.json` and `docs/plans/2026-12-05-three-repository-co-development.md` before resuming a task. This file remains the69-task core; the effective graph adds native REC/REI and joint prerequisites. This bounded revision does not complete M0–M6.
+FBC 2.0.0 §19 governs numerical ownership for every task. Python scripts mentioned as historical oracles may supply frozen comparison data or launch Rust. New final numerical results and their scores must come from native Rust.
+
+Previous integration revision: **2026-12-05 / FBC 1.3.2**, source R166 `4d27a99516a4efb2f348742b874cd50907856e00`. All **69** tasks remain. Read `PLAN-NEXT.md`, `DEVELOPMENT-DAG.json` and `docs/plans/2026-12-05-three-repository-co-development.md` before resuming a task. This file remains the 69-task core; the effective graph adds native REC/REI and joint prerequisites. This bounded revision does not complete M0–M6.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -40,7 +42,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Theory source: derivations live in the BASS dossier (Dropbox `/dossier/`; repository copy `research/r162_full_boltzmann_completion/theory/volume_VIII.tex`), Volume VIII (R162) for the perturbation sector, exact bases, gauge, moving electrons, mean sky, characteristic form and high-l projection; Volumes I, II and VII for the homogeneous geometry, kinetic transport and observation. A theory-gated task checks the named Volume VIII section; a section marked [O] (open) there means the gate is still closed.
 - R166 theory sources (contract section 16 item 4): dossier Volumes IX (`research/r163_fully_nonlinear_1p3/theory/volume_IX.tex`), X (`research/r164_generalized_harmonics_frg/theory/volume_X.tex`), XI (`research/r165_bianchi_covariant_harmonics/theory/volume_XI.tex`) and XII (`research/r166_bianchi_los_handoff/theory/volume_XII.tex`) extend Volume VIII with the same markers (D, R, R*, I, A, O). Read the `.tex` sources; the PDFs are not in the repository.
 - R166 line of sight (contract section 16 item 1): every observed a_lm goes through the shared component of tasks L1.1-L1.6; ModeRecords carry sources of every rank (never truncated to l <= 2 on a non-FLRW background, AP-F6); tilt enters only through the extinction nu gamma (1 - v.e) and the boosted source; the observer map D^4 is applied once at the end; the ray and adjoint evaluators must agree (LOS-HQ).
-- R166 VigilODE (contract section 16 item 2): only `Rodas5p::solve`, `solve_method` with one declared method per run, `solve_sparse` with a declared pattern, `Dopri5Ensemble` and `Solution::at`, through the adapter of task V0.1 behind the cargo feature `vigilode` (tag `v0.3.0-exp.1`, commit `63012de3`, PROVISIONAL until QUESTIONS Q15). The route is a run parameter and never changes during a run. Automatic selection (`VigilODE::solve` Auto, `ProductionSolver` Auto, any switching driver) never appears in a product path (AP-F5, row VG2); `low_rank_endpoint` is not used. The VigilODE repository is read only; adding the optional `vigilode` dependency line to `_rustcore/Cargo.toml` in V0.1 is allowed, the rec/rei pins stay untouched.
+- Fixed-method controls inherited from R166 (contract section 16 item 2): `Rodas5p::solve`, `solve_method` with one declared method per run, `solve_sparse` with a declared pattern, `Dopri5Ensemble` and `Solution::at`, through the adapter of task V0.1 behind the cargo feature `vigilode` (tag `v0.3.0-exp.1`, commit `63012de3`, PROVISIONAL until QUESTIONS Q15). These are the fixed-method controls. Under FBC 2.0.0 section 19, same-equation routing is eligible only after the controller passes its applicable qualification rows. VG2 rejects unqualified automatic routes; `low_rank_endpoint` is not used. The VigilODE repository is read only; adding the optional `vigilode` dependency line to `_rustcore/Cargo.toml` in V0.1 is allowed, the rec/rei pins stay untouched.
 - R166 CPU only (user decision of 2026-12-02 19:06 KST): no GPU backend. Performance comes from classical optimization (structure-of-arrays layout, SIMD over cells or directions, cache tiling, kernel fusion, threads) and from route choices recorded per run.
 
 ---
@@ -81,8 +83,8 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Create: `tests/test_fbc_contract.py`
 
 **Interfaces:**
-- Produces (Rust): `pub const CONTRACT_VERSION: &str = "1.3"` (major.minor; patch bumps from PROVISIONAL rulings do not touch code); `pub enum Status { Fixed, Provisional, Tbd }`; `pub struct Tolerance { pub key: String, pub status: Status, /* value */ }`; `Contract::load() -> Result<Contract, String>` reading `env!("CARGO_MANIFEST_DIR")/../docs/full-boltzmann-contract.json` (test-time only); `Contract::tolerance(&self, key: &str) -> Result<&Tolerance, String>`; `Tolerance::scalar(&self) -> Result<f64, String>` (error for TBD or non-scalar values).
-- Produces (Python): `bianchi.full_contract.CONTRACT_VERSION = "1.3"`, `load(path=None) -> dict`, `tolerance(key) -> dict`, `scalar(key) -> float`, `class ContractTBD(Exception)` raised for TBD keys.
+- Produces (Rust): `pub const CONTRACT_VERSION: &str = "2.0"` (major.minor; patch bumps from PROVISIONAL rulings do not touch code); `pub enum Status { Fixed, Provisional, Tbd }`; `pub struct Tolerance { pub key: String, pub status: Status, /* value */ }`; `Contract::load() -> Result<Contract, String>` reading `env!("CARGO_MANIFEST_DIR")/../docs/full-boltzmann-contract.json` (test-time only); `Contract::tolerance(&self, key: &str) -> Result<&Tolerance, String>`; `Tolerance::scalar(&self) -> Result<f64, String>` (error for TBD or non-scalar values).
+- Produces (Python): `bianchi.full_contract.CONTRACT_VERSION = "2.0"`, `load(path=None) -> dict`, `tolerance(key) -> dict`, `scalar(key) -> float`, `class ContractTBD(Exception)` raised for TBD keys.
 
 - [ ] Write failing tests: Rust `fullsky::contract::tests::fbc_contract_loads_and_matches_version` (schema `bass.full_boltzmann_contract/v1`, the JSON version starts with `CONTRACT_VERSION` followed by a dot, every tolerance has a status in {FIXED, PROVISIONAL, TBD} and a `quantity`, FIXED and PROVISIONAL have non-null values, TBD has a null value); Python `tests/test_fbc_contract.py::test_schema_version_status`, `::test_tbd_raises`, `::test_fixed_values` (SCI1 = 1e-3, SCI9 = 1e-8, XB1 `strong_shear_nu2` = [1e-7, 1e-9, 1e-7, 1e-9]).
 - [ ] Verify they fail because the modules do not exist.
@@ -90,7 +92,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - [ ] Verify they pass; run the full Rust suite and pytest.
 - [ ] Commit `FBC X0.2: contract registry loaders`.
 
-**RKTE–BHIF integration:** Use major.minor 1.3 with JSON 1.3.1. Preserve structured tolerances; TBD never passes as a number.
+**RKTE–BHIF integration:** Use major.minor 2.0 with JSON 2.0.0. Preserve structured tolerances; TBD never passes as a number.
 
 **Acceptance:** SW2, ADP4
 
@@ -224,7 +226,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Produces: `q_evolve_imex(state, tau0, tau1, nu_spec, kernel, tableau, rtol, atol, h_init) -> (state, stats)` with `nu_spec` one of `("const", nu)`, `("power", nu0, p)` meaning nu0 exp(-p tau), `("sched", taus, values, h_anchor)` with the `Config.nu_sched`/`h_anchor` semantics; `bianchi.q.adaptive.evolve(..., integrator="imex")` default for Mode A with rest electrons; `integrator="imex"` with Mode B or moving electrons raises `ValueError` naming the coverage row; `"strang"` keeps the existing behaviour.
 - Consumes: `kinetic::qevolve::QState::evolve_imex` (R161 C3).
 
-- [ ] Write failing tests: parity (Python `evolve(integrator="imex")` equals the direct Rust call bitwise for one fixture); B-P1 through Python at nu_0 in {2, 1e3, 1e5} within SCI1; the P1 reference (unpolarized V = -3.469734e-1 at nu_0 = 1e2, three e-folds, s_0 = 0.02) within SCI2, plus nu_0 in {2, 1e3, 1e5} against `python3 research/r161_cloud_approxfree_dual/scripts/p1_reference.py reference`; `integrator="strang"` bitwise equal to the pre-change output (SW6).
+- [ ] Write failing tests: parity (Python `evolve(integrator="imex")` equals the direct Rust call bitwise for one fixture); B-P1 through Python at nu_0 in {2, 1e3, 1e5} within SCI1; the P1 reference (unpolarized V = -3.469734e-1 at nu_0 = 1e2, three e-folds, s_0 = 0.02) within SCI2, plus nu_0 in {2, 1e3, 1e5} against the native Rust reference cross-checked against the frozen R161 `p1_reference.py` values; `integrator="strang"` bitwise equal to the pre-change output (SW6).
 - [ ] Implement; rebuild the wheel; run the tests, the full Rust suite and pytest.
 - [ ] Commit `FBC Q1.1: Q Mode A IMEX in Python`.
 
@@ -371,7 +373,7 @@ The controller passes this block verbatim to every implementer and reviewer.
 - Create: `research/r162_full_boltzmann_completion/RESULTS/M2_tilt_equations.md`
 
 - [ ] Read `PLAN-H5-tilted.md` section 0 and `bianchi/matter/tilted_moments.py`, `tilted_terms.py`; write the equations being ported with source references in `M2_tilt_equations.md`; record which variable the initial-data solver determines (tilt from shear, or shear from tilt) as a ruling.
-- [ ] Write failing tests: fluid momentum evolution against the Python H5 oracle on class B fixtures (rest electrons, collisionless photons) within a tolerance set PROVISIONAL from the oracle's own precision; Codazzi propagation within SCI3-bg; untilted problems bitwise unchanged; tilted problems no longer stop at the Codazzi check; FLRW with zero tilt unchanged.
+- [ ] Write failing tests: fluid momentum evolution against the native Rust H5 oracle cross-checked against archived Python values on class B fixtures (rest electrons, collisionless photons) within a tolerance set PROVISIONAL from the oracle's own precision; Codazzi propagation within SCI3-bg; untilted problems bitwise unchanged; tilted problems no longer stop at the Codazzi check; FLRW with zero tilt unchanged.
 - [ ] Implement; keep the Codazzi fail-closed check for problems declared untilted.
 - [ ] Commit `FBC H2.1: tilted fluids and Codazzi balance`.
 
@@ -999,7 +1001,7 @@ execution order; the plan now has 69 tasks. R166 reference scripts (retain commi
 
 - [ ] Complex systems are split and interleaved (y[2a] = Re, y[2a+1] = Im; a complex entry x + iy becomes the real block [[x, -y], [y, x]]); banded widths are measured from the operator pattern (real-split width 2w + 1); the analytic time derivative is passed where the operator is explicit in time; dense output is on.
 - [ ] A non-success stop or an exhausted step budget returns the contract error with trigger `vigilode_stop` and the stop reason; no partial product (VG3).
-- [ ] Lint test: no product path reaches `VigilODE::solve`, `ProductionSolver` Auto, a switching driver or `low_rank_endpoint` (VG2).
+- [ ] Lint and integration tests: reject unqualified automatic product routes and any `low_rank_endpoint` (VG2). A scope-qualified controller requires per-attempt provenance, immutable retry state and common full equations (section 19).
 - [ ] Tests: real-split round trip; band-width measurement on a known operator; the R166 twin problem (sheared Bianchi I, L = 24; `check_vigil_twin.py`) through the adapter against the IMEX path, ignored with `FBC TBD VG1` until VG1 is PROVISIONAL.
 - [ ] Record the toolchain in the RESULTS note (VigilODE pins Rust 1.94.1; R166 built with stable 1.97.0).
 - [ ] Commit `FBC V0.1: VigilODE adapter with fixed-method routes`.

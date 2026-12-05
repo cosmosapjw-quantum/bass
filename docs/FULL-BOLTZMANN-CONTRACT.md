@@ -1,6 +1,6 @@
-# FULL-BOLTZMANN-CONTRACT v1.3.2 — completing the H and Q solver families
+# FULL-BOLTZMANN-CONTRACT v2.0.0 — completing the H and Q solver families
 
-Current revision: **1.3.2, 2026-12-05**, development baseline BASS `63c9df815a2e7e6b02462c61698128e3140eccf9`. Sections 17–18 and `docs/THREE-REPOSITORY-EXCHANGE.md` govern the RKTE integration and authorized REC/REI co-development. Coverage, conventions and all numerical tolerances are unchanged; the exact scoped repository-development exception is documented in section 18.
+**Current revision 2.0.0, 5 December 2026.** Section 19 governs final native computation and same-equation method qualification. The previous co-development revision is BASS `e95b6bea7d5debe16087a0b3cbdbb139edfee6a7`. Sections 17–18 record the joint exchange and development authority.
 
 Status: `HANDOFF_DRAFT_NOT_IMPLEMENTED` · date 2026-12-02 · base commit `53f77b5d`
 (branch `research/r161-cloud-approxfree-dual-20261202`) · round R162 (cloud, documents only).
@@ -165,7 +165,7 @@ the identifiers.
 Forbidden in every family, at every stage (AP-F1 to AP-F9): tight coupling or any
 equation change at a coupling threshold; the ultra-relativistic fluid approximation; the
 radiation streaming approximation; the free-streaming approximation or a fluid closure
-of a kinetic species; an integrator regime or era switch; an FLRW-only reduction on a
+of a kinetic species; an era-prescribed method switch or an unqualified product controller; an FLRW-only reduction on a
 non-FLRW background (scalar-vector-tensor split, isotropic background brightness, FLRW
 expansion history, an FLRW recombination presented as self-consistent); linearization of
 the background in the anisotropy; expansion of the moving-electron kernel in the
@@ -188,7 +188,7 @@ Allowed numerics: adaptive IMEX ARK3(2)4L[2]SA (default), ARS(2,2,2) where globa
 accuracy of stiffly slaved small components matters (R161 C9), ARS(4,4,3); the step
 follows the error estimate and dmax only caps it. Legacy Strang paths stay as explicit
 controls and never become defaults. Section 16 item 2 adds the VigilODE fixed-method routes;
-VigilODE's automatic method selection stays a labelled diagnostic (AP-F5).
+Section 19 governs numerical method switching on the complete equations (AP-F5).
 
 Detection: behavioural tests (NUM5 stiffness sweep without a switch, SCI5 continuity at
 FLRW, SW5 lint) plus the review checklist of `SUBAGENT_PROTOCOL.md`.
@@ -270,7 +270,7 @@ through the loaders of plan task X0.2. Status meanings:
   collisionless, gravity-free mode.
 - Superhorizon curvature conservation (FLRW, k = 1e-6/Mpc).
 - Exact observer boost of a uniform sky (D^4 series).
-- Tilted H5 moments of `bianchi/matter/` (Python oracle).
+- Tilted H5 moments of `bianchi/matter/` are historical Python oracle evidence. Final numerical oracles use native Rust under section 19.
 
 ## 12. Approval boundary
 
@@ -283,6 +283,8 @@ Pushing the working branch and opening or updating a draft PR are allowed
 (`docs/development/PR_AUTOCOMMIT_POLICY.md`).
 
 ## 13. Change log
+
+- v2.0.0 (2026-12-05) revises AP-F5 and VG2 for qualified native numerical method switching and establishes the final Rust computation contract (§19).
 
 - v1.3.2 (2026-12-05): section18 authorizes the requested scoped REC/REI development; effective90-task co-development DAG and native dossiers XIV–XVI; no numerical/coverage/pin change.
 
@@ -463,7 +465,7 @@ item, coverage row or approval-boundary entry.
    meaning of the reported temperature is put to the user (QUESTIONS Q16; key LOS-SPEC). Until
    the answer, products label their temperature column as bolometric,
    T_bol = T_cmb (J/J_0)^(1/4).
-2. VigilODE (request of 04:14 KST). The allowed numerics now include VigilODE fixed-method
+2. Historical R166 VigilODE ruling (04:14 KST). Section 19 supersedes its blanket route restriction. The R166 numerics included VigilODE fixed-method
    routes: `Rodas5p::solve` (protected RODAS5P; dense, banded, JVP or sparse Jacobian),
    `solve_method` with one declared method for the whole run, `solve_sparse` with a declared
    pattern, `Dopri5Ensemble` for RayMap families, and `Solution::at` dense output for records.
@@ -550,7 +552,7 @@ to actual native REC/REI consumers. XVI states the common interface and developm
 structure. History, spectral feedback and dynamical feedback are separate capabilities.
 A physical iteration is executed inside a task; it is not a backward development edge.
 
-This revision changes no tolerance, required family, source coverage, approximation
+Revision 1.3.2 changed no tolerance, required family, source coverage, approximation
 policy or production Cargo pin. It repairs only the milestone-title serialization
 of M2/M5/M6 and an explicitly authorized repository-development boundary. The
 immutable R166 baseline remains; the checker recognizes the exact documented
@@ -558,4 +560,12 @@ substitution and still rejects every other protected-block change.
 
 Scientific status remains HANDOFF_DRAFT_NOT_IMPLEMENTED. Development-tool checks,
 finite exact witnesses and existing native interface tests retain their own scope.
-They do not complete the90 planned scientific tasks or admit a new product.
+They do not complete the 90 planned scientific tasks or admit a new product.
+
+## 19. Native final computation and numerical method qualification
+
+The 5 December 2026 user decision revises AP-F5 and answers the same-equation routing part of Q14. The implementation contract is [native-compute-contract.json](native-compute-contract.json). Rust owns final numerical evolution, quadrature, interpolation, physical oracles and scoring. Python can launch the native executables and present their outputs. Historical Python oracles, archived outputs and the Python Strang coverage note in the 1.3.2 ledger identify past evidence. They confer no native coverage. Preserve units, boundary conditions and reference inputs when replaying those data in Rust.
+
+A route may switch a numerical method or its numerical split when each trial represents the same physical operators, state, source, parameters, closure and domain. Numerical triggers include stiffness, the full-equation defect and the local error estimate. Methods selected by cosmological era, TCA/FSA and FLRW-only reductions on a general background remain forbidden. On a rejected trial discard the tentative matter, radiation, memory and ledger updates and restart from the last accepted state. Record the actual method sequence, trials, tolerance, full-equation checks, work and stop reason.
+
+The current fixed controls retain their existing requirements. Each proposed automatic route earns product authority for its specific controller, goal and domain only through the applicable existing acceptance rows, including fixed-method twin comparisons. An eligible route has no product PASS by this revision. The native backend policy preserves CPU-only operation, the current Cargo pins and the existing closure and coverage gates.
