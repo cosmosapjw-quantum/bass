@@ -35,3 +35,7 @@ Independent Wolfram verification used the inverse coordinate convention with B=[
 ## R7. Symbolic discriminating controls
 
 R7_symbolic.txt records an exact SymPy substitution on a time-dependent nonorthogonal shear of components, retaining a positive exponential metric. The transformed energy form satisfies the congruence identity in every entry. The triangular example has spectral abscissa -1 and numerical abscissa +1. Differentiating its explicit propagator's squared norm in the selected unit direction gives 2 at time zero.
+
+## R8. Finding
+
+The bound is derived for the finite retained system in a specified norm. A truncated infinite hierarchy evolving projected exact data adds a forcing $P A (I-P)x$ for a constant projector (and an additional $P'x$ term for evolving projection). Thus a small temporal residual can coexist with real truncation error. Zero collision source on the monopole plus strictly damped higher collision moments supplies a separate signed-state conservation check. Finite histories from REC/REI and arbitrary closure claims lie outside X0.1. No novelty or universal performance claim is assigned to the classical energy estimate.
